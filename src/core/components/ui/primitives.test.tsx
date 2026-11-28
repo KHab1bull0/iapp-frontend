@@ -12,6 +12,8 @@ import { ListGroup, ListRow } from './List'
 import { ProgressBar, ProgressRing } from './Progress'
 import { SegmentedControl } from './SegmentedControl'
 import { StatTile } from './StatTile'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 describe('SegmentedControl', () => {
   test('is one radio group and reports the choice', () => {
@@ -167,7 +169,7 @@ describe('ConfirmDialog', () => {
 })
 
 describe('Loading skeletons', () => {
-  test('PageSkeleton: busy, read out as Loading…, and the cards asked for', async () => {
+  test.skipIf(!SKELETONS)('PageSkeleton: busy, read out as Loading…, and the cards asked for', async () => {
     const { PageSkeleton } = await import('./PageSkeleton')
     const { container } = render(<PageSkeleton cards={2} />)
     const busy = container.querySelector('[aria-busy="true"]')!
@@ -182,5 +184,18 @@ describe('Loading skeletons', () => {
     const { container } = render(<ListSkeleton rows={4} title footer label="Loading reminders" />)
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(screen.getByText('Loading reminders')).toBeTruthy()
+  })
+})
+
+describe('skeletons switched off', () => {
+  test('a loading view is busy and read out as Loading…, with no shapes drawn', async () => {
+    const { SKELETONS } = await import('@/core/lib/skeletons')
+    expect(SKELETONS).toBe(false)
+    const { PageSkeleton } = await import('./PageSkeleton')
+    const { container } = render(<PageSkeleton delayed={false} />)
+    const busy = container.querySelector('[aria-busy="true"]')!
+    expect(busy).toBeTruthy()
+    expect(busy.textContent).toBe('Loading…')
+    expect(busy.children).toHaveLength(1)
   })
 })

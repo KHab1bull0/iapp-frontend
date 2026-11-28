@@ -6,6 +6,8 @@ import { fetchCategories, type Category } from '@/modules/finance/api/categories
 import { fetchCategoryParents, type CategoryParent } from '@/modules/finance/api/categoryParents'
 import { createTransaction, fetchTransaction, type Transaction } from '@/modules/finance/api/transactions'
 import { TransactionFormPage } from './TransactionFormPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 vi.mock('@/modules/finance/api/transactions', async (orig) => ({
   ...(await orig<object>()),
@@ -52,7 +54,7 @@ describe('TransactionFormPage while loading', () => {
     vi.mocked(fetchCategories).mockResolvedValue([TAXI])
   })
 
-  test('editing: the form in outline while the transaction loads; Cancel works, Save waits', async () => {
+  test.skipIf(!SKELETONS)('editing: the form in outline while the transaction loads; Cancel works, Save waits', async () => {
     const one = deferred<Transaction>()
     vi.mocked(fetchTransaction).mockReturnValue(one.promise)
     renderAt('/finance/transactions/t1/edit')

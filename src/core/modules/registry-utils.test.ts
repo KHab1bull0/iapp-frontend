@@ -94,16 +94,17 @@ describe('activePage', () => {
 describe('bottomNavItems', () => {
   const kinds = (n: number) =>
     bottomNavItems(Array.from({ length: n }, (_, i) => withQuickAdd(`m${i}`, 1))).map((i) =>
-      i.kind === 'module' ? i.module.id : i.kind,
+      i.kind === 'module' ? i.module.id : i.kind === 'settings' ? `settings ${i.path}` : i.kind,
     )
 
-  test('shows Home and every module when there are at most 4 ("+" floats apart)', () => {
-    expect(kinds(1)).toEqual(['home', 'm0'])
-    expect(kinds(4)).toEqual(['home', 'm0', 'm1', 'm2', 'm3'])
+  test('Home, every module when there are at most 3, and Settings last ("+" floats apart)', () => {
+    expect(kinds(1)).toEqual(['home', 'm0', 'settings /settings'])
+    expect(kinds(3)).toEqual(['home', 'm0', 'm1', 'm2', 'settings /settings'])
   })
 
-  test('shows the first 3 and "More" when there are more than 4', () => {
-    expect(kinds(5)).toEqual(['home', 'm0', 'm1', 'm2', 'menu'])
+  test('more than 3: the first 2 and "More", Settings still last', () => {
+    expect(kinds(4)).toEqual(['home', 'm0', 'm1', 'menu', 'settings /settings'])
+    expect(kinds(6)).toEqual(['home', 'm0', 'm1', 'menu', 'settings /settings'])
   })
 
   const page = (path: string) => ({ label: path, path, icon: Box })

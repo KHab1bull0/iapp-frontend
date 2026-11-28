@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import type { Stats } from '@/modules/english/api/english'
 import { loadingRegion, pending } from '@/modules/english/test-loading'
 import { StatsPage } from './StatsPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 const api = vi.hoisted(() => ({ fetchStats: vi.fn() }))
 vi.mock('@/modules/english/api/english', async (orig) => ({ ...(await orig<object>()), ...api }))
@@ -53,7 +55,7 @@ function renderPage() {
 }
 
 describe('StatsPage', () => {
-  test('while the numbers load, the four cards are there with their titles, figures as placeholders', () => {
+  test.skipIf(!SKELETONS)('while the numbers load, the four cards are there with their titles, figures as placeholders', () => {
     api.fetchStats.mockReturnValue(pending())
     renderPage()
     const region = loadingRegion()

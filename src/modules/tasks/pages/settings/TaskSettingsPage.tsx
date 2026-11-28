@@ -21,6 +21,7 @@ import { useTasksT } from '@/modules/tasks/i18n'
 import shell from '@/pages/settings/settings.module.scss'
 import p from '../TasksPages.module.scss'
 import s from './TaskSettingsPage.module.scss'
+import { skeletonClass } from '@/core/lib/skeletons'
 
 const NAME_MAX = 40
 
@@ -271,7 +272,7 @@ export function TaskSettingsPage() {
         </div>
         <div className={p.list}>
           {isLoading ? (
-            <div className={s.row} aria-busy="true">
+            <div className={skeletonClass(s.row)} aria-busy="true">
               <LoadingLabel label={t.settings.loading} />
               <Skeleton height="var(--lh-ui)" width="40%" />
             </div>

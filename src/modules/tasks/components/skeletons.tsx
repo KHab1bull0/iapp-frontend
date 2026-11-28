@@ -2,6 +2,7 @@ import { Skeleton } from '@/core/components/ui/Skeleton'
 import { useTasksT } from '@/modules/tasks/i18n'
 import p from '@/modules/tasks/pages/TasksPages.module.scss'
 import s from './Skeletons.module.scss'
+import { SKELETONS } from '@/core/lib/skeletons'
 
 // Loading shapes for the tasks module, each the size of what it stands in
 // for. A loading container sets aria-busy and carries a LoadingLabel; the
@@ -19,6 +20,7 @@ const META_W = ['30%', '22%', '36%', '26%', '18%']
 
 /** A TaskRow: its title and meta lines and, where tasks are ticked, the round tick. */
 export function RowSkeleton({ index = 0, tick = true }: { index?: number; tick?: boolean }) {
+  if (!SKELETONS) return null
   return (
     <div className={s.row}>
       <span className={s.rowText}>
@@ -31,6 +33,7 @@ export function RowSkeleton({ index = 0, tick = true }: { index?: number; tick?:
 }
 
 export function RowsSkeleton({ count, tick = true }: { count: number; tick?: boolean }) {
+  if (!SKELETONS) return null
   return (
     <>
       {Array.from({ length: count }, (_, i) => (
@@ -42,6 +45,7 @@ export function RowsSkeleton({ count, tick = true }: { count: number; tick?: boo
 
 /** A list section of the Today and All tasks pages: its label and count, then rows. */
 export function SectionSkeleton({ rows, tick = true, index = 0 }: { rows: number; tick?: boolean; index?: number }) {
+  if (!SKELETONS) return null
   return (
     <div className={p.section}>
       <div className={s.sectionHead}>
@@ -57,6 +61,7 @@ export function SectionSkeleton({ rows, tick = true, index = 0 }: { rows: number
 
 /** A StatTile: the label, the big value and its sub line. */
 export function StatTileSkeleton() {
+  if (!SKELETONS) return null
   return (
     <div className={s.tile}>
       <Skeleton height="var(--lh-meta)" width="50%" />
@@ -68,6 +73,7 @@ export function StatTileSkeleton() {
 
 /** The Heatmap's block: months, seven rows of days, and its legend. */
 export function HeatmapSkeleton() {
+  if (!SKELETONS) return null
   return (
     <div className={s.heatmap}>
       <Skeleton height="calc(var(--lh-caption) + 7 * 13px + 6 * 3px + 4px)" radius="var(--radius-sm)" />
@@ -90,6 +96,7 @@ function FieldSkeleton({ label = '30%', height = 'var(--control-md)' }: { label?
  * note, and the action row fixed at the bottom (Delete, Cancel, Save).
  */
 export function TaskFormSkeleton() {
+  if (!SKELETONS) return null
   return (
     <div className={s.form}>
       <FieldSkeleton label="20%" />

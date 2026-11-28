@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import type { CSSProperties, ReactNode } from 'react'
 import { useCoreT } from '@/core/i18n/useCoreT'
 import s from './Skeleton.module.scss'
+import { SKELETONS } from '@/core/lib/skeletons'
 
 interface Props {
   width?: CSSProperties['width']
@@ -12,6 +13,7 @@ interface Props {
 
 /** A placeholder block the shape of what is loading, so the page doesn't jump when it arrives. */
 export function Skeleton({ width = '100%', height = 16, radius, className }: Props) {
+  if (!SKELETONS) return null
   return <span className={clsx(s.skeleton, className)} style={{ width, height, borderRadius: radius }} aria-hidden />
 }
 
@@ -34,9 +36,9 @@ interface GroupProps {
 export function SkeletonGroup({ children, label, className, delayed }: GroupProps) {
   const t = useCoreT()
   return (
-    <div className={clsx(delayed && s.delayed, className)} aria-busy="true">
+    <div className={SKELETONS ? clsx(delayed && s.delayed, className) : undefined} aria-busy="true">
       <span className="sr-only">{label ?? t.common.loading}</span>
-      {children}
+      {SKELETONS && children}
     </div>
   )
 }

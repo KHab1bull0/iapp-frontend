@@ -8,6 +8,8 @@ import { EnglishSettingsLayout } from './EnglishSettingsLayout'
 import { EnglishSettingsIndex } from './EnglishSettingsIndex'
 import { LevelsPage } from './LevelsPage'
 import { TagsPage } from './TagsPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 const api = vi.hoisted(() => ({
   fetchLevels: vi.fn(),
@@ -137,7 +139,7 @@ describe('English settings', () => {
   })
 
   describe('while loading and saving', () => {
-    test('levels load as placeholder rows inside the list, the add row ready below', () => {
+    test.skipIf(!SKELETONS)('levels load as placeholder rows inside the list, the add row ready below', () => {
       api.fetchLevels.mockReturnValue(pending())
       api.fetchEnglishSettings.mockReturnValue(pending())
       renderAt('/english/settings/levels')

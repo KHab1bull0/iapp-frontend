@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import { useEnglishT } from '@/modules/english/i18n'
 import l from './Loading.module.scss'
+import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
 
 /**
  * A page, or a part of one, while its data loads: skeletons the shape of what
@@ -21,9 +22,9 @@ export function Loading({
 }) {
   const t = useEnglishT()
   return (
-    <div className={className} aria-busy="true">
+    <div className={skeletonClass(className)} aria-busy="true">
       <span className="sr-only">{label ?? t.loading}</span>
-      {children}
+      {SKELETONS && children}
     </div>
   )
 }
@@ -48,6 +49,7 @@ export function SkeletonText({
   line: number
   className?: string
 }) {
+  if (!SKELETONS) return null
   return (
     <span className={clsx(l.line, className)} style={{ width, height: line }} aria-hidden>
       <Skeleton height={Math.round(line * 0.65)} radius={6} />

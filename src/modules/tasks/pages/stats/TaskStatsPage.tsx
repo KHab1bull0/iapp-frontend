@@ -11,6 +11,7 @@ import st from '@/modules/tasks/components/stats/TaskStats.module.scss'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { ReviewEntryCard } from '@/modules/tasks/review/ReviewEntryCard'
 import s from '../TasksPages.module.scss'
+import { SKELETONS } from '@/core/lib/skeletons'
 
 /** Tasks → Tahlil: the way into the weekly review, and the activity with the total done. */
 export function TaskStatsPage() {
@@ -36,10 +37,12 @@ export function TaskStatsPage() {
       <div className={s.page} aria-busy="true">
         <ReviewEntryCard />
         <LoadingLabel />
-        <div className={st.card}>
-          <Skeleton height="var(--lh-title)" width={80} />
-          <HeatmapSkeleton />
-        </div>
+        {SKELETONS && (
+          <div className={st.card}>
+            <Skeleton height="var(--lh-title)" width={80} />
+            <HeatmapSkeleton />
+          </div>
+        )}
       </div>
     )
   }

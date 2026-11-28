@@ -5,6 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { NEW, word } from '@/modules/english/test-data'
 import { loadingRegion, pending } from '@/modules/english/test-loading'
 import { WordFormPage } from './WordFormPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 const api = vi.hoisted(() => ({
   fetchWord: vi.fn(),
@@ -36,7 +38,7 @@ describe('WordFormPage', () => {
     api.fetchEnglishSettings.mockResolvedValue({ newPerDay: 20 })
   })
 
-  test('while the word to edit loads, the form is drawn with its labels and placeholders', () => {
+  test.skipIf(!SKELETONS)('while the word to edit loads, the form is drawn with its labels and placeholders', () => {
     api.fetchWord.mockReturnValue(pending())
     renderAt('/english/w1/edit')
     expect(screen.getByRole('heading', { name: 'Edit word' })).toBeTruthy()

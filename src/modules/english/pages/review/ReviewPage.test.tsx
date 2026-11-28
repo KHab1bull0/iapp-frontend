@@ -6,6 +6,8 @@ import { todayYmd } from '@/core/lib/format'
 import { NEW, L3, group, tag, word } from '@/modules/english/test-data'
 import { loadingRegion, pending } from '@/modules/english/test-loading'
 import { ReviewPage } from './ReviewPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 const api = vi.hoisted(() => ({
   fetchReview: vi.fn(),
@@ -233,7 +235,7 @@ describe('ReviewPage', () => {
       expect(screen.queryByText('Nothing to memorise today')).toBeNull()
     })
 
-    test('with tags, the chooser keeps its heading and draws the cards until groups and counts arrive', async () => {
+    test.skipIf(!SKELETONS)('with tags, the chooser keeps its heading and draws the cards until groups and counts arrive', async () => {
       api.fetchTags.mockResolvedValue([tag('t1', 'family', { count: 10, due: 3 })])
       api.fetchGroups.mockReturnValue(pending())
       renderPage('/english/review')
@@ -242,7 +244,7 @@ describe('ReviewPage', () => {
       expect(screen.queryByRole('link', { name: /family/ })).toBeNull()
     })
 
-    test("a session's stack loads in the focus layout, with the way out already there", async () => {
+    test.skipIf(!SKELETONS)("a session's stack loads in the focus layout, with the way out already there", async () => {
       api.fetchReview.mockReturnValue(pending())
       renderPage('/english/review?tag=all')
       const region = loadingRegion()

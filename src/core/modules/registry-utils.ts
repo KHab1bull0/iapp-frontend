@@ -6,11 +6,12 @@ const ID_PATTERN = /^[a-z][a-z0-9-]*$/
 const RESERVED_IDS = new Set(['home', 'settings', 'auth', 'menu'])
 
 /**
- * Bottom nav has five slots (Material's and iOS's upper limit): Home and
- * four for modules ("+" floats above the bar's right end instead). Settings
- * sits behind the avatar on Home instead of taking a slot.
+ * Bottom nav has five slots (Material's and iOS's upper limit): Home, three
+ * for modules and Settings last ("+" floats above the bar's right end
+ * instead). Settings has a slot of its own, reachable from anywhere, not
+ * only behind the avatar on Home.
  */
-const MAX_BOTTOM_NAV_MODULES = 4
+const MAX_BOTTOM_NAV_MODULES = 3
 const MAX_BOTTOM_NAV_ITEMS = 5
 
 /** Throws on the first registry mistake, so it surfaces at startup rather than as a broken route. */
@@ -70,6 +71,7 @@ export function bottomNavItems(modules: ModuleManifest[], current?: ModuleManife
     { kind: 'home' },
     ...shown.map((module): BottomNavItem => ({ kind: 'module', module })),
     ...(shown.length < modules.length ? [{ kind: 'menu' } as const] : []),
+    { kind: 'settings', path: '/settings' },
   ]
 }
 

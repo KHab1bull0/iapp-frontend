@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { NEW, L3, word, tag, group } from '@/modules/english/test-data'
 import { loadingRegion, pending } from '@/modules/english/test-loading'
 import { VocabularyPage } from './VocabularyPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 const api = vi.hoisted(() => ({ fetchWords: vi.fn(), fetchLevels: vi.fn(), fetchTags: vi.fn(), fetchGroups: vi.fn() }))
 vi.mock('@/modules/english/api/english', async (orig) => ({ ...(await orig<object>()), ...api }))
@@ -20,7 +22,7 @@ function renderPage() {
 }
 
 describe('VocabularyPage', () => {
-  test('while the words load, the list is drawn as busy placeholder rows, not left blank', async () => {
+  test.skipIf(!SKELETONS)('while the words load, the list is drawn as busy placeholder rows, not left blank', async () => {
     api.fetchLevels.mockResolvedValue([NEW])
     api.fetchTags.mockReturnValue(pending())
     api.fetchGroups.mockResolvedValue([])

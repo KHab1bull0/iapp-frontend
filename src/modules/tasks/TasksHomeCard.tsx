@@ -15,6 +15,7 @@ import { useCompleteTask } from './useCompleteTask'
 import { useTaskEditor } from './useTaskEditor'
 import { useTasksT } from './i18n'
 import s from './TasksHomeCard.module.scss'
+import { skeletonClass } from '@/core/lib/skeletons'
 
 const PREVIEW = 5
 
@@ -60,7 +61,7 @@ export function TasksHomeCard() {
         <div className={s.sub}>{m.home.failed}</div>
       ) : !data ? (
         // Today's first rows in outline, as the TaskRows will sit.
-        <div className={s.list} aria-busy="true">
+        <div className={skeletonClass(s.list)} aria-busy="true">
           <LoadingLabel />
           <RowsSkeleton count={3} />
         </div>

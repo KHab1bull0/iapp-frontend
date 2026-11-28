@@ -23,17 +23,22 @@ import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
 import { useCompleteTask } from '@/modules/tasks/useCompleteTask'
 import { useTasksT } from '@/modules/tasks/i18n'
 import s from '../TasksPages.module.scss'
+import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
 
 /** The desktop rail's activity card while it loads (CSS hides the rail card on phones). */
 function RailSkeleton() {
   const m = useTasksT()
   return (
-    <section className={s.railCard} aria-label={m.stats.activity} aria-busy="true">
+    <section className={skeletonClass(s.railCard)} aria-label={m.stats.activity} aria-busy="true">
       <LoadingLabel />
-      <div className={s.railHead}>
-        <Skeleton height="var(--lh-title)" width={80} />
-      </div>
-      <HeatmapSkeleton />
+      {SKELETONS && (
+        <>
+          <div className={s.railHead}>
+            <Skeleton height="var(--lh-title)" width={80} />
+          </div>
+          <HeatmapSkeleton />
+        </>
+      )}
     </section>
   )
 }
@@ -139,6 +144,8 @@ export function TodayPage() {
         // screens the activity rail), then today's tasks.
         <div className={s.layout} aria-busy="true">
           <LoadingLabel />
+          {SKELETONS && (
+          <>
           <aside className={s.rail}>
             <div className={s.summary}>
               <Skeleton width={56} height={56} radius="var(--radius-pill)" />
@@ -153,6 +160,8 @@ export function TodayPage() {
             <SectionSkeleton rows={2} />
             <SectionSkeleton rows={3} index={1} />
           </div>
+          </>
+          )}
         </div>
       ) : (
         <div className={clsx(s.layout, s.todayStripes)}>

@@ -15,6 +15,8 @@ import { periodRange } from '@/modules/finance/components/transactions/period'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { TransactionsPage } from './TransactionsPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 vi.mock('@/modules/finance/api/transactions', async (orig) => ({
   ...(await orig<object>()),
@@ -208,7 +210,7 @@ describe('TransactionsPage while loading', () => {
     vi.mocked(deleteTransaction).mockReset()
   })
 
-  test('the first load shows day groups of rows in outline, marked busy and named', () => {
+  test.skipIf(!SKELETONS)('the first load shows day groups of rows in outline, marked busy and named', () => {
     vi.mocked(fetchTransactions).mockReturnValue(new Promise(() => {}))
     renderPage()
     const label = screen.getByText('Loading transactions…')

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import s from './Loading.module.scss'
+import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
 
 /**
  * A block shown while its data loads: marked busy, and named for screen
@@ -19,9 +20,9 @@ export function LoadingBlock({
   children: ReactNode
 }) {
   return (
-    <div className={className} aria-busy="true" data-loading>
+    <div className={skeletonClass(className)} aria-busy="true" data-loading>
       <span className="sr-only">{label}</span>
-      {children}
+      {SKELETONS && children}
     </div>
   )
 }
@@ -32,6 +33,7 @@ export function LoadingBlock({
  * real text replaces it without a jump.
  */
 export function TextSkeleton({ width = '100%' }: { width?: CSSProperties['width'] }) {
+  if (!SKELETONS) return null
   return (
     <span className={s.textLine} style={{ width }} aria-hidden>
       {'​'}

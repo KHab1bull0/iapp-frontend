@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { addMonths, currentMonth, formatAmount } from '@/core/lib/format'
 import { fetchDashboard, type DashboardStats } from '@/modules/finance/api/stats'
 import { DashboardPage } from './DashboardPage'
+// The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
+import { SKELETONS } from '@/core/lib/skeletons'
 
 const amount = (n: number) => formatAmount(n).replace(/\s+/g, ' ')
 
@@ -69,7 +71,7 @@ describe('Statistics page while loading', () => {
     vi.mocked(fetchDashboard).mockReset()
   })
 
-  test('shows the cards in outline, marked busy and named, with the month switcher already usable', () => {
+  test.skipIf(!SKELETONS)('shows the cards in outline, marked busy and named, with the month switcher already usable', () => {
     vi.mocked(fetchDashboard).mockReturnValue(new Promise(() => {}))
     renderPage()
     const label = screen.getByText('Loading statistics…')

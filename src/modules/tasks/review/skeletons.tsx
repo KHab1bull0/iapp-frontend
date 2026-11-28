@@ -1,5 +1,6 @@
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import s from './Review.module.scss'
+import { SKELETONS } from '@/core/lib/skeletons'
 
 // The review page's cards in outline, each sized as the card it stands in
 // for (Review.module.scss), so nothing moves when the week arrives. The
@@ -9,6 +10,7 @@ const line = (height: string, width: number | string) => <Skeleton height={heigh
 
 /** The tasks card (ring and three counts) and the habits card (two habits). */
 export function WeekSummarySkeleton() {
+  if (!SKELETONS) return null
   return (
     <>
       <div className={s.card}>
@@ -46,6 +48,7 @@ export function WeekSummarySkeleton() {
 
 /** The questions card: its heading and save status, the hint, three fields. */
 export function QuestionsSkeleton() {
+  if (!SKELETONS) return null
   return (
     <div className={s.card}>
       <div className={s.cardHead}>
@@ -65,6 +68,7 @@ export function QuestionsSkeleton() {
 
 /** Past weeks: three rows of range, badge and rate. */
 export function PastWeeksSkeleton() {
+  if (!SKELETONS) return null
   return (
     <ul className={s.weeks} aria-hidden>
       {[0, 1, 2].map((i) => (

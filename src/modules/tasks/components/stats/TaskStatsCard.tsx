@@ -6,6 +6,7 @@ import { Skeleton } from '@/core/components/ui/Skeleton'
 import { HeatmapSkeleton, LoadingLabel } from '@/modules/tasks/components/skeletons'
 import { Heatmap } from './Heatmap'
 import s from './TaskStats.module.scss'
+import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
 
 /** The activity card in outline: its head and the heatmap. */
 function ActivitySkeleton() {
@@ -21,8 +22,8 @@ function ActivitySkeleton() {
 export function TaskStatsSkeleton() {
   const t = useTasksT()
   return (
-    <section className={s.card} aria-label={t.stats.region} aria-busy="true">
-      <ActivitySkeleton />
+    <section className={skeletonClass(s.card)} aria-label={t.stats.region} aria-busy="true">
+      {SKELETONS && <ActivitySkeleton />}
     </section>
   )
 }
