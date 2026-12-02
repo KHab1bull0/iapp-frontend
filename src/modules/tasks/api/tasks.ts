@@ -32,6 +32,8 @@ export interface Task {
   /** schedule + month only: the day of month it returns to (the due date may be clamped). */
   repeatMonthDay: number | null
   completedAt: string | null
+  /** Set while it is in the draft: off Today and its reminders, not missed. */
+  pausedAt?: string | null
   createdAt: string
   updatedAt: string
   isHabit: boolean
@@ -110,7 +112,7 @@ export const tasksKeys = {
   all: ['tasks'] as const,
   today: (day: string) => ['tasks', 'today', day] as const,
   // A habit's progress is computed for a day, so the day is part of the key.
-  list: (status: 'active' | 'done', day: string) => ['tasks', 'list', status, day] as const,
+  list: (status: 'active' | 'done' | 'paused', day: string) => ['tasks', 'list', status, day] as const,
   /** Every day's copy of one task (to drop them all once it is deleted). */
   item: (id: string) => ['tasks', 'item', id] as const,
   one: (id: string, day: string) => ['tasks', 'item', id, day] as const,
@@ -126,8 +128,20 @@ export async function fetchToday(today: string): Promise<TodayTasks> {
   return data
 }
 
-export async function fetchTasks(status: 'active' | 'done', today: string): Promise<Task[]> {
+export async function fetchTasks(status: 'active' | 'done' | 'paused', today: string): Promise<Task[]> {
   const { data } = await api.get<Task[]>('/tasks/items', { params: { status, today } })
+  return data
+}
+
+/** Into the draft: off Today and its reminders; its days aren't missed. */
+export async function pauseTask(id: string, today: string): Promise<Task> {
+  const { data } = await api.post<Task>(`/tasks/items/${id}/pause`, undefined, { params: { today } })
+  return data
+}
+
+/** Out of the draft: back on its days from today (a passed date moves on). */
+export async function resumeTask(id: string, today: string): Promise<Task> {
+  const { data } = await api.post<Task>(`/tasks/items/${id}/resume`, undefined, { params: { today } })
   return data
 }
 

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { addDaysYmd, todayYmd } from '@/core/lib/format'
 import type { Task } from '@/modules/tasks/api/tasks'
 import { TaskDetailPage } from './TaskDetailPage'
 
-const api = vi.hoisted(() => ({ fetchTask: vi.fn(), fetchTaskStats: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchTask: vi.fn(), fetchTaskStats: vi.fn(), pauseTask: vi.fn(), resumeTask: vi.fn() }))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...api }))
 // The user's task groups: none, unless a test gives some.
 const groupsApi = vi.hoisted(() => ({ fetchGroups: vi.fn().mockResolvedValue([]) }))
@@ -119,5 +119,35 @@ describe('TaskDetailPage', () => {
     api.fetchTask.mockRejectedValue(new Error('404'))
     renderPage()
     expect(await screen.findByText('Task not found. It may have been deleted.')).toBeTruthy()
+  })
+
+  describe('the draft', () => {
+    test('a task can be put in the draft from its page', async () => {
+      api.fetchTask.mockResolvedValue(task())
+      api.fetchTaskStats.mockReturnValue(new Promise(() => {}))
+      api.pauseTask.mockResolvedValue(task({ pausedAt: '2026-12-02T08:00:00Z' }))
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Move to draft' }))
+      await waitFor(() => expect(api.pauseTask).toHaveBeenCalledWith('a', todayYmd()))
+    })
+
+    test('a task in the draft says so, and can be woken', async () => {
+      api.fetchTask.mockResolvedValue(task({ pausedAt: '2026-12-01T08:00:00Z' }))
+      api.fetchTaskStats.mockReturnValue(new Promise(() => {}))
+      api.resumeTask.mockResolvedValue(task())
+      renderPage()
+      expect(await screen.findByText(/off Today/)).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Move to draft' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Make active' }))
+      await waitFor(() => expect(api.resumeTask).toHaveBeenCalledWith('a', todayYmd()))
+    })
+
+    test('a done task has no draft button', async () => {
+      api.fetchTask.mockResolvedValue(task({ repeatMode: 'none', completedAt: '2026-12-01T08:00:00Z' }))
+      api.fetchTaskStats.mockReturnValue(new Promise(() => {}))
+      renderPage()
+      await screen.findByRole('heading', { name: 'Read' })
+      expect(screen.queryByRole('button', { name: 'Move to draft' })).toBeNull()
+    })
   })
 })

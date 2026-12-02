@@ -215,3 +215,20 @@
 
 // A row right under its group's header gets no extra hairline above it.
 .groupHead + * { border-top: 1px solid var(--border); }
+
+// All tasks: how many are active and how many in the draft, under the title.
+.draftSummary {
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  color: var(--fg-muted);
+}
+
+.draftTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// Draft rows: dimmed, still readable and tappable.
+.draftList { opacity: 0.7; }

@@ -83,3 +83,32 @@
     overflow-wrap: anywhere;
   }
 }
+
+// In the draft: a quiet note above the title.
+.draftNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+
+  strong { color: var(--fg-strong); font-weight: 600; }
+}
+
+// Into the draft / out of it: a plain button under the facts.
+.draftBtn {
+  @include btn-secondary;
+  @include btn-size-md;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &:disabled { opacity: 0.6; cursor: progress; }
+}

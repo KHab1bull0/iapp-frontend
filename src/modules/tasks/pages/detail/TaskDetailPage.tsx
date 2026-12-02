@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { ArrowLeft, Archive, ArchiveRestore, Pencil } from 'lucide-react'
+import { toast } from '@/core/components/ui/toast'
 import { useToday } from '@/core/hooks/useToday'
 import { formatDate } from '@/core/lib/format'
 import { fetchGroups } from '@/modules/tasks/api/groups'
-import { fetchTask, tasksKeys } from '@/modules/tasks/api/tasks'
+import { fetchTask, pauseTask, resumeTask, tasksKeys } from '@/modules/tasks/api/tasks'
 import { DoneDays } from '@/modules/tasks/components/DoneDays'
 import { TaskStatsCard, TaskStatsSkeleton } from '@/modules/tasks/components/stats/TaskStatsCard'
 import { LoadingLabel } from '@/modules/tasks/components/skeletons'
@@ -39,6 +41,24 @@ export function TaskDetailPage() {
   })
 
   const { data: groups } = useQuery({ queryKey: tasksKeys.groups, queryFn: fetchGroups })
+
+  // Into the draft and back: off Today (and its reminders) without losing it.
+  const qc = useQueryClient()
+  const [moving, setMoving] = useState(false)
+  async function toggleDraft() {
+    if (!task || moving) return
+    setMoving(true)
+    const paused = Boolean(task.pausedAt)
+    try {
+      await (paused ? resumeTask : pauseTask)(task.id, today)
+      await qc.invalidateQueries({ queryKey: tasksKeys.all })
+      toast(paused ? t.draft.resumedToast : t.draft.pausedToast, 'success')
+    } catch {
+      toast(t.draft.failed, 'error')
+    } finally {
+      setMoving(false)
+    }
+  }
   const group = task?.groupId ? groups?.find((g) => g.id === task.groupId) : undefined
 
   const repeat = task ? describeRepeat(task, t) : ''
@@ -85,6 +105,11 @@ export function TaskDetailPage() {
         ) : (
           <>
             <section className={s.info} aria-label={t.detail.title}>
+              {task.pausedAt && (
+                <p className={s.draftNote}>
+                  <Archive size={14} aria-hidden /> <strong>{t.draft.paused}</strong> · {t.draft.pausedHint}
+                </p>
+              )}
               <h2 className={s.title}>{task.title}</h2>
               {task.note && <p className={s.note}>{task.note}</p>}
               <dl className={s.facts}>
@@ -95,6 +120,19 @@ export function TaskDetailPage() {
                   </div>
                 ))}
               </dl>
+              {/* A done one-off has nothing left to park. */}
+              {!task.completedAt && (
+                <button
+                  type="button"
+                  className={s.draftBtn}
+                  onClick={toggleDraft}
+                  disabled={moving}
+                  aria-busy={moving || undefined}
+                >
+                  {task.pausedAt ? <ArchiveRestore size={16} aria-hidden /> : <Archive size={16} aria-hidden />}
+                  {task.pausedAt ? t.draft.resume : t.draft.pause}
+                </button>
+              )}
             </section>
             {/* What it is first, then its activity, then the calendar to mark days. */}
             <TaskStatsCard taskId={task.id} task={task} />
