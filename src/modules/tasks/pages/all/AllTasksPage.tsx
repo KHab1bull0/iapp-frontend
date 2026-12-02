@@ -1,10 +1,13 @@
+import { useState } from 'react'
+import clsx from 'clsx'
 import { useQuery } from '@tanstack/react-query'
-import { ListTodo, RefreshCw } from 'lucide-react'
+import { ChevronDown, ListTodo, RefreshCw } from 'lucide-react'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { useToday } from '@/core/hooks/useToday'
 import { fetchTasks, tasksKeys } from '@/modules/tasks/api/tasks'
 import { fetchGroups } from '@/modules/tasks/api/groups'
 import { byGroup } from '@/modules/tasks/lib/byGroup'
+import { ALL_COLLAPSED, loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroups'
 import { groupByDue, pastTasks } from '@/modules/tasks/lib/repeat'
 import { PastSection } from '@/modules/tasks/components/PastSection'
 import { DraftSection } from '@/modules/tasks/components/DraftSection'
@@ -48,6 +51,14 @@ export function AllTasksPage() {
     ? byUserGroup.map((g) => ({ ...g, showDue: true }))
     : groupByDue(tasks, today, t).map((g) => ({ ...g, showDue: g.key !== 'today' && g.key !== 'none' }))
 
+  // Each section folds by its header, kept on this device (apart from Today's).
+  const [collapsed, setCollapsed] = useState(() => loadCollapsed(ALL_COLLAPSED))
+  const toggle = (key: string) => {
+    const next = collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key]
+    setCollapsed(next)
+    saveCollapsed(next, ALL_COLLAPSED)
+  }
+
   // groupId → colour, for the left accent stripe on each row.
   const groupColorMap = new Map(taskGroups.map((g) => [g.id, g.color]))
   const groupColorOf = (groupId: string | null) => (groupId ? (groupColorMap.get(groupId) ?? null) : null)
@@ -67,12 +78,18 @@ export function AllTasksPage() {
       ) : groups.length === 0 ? (
         <EmptyState icon={ListTodo} title={t.noTasks} description={t.noTasksSub} />
       ) : (
-        groups.map((g) => (
+        groups.map((g) => {
+          const open = !collapsed.includes(g.key)
+          return (
           <section key={g.key} className={s.section}>
-            <div className={s.sectionHead}>
+            <button type="button" className={s.foldHead} aria-expanded={open} onClick={() => toggle(g.key)}>
               <h2 className={s.sectionTitle}>{g.label}</h2>
-              <span className={s.count}>{g.tasks.length}</span>
-            </div>
+              <span className={s.foldEnd}>
+                <span className={s.count}>{g.tasks.length}</span>
+                <ChevronDown size={18} className={clsx(s.foldIcon, open && s.open)} aria-hidden />
+              </span>
+            </button>
+            {open && (
             <div className={s.list}>
               {g.tasks.map((task) => (
                 <TaskRow
@@ -85,8 +102,10 @@ export function AllTasksPage() {
                 />
               ))}
             </div>
+            )}
           </section>
-        ))
+          )
+        })
       )}
       {!isLoading && !isError && (
         <PastSection count={past.length}>

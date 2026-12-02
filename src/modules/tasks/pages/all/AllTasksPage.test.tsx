@@ -145,4 +145,52 @@ describe('AllTasksPage', () => {
     expect(await screen.findByText('1 active · 0 in the draft')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Draft/ })).toBeNull()
   })
+
+  describe('folding a group', () => {
+    const KEY = 'iapp-all-collapsed'
+    const renderAll = () =>
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <AllTasksPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+
+    test("each group's header folds its tasks away and back, and stays folded next time", async () => {
+      localStorage.removeItem(KEY)
+      groupsApi.fetchGroups.mockResolvedValue([
+        { id: 'g1', name: 'Ish', createdAt: '' },
+        { id: 'g2', name: 'Uy', createdAt: '' },
+      ])
+      activeOnly([t('a', todayYmd(), 'g1'), t('b', todayYmd(), 'g2')])
+      const first = renderAll()
+      const ish = await screen.findByRole('button', { name: /Ish/ })
+      expect(ish.getAttribute('aria-expanded')).toBe('true')
+      fireEvent.click(ish)
+      expect(ish.getAttribute('aria-expanded')).toBe('false')
+      expect(screen.queryByText('A')).toBeNull()
+      expect(screen.getByText('B')).toBeTruthy()
+      expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(['g1'])
+      first.unmount()
+
+      renderAll()
+      expect((await screen.findByRole('button', { name: /Ish/ })).getAttribute('aria-expanded')).toBe('false')
+      expect(screen.queryByText('A')).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: /Ish/ }))
+      expect(screen.getByText('A')).toBeTruthy()
+      groupsApi.fetchGroups.mockResolvedValue([])
+    })
+
+    test("Today's folded groups are its own: folding here doesn't fold there", async () => {
+      localStorage.setItem('iapp-today-collapsed', JSON.stringify(['g1']))
+      localStorage.removeItem(KEY)
+      groupsApi.fetchGroups.mockResolvedValue([{ id: 'g1', name: 'Ish', createdAt: '' }])
+      activeOnly([t('a', todayYmd(), 'g1')])
+      renderAll()
+      expect((await screen.findByRole('button', { name: /Ish/ })).getAttribute('aria-expanded')).toBe('true')
+      groupsApi.fetchGroups.mockResolvedValue([])
+      localStorage.removeItem('iapp-today-collapsed')
+    })
+  })
 })

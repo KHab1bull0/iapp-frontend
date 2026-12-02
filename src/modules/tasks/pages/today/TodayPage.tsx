@@ -79,7 +79,7 @@ export function TodayPage() {
   const dueToday = clusterByGroup(byTime(allDue), groups, self)
   // Today's tasks by group, each part foldable; null when none is in a group.
   const parts = byGroup(byTime(allDue), groups, m.group.none)
-  const [collapsed, setCollapsed] = useState(loadCollapsed)
+  const [collapsed, setCollapsed] = useState(() => loadCollapsed())
   const toggle = (key: string) => {
     const next = collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key]
     setCollapsed(next)
