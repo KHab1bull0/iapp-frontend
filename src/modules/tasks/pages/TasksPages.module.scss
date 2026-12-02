@@ -216,12 +216,26 @@
 // A row right under its group's header gets no extra hairline above it.
 .groupHead + * { border-top: 1px solid var(--border); }
 
-// All tasks: how many are active and how many in the draft, under the title.
+// All tasks: how many are active and how many in the draft, a chip in the middle.
 .draftSummary {
-  margin: 0;
-  font-size: var(--fs-meta);
-  line-height: var(--lh-meta);
+  display: flex;
+  justify-content: center;
+}
+
+.draftChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: $radius-pill;
+  background: var(--bg-elev);
   color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .draftTitle {

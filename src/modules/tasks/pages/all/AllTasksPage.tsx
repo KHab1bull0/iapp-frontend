@@ -65,7 +65,15 @@ export function AllTasksPage() {
 
   return (
     <div className={s.page}>
-      {!isLoading && !isError && <p className={s.draftSummary}>{t.draft.summary(tasks.length, paused.length)}</p>}
+      {/* How many are active and how many parked: a small chip in the middle, like Finance's rate. */}
+      {!isLoading && !isError && (
+        <div className={s.draftSummary}>
+          <span className={s.draftChip}>
+            <ListTodo size={13} aria-hidden />
+            {t.draft.summary(tasks.length, paused.length)}
+          </span>
+        </div>
+      )}
       {isError ? (
         <EmptyState title={t.loadFailed} action={{ label: t.retry, icon: RefreshCw, onClick: () => void refetch() }} />
       ) : isLoading ? (
