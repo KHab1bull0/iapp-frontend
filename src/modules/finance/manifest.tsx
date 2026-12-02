@@ -27,7 +27,7 @@ export const finance: ModuleManifest = {
     { index: true, element: <DashboardPage /> },
     { path: 'transactions', element: <TransactionsPage /> },
     // Not in the menu: opened from Settings → Modules → Finance. Nested like
-    // English and the app's Settings: a section list, then one page each.
+    // the app's Settings: a section list, then one page each.
     {
       path: 'settings',
       element: <FinanceSettingsLayout />,

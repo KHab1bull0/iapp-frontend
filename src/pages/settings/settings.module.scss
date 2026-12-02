@@ -1,7 +1,7 @@
 @use '@/core/styles/variables' as *;
 @use '@/core/styles/mixins' as *;
 
-// Shared with the module settings pages (finance, english): keep the class
+// Shared with the module settings pages (finance): keep the class
 // names stable.
 
 // A settings page. Outside the shell (a module's settings page) it keeps the
@@ -352,7 +352,7 @@
   color: var(--fg-strong);
 }
 
-// The english module's settings list; core settings uses ListGroup.
+// The module settings' section list (finance); core settings uses ListGroup.
 .list {
   @include surface;
   overflow: hidden;

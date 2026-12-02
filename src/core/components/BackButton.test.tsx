@@ -6,14 +6,14 @@ import { BackButton } from './BackButton'
 describe('BackButton', () => {
   test('with no page before it in the app, goes to its fallback', () => {
     render(
-      <MemoryRouter initialEntries={['/english/settings/tags']}>
+      <MemoryRouter initialEntries={['/finance/settings/rate']}>
         <Routes>
-          <Route path="/english/settings/tags" element={<BackButton fallback="/english" />} />
-          <Route path="/english" element={<h1>English</h1>} />
+          <Route path="/finance/settings/rate" element={<BackButton fallback="/finance" />} />
+          <Route path="/finance" element={<h1>Finance</h1>} />
         </Routes>
       </MemoryRouter>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('heading', { name: 'English' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Finance' })).toBeTruthy()
   })
 })

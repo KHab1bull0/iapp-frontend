@@ -1,1 +1,0 @@
-export { WordFormPage } from './WordFormPage'

@@ -7,9 +7,7 @@ import { LegacyRedirect } from '@/core/components/LegacyRedirect'
 import type { ModuleManifest } from '@/core/modules/types'
 import { finance } from '@/modules/finance/manifest'
 import { tasks } from '@/modules/tasks/manifest'
-import { english } from '@/modules/english/manifest'
 import { buildRoutes } from './routes'
-import { localize } from '@/core/i18n'
 
 const elementTypes = (path: string, modules: ModuleManifest[]) =>
   (matchRoutes(buildRoutes(modules), path) ?? []).map(({ route }) =>
@@ -72,27 +70,4 @@ describe('buildRoutes', () => {
     expect(elementTypes('/tasks/abc/edit', [finance, tasks])).not.toContain(AppLayout)
   })
 
-  test('english: Statistics, Review, Vocabulary and its settings in the shell, the word form full-screen', () => {
-    const all = [finance, tasks, english]
-    for (const p of [
-      '/english',
-      '/english/review',
-      '/english/vocabulary',
-      '/english/settings',
-      '/english/settings/levels',
-      '/english/settings/categories',
-    ]) {
-      expect(elementTypes(p, all), p).toContain(AppLayout)
-    }
-    expect(elementTypes('/english/new', all)).not.toContain(AppLayout)
-    expect(elementTypes('/english/abc/edit', all)).not.toContain(AppLayout)
-  })
-
-  test('english opens on Stats, then Memorise and Vocabulary', () => {
-    expect(english.pages.map((p) => [localize(p.label, 'en'), p.path])).toEqual([
-      ['Stats', '/english'],
-      ['Memorise', '/english/review'],
-      ['Vocabulary', '/english/vocabulary'],
-    ])
-  })
 })

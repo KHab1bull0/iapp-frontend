@@ -69,7 +69,7 @@ vi.mock('@/core/notifications/api', async (orig) => ({
   ...(await orig<object>()),
   fetchPublicKey: vi.fn().mockResolvedValue('BDxrGylovc0doQJluj-uAqzxpEHkJfyjVfondqgBadfog-sk7pdjyiIM6SHz6wFBAmN-6The2oDbxDIQbulnM8g'),
   fetchSettings: vi.fn().mockResolvedValue({
-    activeFrom: '08:00', activeUntil: '21:00', tasksDigest: true, habitReminders: true, englishReminder: false,
+    activeFrom: '08:00', activeUntil: '21:00', tasksDigest: true, habitReminders: true,
     financeReminder: true,
   }),
   fetchDevices: vi.fn().mockResolvedValue([

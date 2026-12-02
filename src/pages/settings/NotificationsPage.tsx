@@ -5,7 +5,6 @@ import {
   Bell,
   BellOff,
   BellRing,
-  BookOpen,
   Clock,
   ListChecks,
   Monitor,
@@ -178,10 +177,6 @@ function Reminders() {
         // Each task reminds by its own time and its own "remind before".
         { key: 'habitReminders', icon: Repeat, title: t.habitReminders, hint: t.habitRemindersHint },
       ],
-    },
-    {
-      title: t.english,
-      switches: [{ key: 'englishReminder', icon: BookOpen, title: t.englishReminder, hint: t.englishReminderHint }],
     },
     {
       title: t.finance,

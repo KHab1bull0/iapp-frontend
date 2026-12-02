@@ -28,7 +28,6 @@ export interface NotificationSettings {
    */
   habitReminders: boolean
   /** Every 3 hours within the active hours, only while words wait for review. */
-  englishReminder: boolean
   /** Every 3 hours within the active hours: a nudge to log spending. */
   financeReminder: boolean
 }

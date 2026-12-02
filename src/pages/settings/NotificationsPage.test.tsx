@@ -28,7 +28,6 @@ const SETTINGS = {
   activeUntil: '21:00',
   tasksDigest: true,
   habitReminders: true,
-  englishReminder: false,
   financeReminder: true,
 }
 
@@ -114,10 +113,10 @@ describe('NotificationsPage', () => {
     const digest = await screen.findByRole('switch', { name: 'Tasks: Hourly reminder' })
     expect(digest.getAttribute('aria-checked')).toBe('true')
 
-    const english = screen.getByRole('switch', { name: 'English: Every 3 hours' })
-    expect(english.getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(english)
-    await waitFor(() => expect(api.updateSettings).toHaveBeenCalledWith({ englishReminder: true }))
+    const finance = screen.getByRole('switch', { name: 'Finance: Every 3 hours' })
+    const was = finance.getAttribute('aria-checked') === 'true'
+    fireEvent.click(finance)
+    await waitFor(() => expect(api.updateSettings).toHaveBeenCalledWith({ financeReminder: !was }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Send a test notification' }))
     await waitFor(() => expect(api.sendTest).toHaveBeenCalled())
@@ -151,18 +150,17 @@ describe('NotificationsPage', () => {
     expect(await screen.findByText(/didn't reach any device/)).toBeTruthy()
   })
 
-  test('on: the groups are General, Tasks, English, Finance, in that order', async () => {
+  test('on: the groups are General, Tasks, Finance, in that order (no English)', async () => {
     installFakePush({ subscribed: true })
     renderPage()
 
     await screen.findByRole('switch', { name: 'Tasks: Hourly reminder' })
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     // The status card's heading comes first, then the reminder groups, then the devices (none here).
-    expect(headings.slice(1)).toEqual(['General', 'Tasks', 'English', 'Finance'])
+    expect(headings.slice(1)).toEqual(['General', 'Tasks', 'Finance'])
     expect(screen.getAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual([
       'Tasks: Hourly reminder',
       'Tasks: Timed tasks',
-      'English: Every 3 hours',
       'Finance: Every 3 hours',
     ])
     // The only times on the page are the shared active hours.
@@ -237,8 +235,7 @@ describe('NotificationsPage', () => {
       ...SETTINGS,
       tasksDigest: false,
       habitReminders: false,
-      englishReminder: false,
-      financeReminder: false,
+          financeReminder: false,
     })
     renderPage()
     await screen.findByRole('switch', { name: 'Tasks: Hourly reminder' })
