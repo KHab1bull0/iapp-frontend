@@ -7,7 +7,6 @@ import { EmptyState } from '@/core/components/ui/EmptyState'
 import { ProgressRing } from '@/core/components/ui/Progress'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import { useToday } from '@/core/hooks/useToday'
-import { formatFullDate, parseApiDate } from '@/core/lib/format'
 import { useQuickAdd } from '@/core/quickAdd/context'
 import { fetchOverallStats, fetchToday, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
 import { fetchGroups } from '@/modules/tasks/api/groups'
@@ -179,15 +178,17 @@ export function TodayPage() {
           {all > 0 && (
             // The day's progress and how to draw it, side by side at one height.
             <div className={s.summaryRow}>
+              {/* Small and plain: a little ring and how many are done. */}
               <section className={s.summary}>
-                <ProgressRing value={allDone.length} max={all} label={m.progressTitle(allDone.length, all)} size={56}>
-                  {Math.round((allDone.length / all) * 100)}%
-                </ProgressRing>
-                <div className={s.summaryText}>
-                  <div className={s.summaryTitle}>
-                    {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
-                  </div>
-                  <div className={s.summarySub}>{formatFullDate(parseApiDate(today))}</div>
+                <ProgressRing
+                  value={allDone.length}
+                  max={all}
+                  label={m.progressTitle(allDone.length, all)}
+                  size={24}
+                  stroke={4}
+                />
+                <div className={s.summaryTitle}>
+                  {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
                 </div>
               </section>
               <ViewSwitch value={view} onChange={pickView} className={s.summarySwitch} />

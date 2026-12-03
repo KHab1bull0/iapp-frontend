@@ -65,6 +65,23 @@
   gap: 16px;
 }
 
+// Today's row: the progress as a small plain pill, the switch beside it at its height.
+.summaryRow .summary {
+  gap: 10px;
+  min-height: var(--control-md);
+  padding: 6px 14px 6px 8px;
+  border-radius: $radius-pill;
+}
+
+.summaryRow .summaryTitle {
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .summaryText {
   display: flex;
   flex-direction: column;
@@ -232,15 +249,12 @@
 
   > .summary { flex: 1; min-width: 0; }
 
-  // As tall as the card beside it (inside the row, so it wins over the pill's own height).
-  // Narrow: the two icons one above the other, so the card keeps its width.
+  // As tall as the pill beside it (inside the row, so it wins over the switch's own height).
   .summarySwitch {
-    flex-direction: column;
     height: auto;
-    padding: 4px;
-    border-radius: var(--radius-lg);
+    padding: 3px;
 
-    > button { flex: 1; width: 36px; height: auto; border-radius: var(--radius-md); }
+    > button { width: 36px; }
   }
 }
 
