@@ -177,17 +177,21 @@ export function TodayPage() {
         <div className={clsx(s.layout, s.todayStripes)}>
           <aside className={s.rail}>
           {all > 0 && (
-            <section className={s.summary}>
-              <ProgressRing value={allDone.length} max={all} label={m.progressTitle(allDone.length, all)} size={56}>
-                {Math.round((allDone.length / all) * 100)}%
-              </ProgressRing>
-              <div className={s.summaryText}>
-                <div className={s.summaryTitle}>
-                  {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
+            // The day's progress and how to draw it, side by side at one height.
+            <div className={s.summaryRow}>
+              <section className={s.summary}>
+                <ProgressRing value={allDone.length} max={all} label={m.progressTitle(allDone.length, all)} size={56}>
+                  {Math.round((allDone.length / all) * 100)}%
+                </ProgressRing>
+                <div className={s.summaryText}>
+                  <div className={s.summaryTitle}>
+                    {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
+                  </div>
+                  <div className={s.summarySub}>{formatFullDate(parseApiDate(today))}</div>
                 </div>
-                <div className={s.summarySub}>{formatFullDate(parseApiDate(today))}</div>
-              </div>
-            </section>
+              </section>
+              <ViewSwitch value={view} onChange={pickView} className={s.summarySwitch} />
+            </div>
           )}
           {statsLoading && <RailSkeleton />}
           {stats && stats.total > 0 && (
@@ -201,11 +205,6 @@ export function TodayPage() {
           </aside>
 
           <div className={s.main}>
-          {all > 0 && (
-            <div className={s.viewBar}>
-              <ViewSwitch value={view} onChange={pickView} />
-            </div>
-          )}
 
           {view === 'list' && all > 0 && (
             // To do, then done: each in group order, one box to tick per line.

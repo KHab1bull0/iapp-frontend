@@ -5,14 +5,22 @@ import { useTasksT } from '@/modules/tasks/i18n'
 import s from './ViewSwitch.module.scss'
 
 /** Cards or a plain list: two icons in a pill, the chosen one lit. */
-export function ViewSwitch({ value, onChange }: { value: TaskViewMode; onChange: (v: TaskViewMode) => void }) {
+export function ViewSwitch({
+  value,
+  onChange,
+  className,
+}: {
+  value: TaskViewMode
+  onChange: (v: TaskViewMode) => void
+  className?: string
+}) {
   const t = useTasksT().view
   const options = [
     { v: 'cards' as const, icon: LayoutGrid, label: t.cards },
     { v: 'list' as const, icon: List, label: t.list },
   ]
   return (
-    <div className={s.switch} role="group" aria-label={t.label}>
+    <div className={clsx(s.switch, className)} role="group" aria-label={t.label}>
       {options.map(({ v, icon: Icon, label }) => (
         <button
           key={v}

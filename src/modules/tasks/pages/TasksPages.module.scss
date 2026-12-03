@@ -217,7 +217,6 @@
 .groupHead + * { border-top: 1px solid var(--border); }
 
 // All tasks' top row: the active/draft count on the left, the view switch on the right.
-// Today's: the switch alone, on the right.
 .topBar {
   display: flex;
   align-items: center;
@@ -225,9 +224,24 @@
   gap: 8px;
 }
 
-.viewBar {
+// Today: the progress card and the view switch in one row, one height.
+.summaryRow {
   display: flex;
-  justify-content: flex-end;
+  align-items: stretch;
+  gap: 8px;
+
+  > .summary { flex: 1; min-width: 0; }
+
+  // As tall as the card beside it (inside the row, so it wins over the pill's own height).
+  // Narrow: the two icons one above the other, so the card keeps its width.
+  .summarySwitch {
+    flex-direction: column;
+    height: auto;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+
+    > button { flex: 1; width: 36px; height: auto; border-radius: var(--radius-md); }
+  }
 }
 
 .draftChip {
