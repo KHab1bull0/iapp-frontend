@@ -104,6 +104,7 @@ export function AllTasksPage() {
           today={today}
           accent={(task) => groupColorOf(task.groupId)}
           onOpen={editor.openDetail}
+          onEdit={editor.openEdit}
         />
       ) : (
         groups.map((g) => {

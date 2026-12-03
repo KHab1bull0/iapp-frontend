@@ -292,4 +292,21 @@ describe('TodayPage', () => {
       localStorage.removeItem('iapp-tasks-view-today')
     })
   })
+
+  test("in Today's list, the title unfolds the task; the box still ticks", async () => {
+    localStorage.setItem('iapp-tasks-view-today', '"list"')
+    api.fetchToday.mockResolvedValue({
+      overdue: [],
+      today: [t('b', { note: 'Two pages', dueTime: '09:30' })],
+      doneToday: [],
+    })
+    renderPage()
+    const title = await screen.findByRole('button', { name: /^B/ })
+    fireEvent.click(title)
+    const more = screen.getByRole('region', { name: 'B' })
+    expect(within(more).getByText('Two pages')).toBeTruthy()
+    expect(within(more).getByRole('button', { name: 'Details' })).toBeTruthy()
+    expect(api.completeTask).not.toHaveBeenCalled()
+    localStorage.removeItem('iapp-tasks-view-today')
+  })
 })

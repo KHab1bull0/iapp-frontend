@@ -233,4 +233,37 @@ describe('AllTasksPage', () => {
       localStorage.removeItem('iapp-tasks-view-all')
     })
   })
+
+  test('in the list, a tap unfolds the task: its note, time, how it repeats, and ways to edit or open it', async () => {
+    localStorage.setItem('iapp-tasks-view-all', '"list"')
+    activeOnly([
+      { ...t('a', todayYmd()), note: 'Before bed', dueTime: '21:00', repeatMode: 'schedule', repeatUnit: 'day', repeatEvery: 1 },
+      t('b', null),
+    ])
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <AllTasksPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    const line = await screen.findByRole('button', { name: /^A/ })
+    expect(line.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText('Before bed')).toBeNull()
+    fireEvent.click(line)
+    expect(line.getAttribute('aria-expanded')).toBe('true')
+    const more = screen.getByRole('region', { name: 'A' })
+    expect(within(more).getByText('Before bed')).toBeTruthy()
+    expect(within(more).getByText('Every day')).toBeTruthy()
+    expect(within(more).getByText('21:00')).toBeTruthy()
+    expect(within(more).getByRole('button', { name: 'Edit' })).toBeTruthy()
+    expect(within(more).getByRole('button', { name: 'Details' })).toBeTruthy()
+    // A one-off says so.
+    fireEvent.click(screen.getByRole('button', { name: /^B/ }))
+    expect(within(screen.getByRole('region', { name: 'B' })).getByText('Once')).toBeTruthy()
+    // Tapped again: folded.
+    fireEvent.click(line)
+    expect(screen.queryByText('Before bed')).toBeNull()
+    localStorage.removeItem('iapp-tasks-view-all')
+  })
 })

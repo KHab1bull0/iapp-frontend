@@ -12,11 +12,17 @@
 
 .line {
   display: flex;
+  flex-direction: column;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+// The line itself: dot, (box,) title and time.
+.row {
+  display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 0 4px;
-  border-bottom: 1px solid var(--border);
 }
 
 .lineBtn {
@@ -54,13 +60,14 @@
   overflow-wrap: anywhere;
 }
 
-.when {
+.fold {
   flex-shrink: 0;
-  font-size: var(--fs-meta);
-  line-height: var(--lh-meta);
+  align-self: center;
   color: var(--fg-muted);
-  font-variant-numeric: tabular-nums;
+  transition: transform $t-base var(--ease-house);
 }
+
+.foldOpen { transform: rotate(180deg); }
 
 // The checklist's box: a rounded square, filled when ticked.
 .box {
@@ -90,4 +97,76 @@
 .done .title {
   color: var(--fg-muted);
   text-decoration: line-through;
+}
+
+// Unfolded: under the title, indented past the dot.
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 12px 17px;
+  animation: unfold 220ms var(--ease-house) both;
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.note {
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+// One fact a row, label left and value right, as on the task's own page.
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+
+  &:last-child { border-bottom: none; }
+
+  dt { color: var(--fg-muted); }
+  dd {
+    margin: 0;
+    color: var(--fg-strong);
+    font-weight: 500;
+    text-align: right;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: $radius-pill;
+  background: var(--bg-elev);
+  color: var(--fg-strong);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { border-color: var(--primary); }
 }

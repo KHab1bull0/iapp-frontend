@@ -165,6 +165,7 @@ export const tasksMessages = defineMessages(
       cards: 'Kartalar',
       list: "Ro'yxat",
       allTasks: 'Barcha vazifalar',
+      details: 'Batafsil',
     },
     draft: {
       title: 'Draft',
@@ -342,6 +343,7 @@ export const tasksMessages = defineMessages(
       cards: 'Cards',
       list: 'List',
       allTasks: 'All tasks',
+      details: 'Details',
     },
     draft: {
       title: 'Draft',

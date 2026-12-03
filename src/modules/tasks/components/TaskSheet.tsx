@@ -1,16 +1,32 @@
+import { useState } from 'react'
 import type React from 'react'
-import { Check } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Pencil } from 'lucide-react'
 import clsx from 'clsx'
 import type { Task } from '@/modules/tasks/api/tasks'
-import { dueLabel } from '@/modules/tasks/lib/repeat'
+import { describeRepeat, dueLabel } from '@/modules/tasks/lib/repeat'
 import { useTasksT } from '@/modules/tasks/i18n'
 import s from './TaskSheet.module.scss'
 
 type Accent = (task: Task) => string | null
 
+interface Actions {
+  /** The task's own page. */
+  onOpen: (task: Task) => void
+  /** Its editor. */
+  onEdit: (task: Task) => void
+}
+
+/** Which lines are unfolded: each on its own, a tap folds it back. */
+function useUnfolded() {
+  const [open, setOpen] = useState<string[]>([])
+  const toggle = (id: string) => setOpen((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))
+  return { isOpen: (id: string) => open.includes(id), toggle }
+}
+
 /**
  * Every task as one line, like a list written on a sheet of paper: a dot (in
- * its group's colour), the title, and when it is due. A line opens the task.
+ * its group's colour) and the title. A tap unfolds the line:
+ * its note, date, time and how it repeats, and the ways to edit or open it.
  */
 export function TaskSheet({
   label,
@@ -18,25 +34,28 @@ export function TaskSheet({
   today,
   accent,
   onOpen,
+  onEdit,
 }: {
   label: string
   tasks: Task[]
   today: string
   accent: Accent
-  onOpen: (task: Task) => void
-}) {
-  const t = useTasksT()
+} & Actions) {
+  const { isOpen, toggle } = useUnfolded()
   return (
     <ul className={s.sheet} aria-label={label}>
       {tasks.map((task) => {
-        const when = task.dueTime ?? dueLabel(task.dueDate, today, t)
+        const open = isOpen(task.id)
         return (
           <li key={task.id} className={s.line}>
-            <button type="button" className={s.lineBtn} onClick={() => onOpen(task)}>
-              <span className={s.dot} style={dotStyle(accent(task))} aria-hidden />
-              <span className={s.title}>{task.title}</span>
-              {when && <span className={s.when}>{when}</span>}
-            </button>
+            <div className={s.row}>
+              <button type="button" className={s.lineBtn} aria-expanded={open} onClick={() => toggle(task.id)}>
+                <span className={s.dot} style={dotStyle(accent(task))} aria-hidden />
+                <span className={s.title}>{task.title}</span>
+                <Fold open={open} />
+              </button>
+            </div>
+            {open && <TaskMore task={task} today={today} onOpen={onOpen} onEdit={onEdit} />}
           </li>
         )
       })}
@@ -47,45 +66,94 @@ export function TaskSheet({
 /**
  * Today as a checklist: each line a box to tick and the title. Done ones are
  * ticked and struck through; a tick does what the round tick does on a card.
+ * The title unfolds the line, as on All tasks.
  */
 export function TaskChecklist({
   label,
   items,
+  today,
   accent,
   busy,
   onOpen,
+  onEdit,
 }: {
   label: string
   items: { key: string; task: Task; done: boolean; onToggle: () => void }[]
+  today: string
   accent: Accent
   busy: (key: string) => boolean
-  onOpen: (task: Task) => void
-}) {
+} & Actions) {
+  const { isOpen, toggle } = useUnfolded()
   return (
     <ul className={s.sheet} aria-label={label}>
-      {items.map(({ key, task, done, onToggle }) => (
-        <li key={key} className={clsx(s.line, done && s.done)}>
-          <span className={s.dot} style={dotStyle(accent(task))} aria-hidden />
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={done}
-            aria-label={task.title}
-            className={clsx(s.box, done && s.boxOn)}
-            disabled={busy(key)}
-            aria-busy={busy(key) || undefined}
-            onClick={onToggle}
-          >
-            {done && <Check size={13} strokeWidth={3} aria-hidden />}
-          </button>
-          <button type="button" className={s.lineBtn} onClick={() => onOpen(task)} tabIndex={-1}>
-            <span className={s.title}>{task.title}</span>
-            {task.dueTime && <span className={s.when}>{task.dueTime}</span>}
-          </button>
-        </li>
-      ))}
+      {items.map(({ key, task, done, onToggle }) => {
+        const open = isOpen(key)
+        return (
+          <li key={key} className={clsx(s.line, done && s.done)}>
+            <div className={s.row}>
+              <span className={s.dot} style={dotStyle(accent(task))} aria-hidden />
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={done}
+                aria-label={task.title}
+                className={clsx(s.box, done && s.boxOn)}
+                disabled={busy(key)}
+                aria-busy={busy(key) || undefined}
+                onClick={onToggle}
+              >
+                {done && <Check size={13} strokeWidth={3} aria-hidden />}
+              </button>
+              <button type="button" className={s.lineBtn} aria-expanded={open} onClick={() => toggle(key)}>
+                <span className={s.title}>{task.title}</span>
+                <Fold open={open} />
+              </button>
+            </div>
+            {open && <TaskMore task={task} today={today} onOpen={onOpen} onEdit={onEdit} />}
+          </li>
+        )
+      })}
     </ul>
   )
+}
+
+/** An unfolded line: the note, the facts, and Edit / Details. */
+function TaskMore({ task, today, onOpen, onEdit }: { task: Task; today: string } & Actions) {
+  const t = useTasksT()
+  const facts = (
+    [
+      [t.form.date, task.dueDate ? dueLabel(task.dueDate, today, t) : null],
+      [t.form.time, task.dueTime],
+      // How it comes back: its schedule or interval, or that it's a one-off.
+      [t.form.repeat, describeRepeat(task, t) || t.form.modes.none.label],
+    ] as [string, string | null][]
+  ).filter(([, v]) => v)
+  return (
+    <div className={s.more} role="region" aria-label={task.title}>
+      {task.note && <p className={s.note}>{task.note}</p>}
+      <dl className={s.facts}>
+        {facts.map(([k, v]) => (
+          <div key={k} className={s.fact}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className={s.actions}>
+        <button type="button" className={s.action} onClick={() => onEdit(task)}>
+          <Pencil size={14} aria-hidden /> {t.detail.edit}
+        </button>
+        <button type="button" className={s.action} onClick={() => onOpen(task)}>
+          {t.view.details} <ChevronRight size={14} aria-hidden />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** On the right of a line: it unfolds (turned when open); the time is inside. */
+function Fold({ open }: { open: boolean }) {
+  return <ChevronDown size={16} className={clsx(s.fold, open && s.foldOpen)} aria-hidden />
 }
 
 /** A group's colour on the line's dot; the muted dot for none. */

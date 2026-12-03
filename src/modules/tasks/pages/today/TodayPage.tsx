@@ -224,9 +224,11 @@ export function TodayPage() {
                       done: false,
                       onToggle: () => complete(task),
                     }))}
+                    today={today}
                     accent={groupColor}
                     busy={(key) => pending.has(key)}
                     onOpen={editor.openDetail}
+                    onEdit={editor.openEdit}
                   />
                 </section>
               )}
@@ -244,9 +246,11 @@ export function TodayPage() {
                       done: true,
                       onToggle: () => undo(completionId),
                     }))}
+                    today={today}
                     accent={groupColor}
                     busy={(key) => pending.has(key)}
                     onOpen={editor.openDetail}
+                    onEdit={editor.openEdit}
                   />
                 </section>
               )}
