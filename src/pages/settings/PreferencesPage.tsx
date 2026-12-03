@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import type React from 'react'
 import clsx from 'clsx'
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useTheme, type ThemePreference } from '@/core/contexts/ThemeContext'
 import { useLang, type Lang } from '@/core/i18n'
 import { useCoreT } from '@/core/i18n/useCoreT'
-import { setTextSize, storedTextSize, TEXT_SIZES, type TextSize } from '@/core/lib/textSize'
+import { MAX_SCALE, MIN_SCALE, STEP, setTextScale, storedTextScale } from '@/core/lib/textSize'
 import { SettingsSubpage } from './SettingsSubpage'
 import s from './settings.module.scss'
 
@@ -18,11 +19,10 @@ export function PreferencesPage() {
   const { lang, setLang } = useLang()
   const t = useCoreT()
   const themes: ThemePreference[] = ['light', 'dark', 'system']
-  const [size, setSize] = useState<TextSize>(storedTextSize)
-  const pickSize = (v: TextSize) => {
-    setSize(v)
-    setTextSize(v)
-  }
+  // The slider in whole percent (85–140), the scale itself a fraction.
+  const [scale, setScale] = useState(storedTextScale)
+  const pickScale = (n: number) => setScale(setTextScale(n))
+  const pct = (n: number) => Math.round(n * 100)
 
   return (
     <SettingsSubpage title={t.settings.preferences} description={t.settings.preferencesSub}>
@@ -57,18 +57,30 @@ export function PreferencesPage() {
             <div className={s.rowTitle}>{t.preferences.textSize}</div>
             <div className={s.rowSub}>{t.preferences.textSizeHint}</div>
           </div>
-          <div className={s.themeSegment} role="radiogroup" aria-label={t.preferences.textSize}>
-            {TEXT_SIZES.map((value) => (
-              <button
-                key={value}
-                role="radio"
-                aria-checked={size === value}
-                className={clsx(s.segment, size === value && s.active)}
-                onClick={() => pickSize(value)}
-              >
-                {t.preferences.sizes[value]}
-              </button>
-            ))}
+          <div className={s.textSize}>
+            <div className={s.textSizeRow}>
+              <span className={s.textSizeSmall} aria-hidden>A</span>
+              <input
+                type="range"
+                className={s.slider}
+                aria-label={t.preferences.textSize}
+                min={pct(MIN_SCALE)}
+                max={pct(MAX_SCALE)}
+                step={pct(STEP)}
+                value={pct(scale)}
+                onChange={(e) => pickScale(Number(e.target.value) / 100)}
+                style={{ '--fill': `${((scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)) * 100}%` } as React.CSSProperties}
+              />
+              <span className={s.textSizeBig} aria-hidden>A</span>
+            </div>
+            <div className={s.textSizeFoot}>
+              <span className={s.textSizeValue}>{pct(scale)}%</span>
+              {scale !== 1 && (
+                <button type="button" className={s.textSizeReset} onClick={() => pickScale(1)}>
+                  {t.preferences.reset}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -20,7 +20,7 @@ describe('PreferencesPage', () => {
     expect(localStorage.getItem('iapp-lang')).toBe('uz')
   })
 
-  test('text size: every page scales from it, and it is remembered on this device', () => {
+  test('text size: a slider, every page scales from it, remembered on this device', () => {
     localStorage.removeItem('iapp-text-size')
     render(
       <LanguageProvider>
@@ -29,27 +29,36 @@ describe('PreferencesPage', () => {
         </MemoryRouter>
       </LanguageProvider>,
     )
-    const group = screen.getByRole('radiogroup', { name: 'Text size' })
-    expect(screen.getByRole('radio', { name: 'Medium' }).getAttribute('aria-checked')).toBe('true')
-    expect(group).toBeTruthy()
-    fireEvent.click(screen.getByRole('radio', { name: 'Large' }))
-    expect(screen.getByRole('radio', { name: 'Large' }).getAttribute('aria-checked')).toBe('true')
-    expect(document.documentElement.style.getPropertyValue('--fs-scale')).toBe('1.12')
-    expect(localStorage.getItem('iapp-text-size')).toBe('large')
-    fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    const slider = screen.getByRole('slider', { name: 'Text size' }) as HTMLInputElement
+    expect(slider.value).toBe('100')
+    expect(slider.min).toBe('85')
+    expect(slider.max).toBe('140')
+    fireEvent.change(slider, { target: { value: '120' } })
+    expect(screen.getByText('120%')).toBeTruthy()
+    expect(document.documentElement.style.getPropertyValue('--fs-scale')).toBe('1.2')
+    expect(localStorage.getItem('iapp-text-size')).toBe('1.2')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(slider.value).toBe('100')
     expect(document.documentElement.style.getPropertyValue('--fs-scale')).toBe('1')
   })
 })
 
 describe('applyStoredTextSize', () => {
-  test('a broken or missing value is Medium', async () => {
+  test('a kept number is used within bounds; nonsense is 100%; the old named sizes still read', async () => {
     const { applyStoredTextSize } = await import('@/core/lib/textSize')
-    localStorage.setItem('iapp-text-size', 'huge!')
-    applyStoredTextSize()
-    expect(document.documentElement.style.getPropertyValue('--fs-scale')).toBe('1')
-    localStorage.setItem('iapp-text-size', 'small')
-    applyStoredTextSize()
-    expect(document.documentElement.style.getPropertyValue('--fs-scale')).toBe('0.9')
+    const scale = () => document.documentElement.style.getPropertyValue('--fs-scale')
+    for (const [kept, want] of [
+      ['1.15', '1.15'],
+      ['9', '1.4'],
+      ['0.2', '0.85'],
+      ['huge!', '1'],
+      ['large', '1.12'],
+      ['small', '0.9'],
+    ]) {
+      localStorage.setItem('iapp-text-size', kept)
+      applyStoredTextSize()
+      expect(scale(), kept).toBe(want)
+    }
     localStorage.removeItem('iapp-text-size')
     applyStoredTextSize()
   })

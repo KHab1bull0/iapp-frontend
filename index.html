@@ -69,8 +69,9 @@
     <script>
       (function () {
         try {
-          var size = { small: 0.9, medium: 1, large: 1.12, xlarge: 1.25 }[localStorage.getItem('iapp-text-size')];
-          if (size) document.documentElement.style.setProperty('--fs-scale', String(size));
+          var kept = localStorage.getItem('iapp-text-size');
+          var size = { small: 0.9, medium: 1, large: 1.12, xlarge: 1.25 }[kept] || Number(kept);
+          if (size > 0) document.documentElement.style.setProperty('--fs-scale', String(Math.min(1.4, Math.max(0.85, size))));
           var t = localStorage.getItem('ft-theme');
           if (t !== 'light' && t !== 'dark') {
             t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

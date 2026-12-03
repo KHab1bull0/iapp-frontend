@@ -548,3 +548,95 @@ button.backLink {
   flex-direction: column;
   gap: 4px;
 }
+
+// Preferences → Text size: a slider between a small and a big "A", the
+// percent under it, and a way back to 100%.
+.textSize {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.textSizeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// Fixed sizes on purpose: the two ends show the range whatever the setting.
+.textSizeSmall { font-size: 13px; font-weight: 600; color: var(--fg-muted); }
+.textSizeBig { font-size: 22px; font-weight: 600; color: var(--fg-muted); }
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+
+  // The track, filled up to the thumb.
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: $radius-pill;
+    background: linear-gradient(to right, var(--primary) var(--fill), color-mix(in srgb, var(--fg) 14%, transparent) var(--fill));
+  }
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: $radius-pill;
+    background: color-mix(in srgb, var(--fg) 14%, transparent);
+  }
+  &::-moz-range-progress {
+    height: 6px;
+    border-radius: $radius-pill;
+    background: var(--primary);
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border: none;
+    border-radius: $radius-pill;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+  &::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: $radius-pill;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: $radius-pill; }
+}
+
+.textSizeFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+}
+
+.textSizeValue {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--fg-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.textSizeReset {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}

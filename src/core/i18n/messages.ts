@@ -164,7 +164,7 @@ export const coreMessages = defineMessages(
       languageHint: "Barcha matnlar tanlangan tilda ko'rsatiladi.",
       textSize: "Matn o'lchami",
       textSizeHint: "Barcha sahifalardagi matnlar shu o'lchamda bo'ladi.",
-      sizes: { small: 'Kichik', medium: "O'rta", large: 'Katta', xlarge: 'Juda katta' },
+      reset: 'Asliga qaytarish',
     },
     about: {
       built: (date: string) => `Yig'ilgan: ${date}`,
@@ -429,7 +429,7 @@ export const coreMessages = defineMessages(
       languageHint: 'All text is shown in the chosen language.',
       textSize: 'Text size',
       textSizeHint: 'All text on every page follows it.',
-      sizes: { small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra large' },
+      reset: 'Reset',
     },
     about: {
       built: (date: string) => `Built ${date}`,
