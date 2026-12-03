@@ -24,8 +24,9 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
     if (el) el.scrollLeft = el.scrollWidth
   }, [points.length])
 
-  // A tick on the first of each month.
+  // A tick on the first of each month; a fainter line every five days between.
   const monthStarts = points.filter((p) => p.day.endsWith('-01')).map((p) => p.day)
+  const fives = points.filter((p) => ['05', '10', '15', '20', '25'].includes(p.day.slice(8))).map((p) => p.day)
   const widthPct = Math.max(100, (points.length / DAYS_IN_VIEW) * 100)
 
   return (
@@ -33,7 +34,7 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
       <div ref={scroller} className={s.trendScroll}>
         <div className={s.trendInner} style={{ width: `${widthPct}%` }}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+            <LineChart data={points} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
               <XAxis
                 dataKey="day"
                 ticks={monthStarts}
@@ -41,12 +42,18 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
                 tickLine={false}
                 axisLine={false}
                 interval={0}
-                tick={{ fontSize: 11, fill: 'var(--fg-muted)' }}
+                // Just the month names under the line: no room kept beyond them.
+                height={16}
+                tickMargin={2}
+                tick={{ fontSize: 10, fill: 'var(--fg-muted)' }}
               />
               <YAxis hide domain={['dataMin - 1', 'dataMax + 1']} />
-              {/* Where each month begins: a quiet vertical line. */}
+              {/* Every five days a faint dashed line; where each month begins, a quiet solid one. */}
+              {fives.map((d) => (
+                <ReferenceLine key={d} x={d} stroke="var(--border)" strokeOpacity={0.6} strokeDasharray="2 3" />
+              ))}
               {monthStarts.map((d) => (
-                <ReferenceLine key={d} x={d} stroke="var(--border)" strokeWidth={1} />
+                <ReferenceLine key={d} x={d} stroke="var(--border-strong)" strokeWidth={1} />
               ))}
               <ReferenceLine y={0} stroke="var(--border-strong)" strokeDasharray="3 3" />
               <Line
