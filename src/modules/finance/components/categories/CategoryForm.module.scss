@@ -24,7 +24,7 @@
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  font-size: 36px;
+  font-size: calc(36px * var(--fs-scale));
   line-height: 1;
   transition: background $t-fast, color $t-fast;
 }
@@ -144,7 +144,7 @@
   height: 44px;
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: calc(22px * var(--fs-scale));
   line-height: 1;
   border: 2px solid transparent;
   border-radius: var(--radius-md);

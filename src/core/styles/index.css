@@ -57,15 +57,17 @@
     others. Body is 16px on phones (close to iOS's 17pt) and 15px on wider
     screens. Nothing readable under 12px; 11px only for bottom-bar labels.
   */
-  --fs-caption: 12px; --lh-caption: 16px;   /* section labels, axis ticks, hints */
-  --fs-meta:    13px; --lh-meta:    18px;   /* secondary line of a row, sub-labels */
-  --fs-ui:      15px; --lh-ui:      20px;   /* row titles, buttons, inputs, nav */
-  --fs-body:    16px; --lh-body:    24px;   /* running text (15px from tablet up) */
-  --fs-title:   17px; --lh-title:   24px;   /* card titles, empty-state titles */
-  --fs-h2:      20px; --lh-h2:      28px;   /* sheet / dialog titles */
-  --fs-h1:      24px; --lh-h1:      32px;   /* desktop page titles, stat values */
-  --fs-display: 32px; --lh-display: 40px;   /* phone large titles */
-  --fs-hero:    40px; --lh-hero:    48px;   /* the one headline number on a screen */
+  /* Settings → Preferences → Text size sets this (core/lib/textSize.ts). */
+  --fs-scale: 1;
+  --fs-caption: calc(12px * var(--fs-scale)); --lh-caption: calc(16px * var(--fs-scale));   /* section labels, axis ticks, hints */
+  --fs-meta: calc(13px * var(--fs-scale)); --lh-meta: calc(18px * var(--fs-scale));   /* secondary line of a row, sub-labels */
+  --fs-ui: calc(15px * var(--fs-scale)); --lh-ui: calc(20px * var(--fs-scale));   /* row titles, buttons, inputs, nav */
+  --fs-body: calc(16px * var(--fs-scale)); --lh-body: calc(24px * var(--fs-scale));   /* running text (15px from tablet up) */
+  --fs-title: calc(17px * var(--fs-scale)); --lh-title: calc(24px * var(--fs-scale));   /* card titles, empty-state titles */
+  --fs-h2: calc(20px * var(--fs-scale)); --lh-h2: calc(28px * var(--fs-scale));   /* sheet / dialog titles */
+  --fs-h1: calc(24px * var(--fs-scale)); --lh-h1: calc(32px * var(--fs-scale));   /* desktop page titles, stat values */
+  --fs-display: calc(32px * var(--fs-scale)); --lh-display: calc(40px * var(--fs-scale));   /* phone large titles */
+  --fs-hero: calc(40px * var(--fs-scale)); --lh-hero: calc(48px * var(--fs-scale));   /* the one headline number on a screen */
   /* Kept as aliases for older code. */
   --fs-small: var(--fs-meta); --lh-small: var(--lh-meta);
   --fs-h3: var(--fs-title); --lh-h3: var(--lh-title);
@@ -131,7 +133,7 @@
 }
 
 @media (min-width: 768px) {
-  :root { --fs-body: 15px; --lh-body: 22px; }
+  :root { --fs-body: calc(15px * var(--fs-scale)); --lh-body: calc(22px * var(--fs-scale)); }
 }
 
 /* Desktop: more room at the edges, Linear-dense controls. */

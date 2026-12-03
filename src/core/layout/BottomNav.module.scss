@@ -54,7 +54,7 @@
   border: none;
   color: var(--fg-muted);
   font-family: inherit;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   font-weight: 500;
   // Inherited from body as a computed 22px otherwise: dead space under labels.
   line-height: 1;
@@ -114,7 +114,7 @@
   border-radius: $radius-pill;
   background: var(--primary);
   color: var(--primary-fg);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   font-weight: 700;
   line-height: 16px;
   text-align: center;

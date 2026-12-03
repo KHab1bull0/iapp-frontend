@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import clsx from 'clsx'
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useTheme, type ThemePreference } from '@/core/contexts/ThemeContext'
 import { useLang, type Lang } from '@/core/i18n'
 import { useCoreT } from '@/core/i18n/useCoreT'
+import { setTextSize, storedTextSize, TEXT_SIZES, type TextSize } from '@/core/lib/textSize'
 import { SettingsSubpage } from './SettingsSubpage'
 import s from './settings.module.scss'
 
@@ -16,6 +18,11 @@ export function PreferencesPage() {
   const { lang, setLang } = useLang()
   const t = useCoreT()
   const themes: ThemePreference[] = ['light', 'dark', 'system']
+  const [size, setSize] = useState<TextSize>(storedTextSize)
+  const pickSize = (v: TextSize) => {
+    setSize(v)
+    setTextSize(v)
+  }
 
   return (
     <SettingsSubpage title={t.settings.preferences} description={t.settings.preferencesSub}>
@@ -43,6 +50,25 @@ export function PreferencesPage() {
                 </button>
               )
             })}
+          </div>
+        </div>
+        <div className={s.settingsRow}>
+          <div>
+            <div className={s.rowTitle}>{t.preferences.textSize}</div>
+            <div className={s.rowSub}>{t.preferences.textSizeHint}</div>
+          </div>
+          <div className={s.themeSegment} role="radiogroup" aria-label={t.preferences.textSize}>
+            {TEXT_SIZES.map((value) => (
+              <button
+                key={value}
+                role="radio"
+                aria-checked={size === value}
+                className={clsx(s.segment, size === value && s.active)}
+                onClick={() => pickSize(value)}
+              >
+                {t.preferences.sizes[value]}
+              </button>
+            ))}
           </div>
         </div>
       </div>

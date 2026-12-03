@@ -136,8 +136,8 @@
 .txAmt {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: calc(14px * var(--fs-scale));
+  line-height: calc(18px * var(--fs-scale));
   white-space: nowrap;
 
   &.amtIn  { color: var(--success); }
