@@ -67,6 +67,13 @@
     <script>
       (function () {
         try {
+          // An installed iOS app: pages start below the band iOS 26 blurs
+          // under the status bar (index.css: --top-gap).
+          var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var standalone = navigator.standalone === true ||
+            window.matchMedia('(display-mode: standalone)').matches;
+          if (ios && standalone) document.documentElement.classList.add('ios-standalone');
           var kept = localStorage.getItem('iapp-text-size');
           var size = { small: 0.9, medium: 1, large: 1.12, xlarge: 1.25 }[kept] || Number(kept);
           if (size > 0) document.documentElement.style.setProperty('--fs-scale', String(Math.min(1.4, Math.max(0.7, size))));

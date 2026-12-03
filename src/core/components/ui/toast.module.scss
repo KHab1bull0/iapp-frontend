@@ -4,7 +4,7 @@
 .toastHost {
   position: fixed;
   // A flat 24px put toasts under the notch / Dynamic Island in standalone mode.
-  top: max(24px, calc(env(safe-area-inset-top) + 8px));
+  top: max(24px, calc(var(--safe-top) + 8px));
   left: 50%;
   transform: translateX(-50%);
   display: flex;

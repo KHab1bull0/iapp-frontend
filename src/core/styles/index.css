@@ -114,7 +114,11 @@
     indicator and wrong on one with a 34px inset. Everything now reads these,
     so changing the bar moves the FAB and the content reserve with it.
   */
-  --safe-top:    env(safe-area-inset-top, 0px);
+  /* The top inset, plus --top-gap: in an installed iOS app (html.ios-standalone,
+     set in index.html) iOS 26 blurs a band under the status bar, so every page
+     starts below it and the band is painted with the app's own background. */
+  --top-gap: 0px;
+  --safe-top:    calc(env(safe-area-inset-top, 0px) + var(--top-gap));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left:   env(safe-area-inset-left, 0px);
   --safe-right:  env(safe-area-inset-right, 0px);
@@ -135,6 +139,9 @@
 @media (min-width: 768px) {
   :root { --fs-body: calc(15px * var(--fs-scale)); --lh-body: calc(22px * var(--fs-scale)); }
 }
+
+/* Installed on iOS: clear of the blurred band under the status bar. */
+:root.ios-standalone { --top-gap: 28px; }
 
 /* Desktop: more room at the edges, Linear-dense controls. */
 @media (min-width: 1024px) {
@@ -334,16 +341,17 @@
     /* Belt and braces: nothing should be able to scroll the page sideways. */
     overflow-x: hidden;
   }
-  /* The strip under the status bar (black-translucent, see index.html): the
-     app's own background, over anything scrolled under it; above the bars,
-     under sheets and the top progress line. Zero high off iOS. */
+  /* The strip under the status bar and iOS's blur band below it
+     (black-translucent, see index.html): the app's own background, over
+     anything scrolled under it, so the blur has nothing to show; above the
+     bars, under sheets and the top progress line. Zero high off iOS. */
   body::before {
     content: '';
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    height: env(safe-area-inset-top, 0px);
+    height: var(--safe-top);
     background: var(--bg);
     z-index: 45;
     pointer-events: none;
