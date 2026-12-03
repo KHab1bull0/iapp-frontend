@@ -25,13 +25,13 @@ export function TodayInspiration() {
   }
   return (
     <figure className={s.inspiration}>
-      {/* A quill: words the user wrote for themselves. */}
-      <Feather size={18} className={s.inspirationIcon} aria-hidden />
-      <div className={s.inspirationBody}>
-        {/* Says what it is without asking to be looked at; none is a Note, as in the reminders. */}
+      {/* A quill (words the user wrote for themselves) and what kind they are, quietly, on one line. */}
+      <div className={s.inspirationHead}>
+        <Feather size={16} className={s.inspirationIcon} aria-hidden />
+        {/* None is a Note, as in the reminders. */}
         <figcaption className={s.inspirationKind}>{t.kinds[entry.kind ?? 'note']}</figcaption>
-        <blockquote className={s.inspirationText}>{entry.text}</blockquote>
       </div>
+      <blockquote className={s.inspirationText}>{entry.text}</blockquote>
     </figure>
   )
 }

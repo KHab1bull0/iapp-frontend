@@ -1,11 +1,11 @@
 /**
- * The app's text size, set with a slider in Settings → Preferences and kept
+ * The app's text size, set with a slider (70–140%) in Settings → Preferences and kept
  * on this device. Every size token in index.css is multiplied by
  * --fs-scale, so all text on every page follows; layout sizes (controls,
  * gaps) stay as they are. index.html sets it before the first paint, so
  * nothing jumps on load.
  */
-export const MIN_SCALE = 0.85
+export const MIN_SCALE = 0.7
 export const MAX_SCALE = 1.4
 export const STEP = 0.05
 

@@ -16,11 +16,11 @@
   @media (min-width: 1280px) { grid-template-columns: repeat(3, 1fr); }
 }
 
-/** The user's own words for the day, at the top: a quill beside its kind (a quiet chip) and the words. */
+/** The user's own words for the day, at the top: a quill and its kind (a quiet chip), the words under them. */
 .inspiration {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   min-height: 56px;
   padding: var(--card-pad);
@@ -28,19 +28,15 @@
   background: var(--primary-soft);
 }
 
-.inspirationIcon {
-  flex-shrink: 0;
-  // Level with the kind chip's middle.
-  margin-top: 1px;
-  color: var(--primary);
+.inspirationHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.inspirationBody {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
+.inspirationIcon {
+  flex-shrink: 0;
+  color: var(--primary);
 }
 
 /** As written: the user's own line breaks and spaces. */

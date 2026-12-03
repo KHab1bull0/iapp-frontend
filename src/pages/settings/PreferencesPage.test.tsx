@@ -31,7 +31,7 @@ describe('PreferencesPage', () => {
     )
     const slider = screen.getByRole('slider', { name: 'Text size' }) as HTMLInputElement
     expect(slider.value).toBe('100')
-    expect(slider.min).toBe('85')
+    expect(slider.min).toBe('70')
     expect(slider.max).toBe('140')
     fireEvent.change(slider, { target: { value: '120' } })
     expect(screen.getByText('120%')).toBeTruthy()
@@ -50,7 +50,8 @@ describe('applyStoredTextSize', () => {
     for (const [kept, want] of [
       ['1.15', '1.15'],
       ['9', '1.4'],
-      ['0.2', '0.85'],
+      ['0.2', '0.7'],
+      ['0.75', '0.75'],
       ['huge!', '1'],
       ['large', '1.12'],
       ['small', '0.9'],
