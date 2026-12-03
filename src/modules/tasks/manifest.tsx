@@ -1,9 +1,9 @@
-import { BarChart3, CalendarCheck, CircleCheck, ListChecks, ListTodo } from 'lucide-react'
+import { CalendarCheck, CircleCheck, ListChecks, ListTodo } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import type { ModuleManifest } from '@/core/modules/types'
 import { TasksHomeCard } from './TasksHomeCard'
 import { useDueCount } from './useDueCount'
-import { AllTasksPage, ReviewPage, TaskDetailPage, TaskFormPage, TaskSettingsPage, TaskStatsPage, TodayPage } from './pages/lazy'
+import { AllTasksPage, ReviewPage, TaskDetailPage, TaskFormPage, TaskSettingsPage, TodayPage } from './pages/lazy'
 import { TaskDialog } from './components/TaskDialog'
 
 export const tasks: ModuleManifest = {
@@ -12,15 +12,16 @@ export const tasks: ModuleManifest = {
   icon: ListChecks,
   basePath: '/tasks',
   pages: [
-    // Today in the middle of the phone's bottom bar (Home · Stats · Today · Tasks · gear),
-    // and still the page the module opens on (its index route).
-    { label: { uz: 'Tahlil', en: 'Stats' }, path: '/tasks/stats', icon: BarChart3 },
+    // Home · Today · Tasks · gear on the phone's bottom bar; Today is the
+    // page the module opens on (its index route). The Stats page went: it
+    // wasn't used.
     { label: { uz: 'Bugun', en: 'Today' }, path: '/tasks', icon: CalendarCheck, end: true, useBadge: useDueCount },
     { label: { uz: 'Vazifalar', en: 'Tasks' }, path: '/tasks/all', icon: ListTodo, adds: true },
   ],
   routes: [
     { index: true, element: <TodayPage /> },
-    { path: 'stats', element: <TaskStatsPage /> },
+    // Where the Stats page was: old bookmarks land on Today.
+    { path: 'stats', element: <Navigate to="/tasks" replace /> },
     // Where Today used to be: old bookmarks and the notifications' links.
     { path: 'today', element: <Navigate to="/tasks" replace /> },
     { path: 'all', element: <AllTasksPage /> },

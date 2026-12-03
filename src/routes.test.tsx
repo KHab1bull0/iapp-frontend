@@ -27,7 +27,7 @@ describe('buildRoutes', () => {
 
   test("a task's own page is full-screen, and the module's named pages still win over it", () => {
     expect(elementTypes('/tasks/abc-123', [tasks])).not.toContain(AppLayout)
-    for (const path of ['/tasks', '/tasks/stats', '/tasks/all', '/tasks/review']) {
+    for (const path of ['/tasks', '/tasks/all', '/tasks/review']) {
       expect(elementTypes(path, [tasks])).toContain(AppLayout)
     }
   })
