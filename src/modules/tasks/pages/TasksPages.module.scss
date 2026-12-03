@@ -65,23 +65,6 @@
   gap: 16px;
 }
 
-// Today's row: the progress as a small plain pill, the switch beside it at its height.
-.summaryRow .summary {
-  gap: 10px;
-  min-height: var(--control-md);
-  padding: 6px 14px 6px 8px;
-  border-radius: $radius-pill;
-}
-
-.summaryRow .summaryTitle {
-  font-size: var(--fs-meta);
-  line-height: var(--lh-meta);
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .summaryText {
   display: flex;
   flex-direction: column;
@@ -233,7 +216,8 @@
 // A row right under its group's header gets no extra hairline above it.
 .groupHead + * { border-top: 1px solid var(--border); }
 
-// All tasks' top row: the active/draft count on the left, the view switch on the right.
+// The top row of Today and All tasks alike: a chip on the left (the day's
+// progress / the active and draft counts), the view switch on the right.
 .topBar {
   display: flex;
   align-items: center;
@@ -241,29 +225,17 @@
   gap: 8px;
 }
 
-// Today: the progress card and the view switch in one row, one height.
-.summaryRow {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-
-  > .summary { flex: 1; min-width: 0; }
-
-  // As tall as the pill beside it (inside the row, so it wins over the switch's own height).
-  .summarySwitch {
-    height: auto;
-    padding: 3px;
-
-    > button { width: 36px; }
-  }
-}
-
+// 36px: between the two pages' old sizes (28 and 44), the switch's height too.
 .draftChip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 10px;
+  gap: 6px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border: 1px solid var(--border);
   border-radius: $radius-pill;
   background: var(--bg-elev);

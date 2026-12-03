@@ -176,22 +176,19 @@ export function TodayPage() {
         <div className={clsx(s.layout, s.todayStripes)}>
           <aside className={s.rail}>
           {all > 0 && (
-            // The day's progress and how to draw it, side by side at one height.
-            <div className={s.summaryRow}>
-              {/* Small and plain: a little ring and how many are done. */}
-              <section className={s.summary}>
+            // As on All tasks: how far through the day in a chip on the left, the view on the right.
+            <div className={s.topBar}>
+              <span className={s.draftChip}>
                 <ProgressRing
                   value={allDone.length}
                   max={all}
                   label={m.progressTitle(allDone.length, all)}
-                  size={24}
-                  stroke={4}
+                  size={16}
+                  stroke={3}
                 />
-                <div className={s.summaryTitle}>
-                  {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
-                </div>
-              </section>
-              <ViewSwitch value={view} onChange={pickView} className={s.summarySwitch} />
+                {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
+              </span>
+              <ViewSwitch value={view} onChange={pickView} />
             </div>
           )}
           {statsLoading && <RailSkeleton />}

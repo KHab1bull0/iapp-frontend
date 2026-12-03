@@ -5,8 +5,8 @@
 .switch {
   display: inline-flex;
   gap: 2px;
-  height: 28px;
-  padding: 2px;
+  height: 36px;
+  padding: 3px;
   border: 1px solid var(--border);
   border-radius: $radius-pill;
   background: var(--bg-elev);
@@ -17,7 +17,7 @@
   @include touch-target(8px);
   display: grid;
   place-items: center;
-  width: 32px;
+  width: 36px;
   height: 100%;
   border: none;
   border-radius: $radius-pill;
