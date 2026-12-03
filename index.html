@@ -24,19 +24,17 @@
     -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <!--
-      default, not black-translucent.
-
-      black-translucent hands the app the whole screen and draws the status bar
-      (clock, battery) ON TOP of it — the app is then responsible for keeping
-      content out from under it via env(safe-area-inset-top), and iOS does not
-      report that inset consistently in standalone. The header ended up sitting
-      underneath the clock.
-
-      With default, iOS reserves the status bar strip and the web view starts
-      below it, so there is nothing to compensate for. This is what the Rasta24
-      admin/superadmin PWAs use.
+      black-translucent: the app has the whole screen and paints the strip
+      under the status bar itself (index.css: body::before, the app's own
+      background), so iOS draws no dark blur of its own there (iOS 26 does, in
+      "default"). The clock and battery are white: fine on the dark theme the
+      user uses, faint on the light one. Content keeps clear of the strip with
+      env(safe-area-inset-top) (AppLayout, the full-screen pages, sign-in).
+      Earlier "default" was used because a header slipped under the clock;
+      that padding is in place now. Re-add the app to the Home Screen to see
+      a change here.
     -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="IAPP" />
 
     <!-- Home screen icon — iOS requires PNG (SVG is ignored) -->

@@ -334,6 +334,21 @@
     /* Belt and braces: nothing should be able to scroll the page sideways. */
     overflow-x: hidden;
   }
+  /* The strip under the status bar (black-translucent, see index.html): the
+     app's own background, over anything scrolled under it; above the bars,
+     under sheets and the top progress line. Zero high off iOS. */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    z-index: 45;
+    pointer-events: none;
+  }
+
   body {
     min-height: 100dvh;
     background: var(--bg);
