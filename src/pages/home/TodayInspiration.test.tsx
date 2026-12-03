@@ -28,8 +28,18 @@ describe('TodayInspiration', () => {
     renderBlock()
     const text = await screen.findByText(/Oilam uchun/)
     expect(text.textContent).toBe("Oilam uchun\no'z uyimiz")
-    expect(screen.getByText('Dream')).toBeTruthy()
+    // The kind first, as a quiet chip, then the words.
+    const kind = screen.getByText('Dream')
+    expect(kind.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(kind.className).toMatch(/inspirationKind/)
     expect(api.fetchTodayInspiration).toHaveBeenCalledWith(todayYmd())
+  })
+
+  test('an entry with no kind is a Note', async () => {
+    api.fetchTodayInspiration.mockResolvedValue({ id: 'i2', text: 'Sabr', kind: null, createdAt: '' })
+    renderBlock()
+    await screen.findByText('Sabr')
+    expect(screen.getByText('Note')).toBeTruthy()
   })
 
   test('with none written, a link to write the first one', async () => {

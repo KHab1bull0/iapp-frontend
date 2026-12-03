@@ -6,7 +6,7 @@ import { useToday } from '@/core/hooks/useToday'
 import { useCoreT } from '@/core/i18n/useCoreT'
 import s from './HomePage.module.scss'
 
-/** Under the greeting: one of the user's own entries, the same all day. */
+/** At the top of Home: one of the user's own entries, the same all day; its kind first, quietly. */
 export function TodayInspiration() {
   const t = useCoreT().settings.inspiration
   const today = useToday()
@@ -25,9 +25,9 @@ export function TodayInspiration() {
   }
   return (
     <figure className={s.inspiration}>
-      <Sparkles size={16} className={s.inspirationIcon} aria-hidden />
+      {/* Says what it is without asking to be looked at; none is a Note, as in the reminders. */}
+      <figcaption className={s.inspirationKind}>{t.kinds[entry.kind ?? 'note']}</figcaption>
       <blockquote className={s.inspirationText}>{entry.text}</blockquote>
-      {entry.kind && <figcaption className={s.inspirationKind}>{t.kinds[entry.kind]}</figcaption>}
     </figure>
   )
 }
