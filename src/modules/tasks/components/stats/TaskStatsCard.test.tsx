@@ -28,11 +28,10 @@ function renderCard(task?: Task) {
 }
 
 describe('TaskStatsCard', () => {
-  test('only the activity, with the days done across from it: no streak, no legend', async () => {
+  test('only the activity, its days done in the heading: no streak, no legend', async () => {
     api.fetchTaskStats.mockResolvedValue(STATS)
     renderCard()
-    expect(await screen.findByText('12 days in all')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Activity' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Activity · 12 days' })).toBeTruthy()
     expect(screen.getByRole('img', { name: /active days/ })).toBeTruthy()
     expect(screen.queryByText(/Best:/)).toBeNull()
     expect(screen.queryByText('Less')).toBeNull()

@@ -57,9 +57,6 @@ function saveKind(kind: StatKind) {
   }
 }
 
-/** "+3", "0", "−2": the score with its sign. */
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')
-
 /**
  * A task's record, of two kinds picked by a chip after "Activity" (kept on
  * this device): the calendar heatmap with the days done, or the trend, its
@@ -90,7 +87,6 @@ export function TaskStatsCard({ taskId }: { taskId: string; task?: Task }) {
     { k: 'calendar' as const, icon: CalendarDays, label: t.stats.kindCalendar },
     { k: 'trend' as const, icon: TrendingUp, label: t.stats.kindTrend },
   ]
-  const score = trend?.points.at(-1)?.value ?? 0
 
   return (
     <section className={s.card} aria-label={t.stats.region} aria-busy={data ? undefined : true}>
@@ -99,10 +95,10 @@ export function TaskStatsCard({ taskId }: { taskId: string; task?: Task }) {
         <ActivitySkeleton />
       ) : (
         <div className={s.group}>
+          {/* "Activity · N days" on the left, the kind chip on the right. */}
           <div className={s.groupHead}>
-            <div className={s.groupTitle}>
-              <h2 className={s.groupLabel}>{t.stats.activity}</h2>
-              <div className={clsx(sw.switch, s.kindSwitch)} role="group" aria-label={t.stats.kind}>
+            <h2 className={s.groupLabel}>{t.stats.activityDays(data.total)}</h2>
+            <div className={clsx(sw.switch, s.kindSwitch)} role="group" aria-label={t.stats.kind}>
                 {kinds.map(({ k, icon: Icon, label }) => (
                   <button
                     key={k}
@@ -116,18 +112,11 @@ export function TaskStatsCard({ taskId }: { taskId: string; task?: Task }) {
                     <Icon size={15} aria-hidden />
                   </button>
                 ))}
-              </div>
             </div>
-            <span className={s.groupValue}>
-              {kind === 'trend' ? (trend ? signed(score) : '') : t.stats.totalDays(data.total)}
-            </span>
           </div>
           {kind === 'trend' ? (
             trend ? (
-              <>
-                <TrendChart points={trend.points} />
-                <div className={s.trendHint}>{t.stats.trendHint}</div>
-              </>
+              <TrendChart points={trend.points} />
             ) : (
               <LoadingLabel />
             )

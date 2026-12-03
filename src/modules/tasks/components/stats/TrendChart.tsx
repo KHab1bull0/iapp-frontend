@@ -44,6 +44,10 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
                 tick={{ fontSize: 11, fill: 'var(--fg-muted)' }}
               />
               <YAxis hide domain={['dataMin - 1', 'dataMax + 1']} />
+              {/* Where each month begins: a quiet vertical line. */}
+              {monthStarts.map((d) => (
+                <ReferenceLine key={d} x={d} stroke="var(--border)" strokeWidth={1} />
+              ))}
               <ReferenceLine y={0} stroke="var(--border-strong)" strokeDasharray="3 3" />
               <Line
                 type="linear"

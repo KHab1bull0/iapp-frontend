@@ -169,12 +169,16 @@ describe('TaskDetailPage', () => {
     const kinds = await screen.findByRole('group', { name: 'Kind of record' })
     const record = kinds.closest('section')!
     expect(within(kinds).getByRole('button', { name: 'Calendar' }).getAttribute('aria-pressed')).toBe('true')
+    // "Activity · N days" on the left; the chip where the total used to be.
+    expect(within(record).getByRole('heading', { name: 'Activity · 2 days' })).toBeTruthy()
+    expect(within(record).queryByText('2 days in all')).toBeNull()
     expect(api.fetchTaskTrend).not.toHaveBeenCalled()
 
     fireEvent.click(within(kinds).getByRole('button', { name: 'Trend' }))
     expect(await within(record).findByRole('img', { name: /Score now: 1/ })).toBeTruthy()
     expect(api.fetchTaskTrend).toHaveBeenCalledWith('a', todayYmd())
-    expect(within(record).getByText('+1')).toBeTruthy()
+    // No text under the line.
+    expect(within(record).queryByText(/A day done/)).toBeNull()
     expect(localStorage.getItem('iapp-task-stat-view')).toBe('"trend"')
     localStorage.removeItem('iapp-task-stat-view')
   })

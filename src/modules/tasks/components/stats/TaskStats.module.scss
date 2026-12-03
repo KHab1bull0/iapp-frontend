@@ -42,13 +42,6 @@
   gap: 12px;
 }
 
-// "Activity" and, after it, the chip that picks the kind of record.
-.groupTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 // Like the view switch, a touch bigger.
 .kindSwitch {
   height: 32px;
@@ -70,13 +63,7 @@
 }
 
 .trendInner {
-  height: 180px;
-}
-
-.trendHint {
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  color: var(--fg-muted);
+  height: 120px;
 }
 
 .groupValue {
