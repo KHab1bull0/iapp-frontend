@@ -20,12 +20,23 @@ describe('AuthPage', () => {
         </MemoryRouter>
       </AuthProvider>,
     )
-    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'bobby' } })
+    fireEvent.change(screen.getByLabelText('Username or email'), { target: { value: 'bobby' } })
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } })
-    fireEvent.submit(screen.getByLabelText('Username').closest('form')!)
+    fireEvent.submit(screen.getByLabelText('Username or email').closest('form')!)
 
     const wait = (await screen.findByRole('button', { name: 'Please wait…' })) as HTMLButtonElement
     expect(wait.disabled).toBe(true)
     expect(http.post).toHaveBeenCalledWith('/auth/login', { username: 'bobby', password: 'secret' })
+  })
+
+  test('signing in takes a login or an email', () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <AuthPage />
+        </MemoryRouter>
+      </AuthProvider>,
+    )
+    expect(screen.getByRole('textbox', { name: 'Username or email' })).toBeTruthy()
   })
 })

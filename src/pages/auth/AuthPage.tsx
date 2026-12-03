@@ -96,11 +96,11 @@ export function AuthPage() {
 
         <form onSubmit={handleSubmit} className={s.authForm}>
           <label className={s.field}>
-            <span className={s.fieldLabel}>{t.auth.username}</span>
+            <span className={s.fieldLabel}>{isLogin ? t.auth.usernameOrEmail : t.auth.username}</span>
             <div className={s.inputWrap}>
               <input
                 className={s.input}
-                placeholder={isLogin ? t.auth.usernamePlaceholder : t.auth.newUsernamePlaceholder}
+                placeholder={isLogin ? t.auth.usernameOrEmailPlaceholder : t.auth.newUsernamePlaceholder}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username"

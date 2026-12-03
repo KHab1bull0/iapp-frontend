@@ -640,3 +640,46 @@ button.backLink {
   font-weight: 600;
   cursor: pointer;
 }
+
+// Profile → Email: the linked address with its "Verified" mark and Change.
+.emailRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.emailIcon { color: var(--fg-muted); flex-shrink: 0; }
+
+.emailValue {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--fg-strong);
+  overflow-wrap: anywhere;
+}
+
+.emailVerified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--success);
+}
+
+.textBtn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// The 6-digit code: spaced, so it reads like the one in the email.
+.codeInput {
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}

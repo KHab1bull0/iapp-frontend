@@ -7,6 +7,7 @@ import { profileKey, useProfile } from '@/core/hooks/useProfile'
 import { Skeleton, SkeletonGroup } from '@/core/components/ui/Skeleton'
 import { toast } from '@/core/components/ui/toast'
 import { SettingsSubpage } from './SettingsSubpage'
+import { EmailCard } from './EmailCard'
 import { useLang } from '@/core/i18n'
 import { useCoreT } from '@/core/i18n/useCoreT'
 import { apiErrorText } from '@/core/i18n/errors'
@@ -112,6 +113,9 @@ export function ProfilePage() {
           </div>
         </div>
       </form>
+
+      {/* A second way to sign in: an email, put on by a code sent to it. */}
+      <EmailCard profile={profile} />
     </SettingsSubpage>
   )
 }

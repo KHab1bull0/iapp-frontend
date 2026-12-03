@@ -9,6 +9,8 @@ import { ProfilePage } from './ProfilePage'
 const api = vi.hoisted(() => ({
   fetchProfile: vi.fn(),
   updateProfile: vi.fn(),
+  sendEmailCode: vi.fn(),
+  verifyEmailCode: vi.fn(),
 }))
 vi.mock('@/core/api/profile', () => api)
 
@@ -89,5 +91,57 @@ describe('ProfilePage', () => {
     renderPage()
     await screen.findByLabelText('Display name')
     expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  describe('email', () => {
+    test('none yet: type it, a code goes to it, the right code puts it on the account', async () => {
+      api.sendEmailCode.mockResolvedValue(undefined)
+      api.verifyEmailCode.mockResolvedValue({ email: 'me@example.com' })
+      renderPage()
+      const card = await screen.findByRole('region', { name: 'Email' })
+      expect(card.textContent).toContain('No email yet')
+      fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'me@example.com' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+      await waitFor(() => expect(api.sendEmailCode).toHaveBeenCalledWith('me@example.com'))
+      expect(await screen.findByText(/sent to me@example.com/)).toBeTruthy()
+      // Resend waits a minute.
+      expect(screen.getByRole('button', { name: /Send again/ }).hasAttribute('disabled')).toBe(true)
+      fireEvent.change(screen.getByRole('textbox', { name: 'Code' }), { target: { value: '12 34 56' } })
+      // From now on the server has it.
+      api.fetchProfile.mockResolvedValue({
+        id: 'u1',
+        username: 'bobby',
+        email: 'me@example.com',
+        displayName: null,
+        createdAt: '2026-05-18T10:00:00.000Z',
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+      await waitFor(() => expect(api.verifyEmailCode).toHaveBeenCalledWith('123456'))
+      expect(await screen.findByText('me@example.com')).toBeTruthy()
+    })
+
+    test('a linked email shows, with a way to change it', async () => {
+      api.fetchProfile.mockResolvedValue({
+        id: 'u1',
+        username: 'bobby',
+        email: 'me@example.com',
+        displayName: null,
+        createdAt: '2026-05-18T10:00:00.000Z',
+      })
+      renderPage()
+      expect(await screen.findByText('me@example.com')).toBeTruthy()
+      expect(screen.getByText('Verified')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Change' }))
+      expect(screen.getByRole('textbox', { name: 'Email' })).toBeTruthy()
+    })
+
+    test('a taken email is said so', async () => {
+      api.sendEmailCode.mockRejectedValue({ response: { status: 409, data: { message: 'errors.email_taken' } } })
+      renderPage()
+      await screen.findByRole('region', { name: 'Email' })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'x@example.com' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+      expect(await screen.findByText('This email is on another account')).toBeTruthy()
+    })
   })
 })
