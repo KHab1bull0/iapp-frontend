@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, Sparkles } from 'lucide-react'
+import { ChevronRight, Feather } from 'lucide-react'
 import { fetchTodayInspiration, todayInspirationKey } from '@/core/api/inspirations'
 import { useToday } from '@/core/hooks/useToday'
 import { useCoreT } from '@/core/i18n/useCoreT'
@@ -19,15 +19,19 @@ export function TodayInspiration() {
   if (!entry) {
     return (
       <Link to="/settings/inspirations" className={s.inspirationEmpty}>
-        <Sparkles size={16} aria-hidden /> {t.homeEmpty} <ChevronRight size={16} aria-hidden />
+        <Feather size={16} aria-hidden /> {t.homeEmpty} <ChevronRight size={16} aria-hidden />
       </Link>
     )
   }
   return (
     <figure className={s.inspiration}>
-      {/* Says what it is without asking to be looked at; none is a Note, as in the reminders. */}
-      <figcaption className={s.inspirationKind}>{t.kinds[entry.kind ?? 'note']}</figcaption>
-      <blockquote className={s.inspirationText}>{entry.text}</blockquote>
+      {/* A quill: words the user wrote for themselves. */}
+      <Feather size={18} className={s.inspirationIcon} aria-hidden />
+      <div className={s.inspirationBody}>
+        {/* Says what it is without asking to be looked at; none is a Note, as in the reminders. */}
+        <figcaption className={s.inspirationKind}>{t.kinds[entry.kind ?? 'note']}</figcaption>
+        <blockquote className={s.inspirationText}>{entry.text}</blockquote>
+      </div>
     </figure>
   )
 }
