@@ -37,9 +37,46 @@
 // The heading's row: "Activity" on the left, the days done across from it, in the same size.
 .groupHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+// "Activity" and, after it, the chip that picks the kind of record.
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Like the view switch, a touch bigger.
+.kindSwitch {
+  height: 32px;
+
+  > button { width: 36px; }
+}
+
+// The trend: a month to the card's width, the rest of the year sideways.
+.trend {
+  width: 100%;
+}
+
+.trendScroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.trendInner {
+  height: 180px;
+}
+
+.trendHint {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--fg-muted);
 }
 
 .groupValue {

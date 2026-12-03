@@ -1,12 +1,18 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { addDaysYmd, todayYmd } from '@/core/lib/format'
 import type { Task } from '@/modules/tasks/api/tasks'
 import { TaskDetailPage } from './TaskDetailPage'
 
-const api = vi.hoisted(() => ({ fetchTask: vi.fn(), fetchTaskStats: vi.fn(), pauseTask: vi.fn(), resumeTask: vi.fn() }))
+const api = vi.hoisted(() => ({
+  fetchTask: vi.fn(),
+  fetchTaskStats: vi.fn(),
+  fetchTaskTrend: vi.fn(),
+  pauseTask: vi.fn(),
+  resumeTask: vi.fn(),
+}))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...api }))
 // The user's task groups: none, unless a test gives some.
 const groupsApi = vi.hoisted(() => ({ fetchGroups: vi.fn().mockResolvedValue([]) }))
@@ -136,6 +142,37 @@ describe('TaskDetailPage', () => {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     }
     expect(screen.getByRole('region', { name: 'Details' }).textContent).toContain('21:00')
+  })
+
+  test('the record has two kinds: the heatmap, or the trend (a running score), picked by a chip after "Activity"', async () => {
+    localStorage.removeItem('iapp-task-stat-view')
+    api.fetchTask.mockResolvedValue(task())
+    api.fetchTaskStats.mockResolvedValue({
+      total: 2,
+      firstDoneOn: '2026-11-01',
+      lastDoneOn: '2026-11-02',
+      daily: [{ day: todayYmd(), count: 1 }],
+    })
+    api.fetchTaskTrend.mockResolvedValue({
+      points: [
+        { day: '2026-11-01', value: 1 },
+        { day: '2026-11-02', value: 2 },
+        { day: '2026-11-03', value: 1 },
+      ],
+    })
+    renderPage()
+    // Found once the record is in (the region in outline comes first).
+    const kinds = await screen.findByRole('group', { name: 'Kind of record' })
+    const record = kinds.closest('section')!
+    expect(within(kinds).getByRole('button', { name: 'Calendar' }).getAttribute('aria-pressed')).toBe('true')
+    expect(api.fetchTaskTrend).not.toHaveBeenCalled()
+
+    fireEvent.click(within(kinds).getByRole('button', { name: 'Trend' }))
+    expect(await within(record).findByRole('img', { name: /Score now: 1/ })).toBeTruthy()
+    expect(api.fetchTaskTrend).toHaveBeenCalledWith('a', todayYmd())
+    expect(within(record).getByText('+1')).toBeTruthy()
+    expect(localStorage.getItem('iapp-task-stat-view')).toBe('"trend"')
+    localStorage.removeItem('iapp-task-stat-view')
   })
 
   describe('the draft', () => {

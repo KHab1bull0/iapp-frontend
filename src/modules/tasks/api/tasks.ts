@@ -118,6 +118,7 @@ export const tasksKeys = {
   one: (id: string, day: string) => ['tasks', 'item', id, day] as const,
   summary: (day: string) => ['tasks', 'summary', day] as const,
   stats: (id: string, day: string) => ['tasks', 'stats', id, day] as const,
+  trend: (id: string, day: string) => ['tasks', 'trend', id, day] as const,
   overallStats: (day: string) => ['tasks', 'stats', 'all', day] as const,
   /** Under 'tasks' too: deleting a group ungroups its tasks, so both refresh. */
   groups: ['tasks', 'groups'] as const,
@@ -214,6 +215,18 @@ export const STATS_DAYS = 364
 
 export async function fetchTaskStats(id: string, today: string, days = STATS_DAYS): Promise<TaskStats> {
   const { data } = await api.get<TaskStats>(`/tasks/items/${id}/stats`, { params: { today, days } })
+  return data
+}
+
+/** A day of a task's running score: +1 a day done, -1 a day due and missed. */
+export interface TrendPoint {
+  day: string
+  value: number
+}
+
+/** The last year of a task's score, from the day it was added. */
+export async function fetchTaskTrend(id: string, today: string): Promise<{ points: TrendPoint[] }> {
+  const { data } = await api.get<{ points: TrendPoint[] }>(`/tasks/items/${id}/trend`, { params: { today } })
   return data
 }
 
