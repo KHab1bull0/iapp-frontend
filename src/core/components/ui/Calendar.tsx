@@ -18,16 +18,18 @@ interface Props {
   selected?: ReadonlySet<string>
   /** Days whose change is being saved: dimmed, and not tappable meanwhile. */
   busy?: ReadonlySet<string>
+  /** Smaller days and tighter gaps, for a calendar inside a card (a task's days done). */
+  compact?: boolean
 }
 
 /** A month of days to tap. Follows the app's language; never the browser's date format. */
-export function Calendar({ value, onChange, today, min, max, selected, busy }: Props) {
+export function Calendar({ value, onChange, today, min, max, selected, busy, compact }: Props) {
   const t = useCoreT()
   const [month, setMonth] = useState((value ?? today).slice(0, 7))
   const cells = monthGrid(month)
 
   return (
-    <div className={s.calendar}>
+    <div className={clsx(s.calendar, compact && s.compact)}>
       <div className={s.head}>
         <button type="button" className={s.nav} onClick={() => setMonth(addMonths(month, -1))} aria-label={t.date.prevMonth} disabled={min !== undefined && month <= min.slice(0, 7)}>
           <ChevronLeft size={18} />

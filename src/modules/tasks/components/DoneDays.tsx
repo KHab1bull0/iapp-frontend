@@ -49,12 +49,10 @@ export function DoneDays({ task }: { task: Task }) {
   }
 
   return (
+    // Just the calendar, compact: tap a day to mark it done or not.
     <section className={s.card} aria-label={t.days.title}>
-      <div className={s.groupHead}>
-        <h2 className={s.groupLabel}>{t.days.title}</h2>
-        <span className={s.note}>{t.days.hint}</span>
-      </div>
       <Calendar
+        compact
         value={null}
         today={today}
         // As far back as the stats reach, up to today.

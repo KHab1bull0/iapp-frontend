@@ -93,8 +93,12 @@ describe('TaskDetailPage', () => {
     api.fetchTask.mockResolvedValue(task({ dueDate: addDaysYmd(todayYmd(), 3) }))
     api.fetchTaskStats.mockReturnValue(new Promise(() => {}))
     renderPage()
-    expect(await screen.findByRole('region', { name: 'Days done' })).toBeTruthy()
+    const days = await screen.findByRole('region', { name: 'Days done' })
     expect(screen.getByRole('grid')).toBeTruthy()
+    // Just the calendar: no heading or hint above it, and the compact one.
+    expect(days.querySelector('h2')).toBeNull()
+    expect(screen.queryByText('Tap a day to mark it')).toBeNull()
+    expect(days.querySelector('[class*="compact"]')).toBeTruthy()
   })
 
   test('Edit opens the editor', async () => {
