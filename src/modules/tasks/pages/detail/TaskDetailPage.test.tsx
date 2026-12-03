@@ -121,6 +121,23 @@ describe('TaskDetailPage', () => {
     expect(await screen.findByText('Task not found. It may have been deleted.')).toBeTruthy()
   })
 
+  test('the name and note first, on their own; then its record, its calendar, and the rest of its details', async () => {
+    api.fetchTask.mockResolvedValue(task())
+    api.fetchTaskStats.mockReturnValue(new Promise(() => {}))
+    renderPage()
+    const head = (await screen.findByRole('heading', { name: 'Read' })).closest('section')!
+    expect(head.textContent).toContain('Before bed')
+    // Only the name and the note up there.
+    expect(head.textContent).not.toContain('21:00')
+    const order = ['Read', 'Task statistics', 'Days done', 'Details'].map((name) =>
+      name === 'Read' ? head : screen.getByRole('region', { name }),
+    )
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+    expect(screen.getByRole('region', { name: 'Details' }).textContent).toContain('21:00')
+  })
+
   describe('the draft', () => {
     test('a task can be put in the draft from its page', async () => {
       api.fetchTask.mockResolvedValue(task())

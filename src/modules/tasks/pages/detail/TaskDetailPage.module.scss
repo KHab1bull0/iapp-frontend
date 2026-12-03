@@ -32,8 +32,24 @@
   &:hover { border-color: var(--border-strong); }
 }
 
+// The name and the note: small and plain, a card of its own at the top.
+.head {
+  @include card;
+  gap: 4px;
+
+  .note {
+    font-size: var(--fs-meta);
+    line-height: var(--lh-meta);
+    color: var(--fg-muted);
+  }
+}
+
+// The rest of the details (unchanged look), last.
 .info {
   @include card;
+
+  // Nothing above them in this card any more: no rule on top.
+  > .facts:first-child { border-top: none; }
 }
 
 .title {
