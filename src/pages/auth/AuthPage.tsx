@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import clsx from 'clsx'
 import { useNavigate } from 'react-router-dom'
 import { LayoutGrid } from 'lucide-react'
@@ -19,6 +19,12 @@ export function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  // Signing up also asks a name and an email; then the code sent to it.
+  const [displayName, setDisplayName] = useState('')
+  const [email, setEmail] = useState('')
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [wait, setWait] = useState(0)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -27,15 +33,19 @@ export function AuthPage() {
   const t = useCoreT()
   const navigate = useNavigate()
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
+  // The resend countdown, a second at a time.
+  useEffect(() => {
+    if (wait <= 0) return
+    const id = setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => clearTimeout(id)
+  }, [wait])
+
+  /** Runs a request with the busy state and the error line around it. */
+  async function run(request: () => Promise<void>) {
     setError('')
     setLoading(true)
     try {
-      const endpoint = mode === 'login' ? '/auth/login' : '/auth/register'
-      const { data } = await api.post<{ access_token: string }>(endpoint, { username, password })
-      login(data.access_token)
-      navigate('/', { replace: true })
+      await request()
     } catch (err) {
       setError(apiErrorText(err, lang))
     } finally {
@@ -43,9 +53,47 @@ export function AuthPage() {
     }
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    void run(async () => {
+      if (mode === 'login') {
+        const { data } = await api.post<{ access_token: string }>('/auth/login', { username, password })
+        login(data.access_token)
+        navigate('/', { replace: true })
+        return
+      }
+      // Sign-up, step one: the form; a code goes to the email.
+      await api.post('/auth/register/start', { displayName, username, email, password })
+      setCodeSentTo(email.trim().toLowerCase())
+      setCode('')
+      setWait(60)
+    })
+  }
+
+  // Sign-up, step two: the right code makes the account and signs it in.
+  function handleCode(e: FormEvent) {
+    e.preventDefault()
+    void run(async () => {
+      const { data } = await api.post<{ access_token: string }>('/auth/register/verify', {
+        email: codeSentTo,
+        code: code.replace(/\s/g, ''),
+      })
+      login(data.access_token)
+      navigate('/', { replace: true })
+    })
+  }
+
+  function resend() {
+    void run(async () => {
+      await api.post('/auth/register/start', { displayName, username, email, password })
+      setWait(60)
+    })
+  }
+
   function switchMode() {
     setMode((m) => (m === 'login' ? 'register' : 'login'))
     setError('')
+    setCodeSentTo(null)
   }
 
   const isLogin = mode === 'login'
@@ -94,7 +142,62 @@ export function AuthPage() {
           </button>
         </div>
 
+        {codeSentTo ? (
+          // Step two: the code from the email.
+          <form onSubmit={handleCode} className={s.authForm}>
+            <p className={s.authSub}>{t.auth.codeSent(codeSentTo)}</p>
+            <label className={s.field}>
+              <span className={s.fieldLabel}>{t.auth.code}</span>
+              <div className={s.inputWrap}>
+                <input
+                  className={clsx(s.input, s.codeInput)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="000000"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/[^\d\s]/g, '').slice(0, 8))}
+                  required
+                />
+              </div>
+            </label>
+
+            {error && <div className={s.authError} role="alert">{error}</div>}
+
+            <button
+              type="submit"
+              className={s.btnPrimary}
+              disabled={loading || code.replace(/\s/g, '').length !== 6}
+              aria-busy={loading || undefined}
+            >
+              {loading ? t.auth.wait : t.auth.confirm}
+            </button>
+            <div className={s.codeActions}>
+              <button type="button" className={s.linkBtn} onClick={() => setCodeSentTo(null)}>
+                {t.auth.changeEmail}
+              </button>
+              <button type="button" className={s.linkBtn} disabled={wait > 0 || loading} onClick={resend}>
+                {wait > 0 ? t.auth.resendIn(wait) : t.auth.resend}
+              </button>
+            </div>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit} className={s.authForm}>
+          {!isLogin && (
+            <label className={s.field}>
+              <span className={s.fieldLabel}>{t.auth.name}</span>
+              <div className={s.inputWrap}>
+                <input
+                  className={s.input}
+                  placeholder={t.auth.namePlaceholder}
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  autoComplete="name"
+                  required
+                  maxLength={100}
+                />
+              </div>
+            </label>
+          )}
           <label className={s.field}>
             <span className={s.fieldLabel}>{isLogin ? t.auth.usernameOrEmail : t.auth.username}</span>
             <div className={s.inputWrap}>
@@ -109,6 +212,25 @@ export function AuthPage() {
               />
             </div>
           </label>
+
+          {!isLogin && (
+            <label className={s.field}>
+              <span className={s.fieldLabel}>{t.auth.email}</span>
+              <div className={s.inputWrap}>
+                <input
+                  className={s.input}
+                  type="email"
+                  inputMode="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                />
+              </div>
+            </label>
+          )}
 
           <label className={s.field}>
             <span className={s.fieldLabel}>{t.auth.password}</span>
@@ -128,9 +250,10 @@ export function AuthPage() {
           {error && <div className={s.authError} role="alert">{error}</div>}
 
           <button type="submit" className={s.btnPrimary} disabled={loading} aria-busy={loading || undefined}>
-            {loading ? t.auth.wait : isLogin ? t.auth.signIn : t.auth.createAccount}
+            {loading ? t.auth.wait : isLogin ? t.auth.signIn : t.auth.continue}
           </button>
         </form>
+        )}
 
         <p className={s.authSwitch}>
           {isLogin ? t.auth.noAccount : t.auth.haveAccount}{' '}
