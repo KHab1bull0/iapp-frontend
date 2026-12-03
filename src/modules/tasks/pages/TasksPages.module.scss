@@ -216,10 +216,18 @@
 // A row right under its group's header gets no extra hairline above it.
 .groupHead + * { border-top: 1px solid var(--border); }
 
-// All tasks: how many are active and how many in the draft, a chip in the middle.
-.draftSummary {
+// All tasks' top row: the active/draft count on the left, the view switch on the right.
+// Today's: the switch alone, on the right.
+.topBar {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.viewBar {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .draftChip {

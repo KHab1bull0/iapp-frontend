@@ -19,6 +19,9 @@ import { byTime } from '@/modules/tasks/lib/repeat'
 import { byGroup, clusterByGroup } from '@/modules/tasks/lib/byGroup'
 import { loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroups'
 import { PastSection } from '@/modules/tasks/components/PastSection'
+import { TaskChecklist } from '@/modules/tasks/components/TaskSheet'
+import { ViewSwitch } from '@/modules/tasks/components/ViewSwitch'
+import { TODAY_VIEW, loadView, saveView, type TaskViewMode } from '@/modules/tasks/lib/viewMode'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
 import { useCompleteTask } from '@/modules/tasks/useCompleteTask'
 import { useTasksT } from '@/modules/tasks/i18n'
@@ -86,6 +89,13 @@ export function TodayPage() {
     saveCollapsed(next)
   }
   const done = clusterByGroup(allDone, groups, (d) => d.task)
+
+  // Cards (group cards, folds) or a checklist by status; kept on this device.
+  const [view, setView] = useState<TaskViewMode>(() => loadView(TODAY_VIEW))
+  const pickView = (v: TaskViewMode) => {
+    setView(v)
+    saveView(TODAY_VIEW, v)
+  }
   // Days that passed stay passed: folded away at the end, without red.
   const past = clusterByGroup(data?.overdue ?? [], groups, self)
 
@@ -191,9 +201,59 @@ export function TodayPage() {
           </aside>
 
           <div className={s.main}>
+          {all > 0 && (
+            <div className={s.viewBar}>
+              <ViewSwitch value={view} onChange={pickView} />
+            </div>
+          )}
 
+          {view === 'list' && all > 0 && (
+            // To do, then done: each in group order, one box to tick per line.
+            <>
+              {dueToday.length > 0 && (
+                <section className={s.section}>
+                  <div className={s.sectionHead}>
+                    <h2 className={s.sectionTitle}>{m.today}</h2>
+                    <span className={s.count}>{dueToday.length}</span>
+                  </div>
+                  <TaskChecklist
+                    label={m.today}
+                    items={(parts ? parts.flatMap((p) => p.tasks) : dueToday).map((task) => ({
+                      key: task.id,
+                      task,
+                      done: false,
+                      onToggle: () => complete(task),
+                    }))}
+                    accent={groupColor}
+                    busy={(key) => pending.has(key)}
+                    onOpen={editor.openDetail}
+                  />
+                </section>
+              )}
+              {done.length > 0 && (
+                <section className={s.section}>
+                  <div className={s.sectionHead}>
+                    <h2 className={s.sectionTitle}>{m.done}</h2>
+                    <span className={s.count}>{done.length}</span>
+                  </div>
+                  <TaskChecklist
+                    label={m.done}
+                    items={done.map(({ completionId, task }) => ({
+                      key: completionId,
+                      task,
+                      done: true,
+                      onToggle: () => undo(completionId),
+                    }))}
+                    accent={groupColor}
+                    busy={(key) => pending.has(key)}
+                    onOpen={editor.openDetail}
+                  />
+                </section>
+              )}
+            </>
+          )}
 
-          {dueToday.length > 0 && (
+          {view === 'cards' && dueToday.length > 0 && (
             <section className={s.section}>
               <div className={s.sectionHead}>
                 <h2 className={s.sectionTitle}>{m.today}</h2>
@@ -238,7 +298,7 @@ export function TodayPage() {
             />
           )}
 
-          {done.length > 0 && (
+          {view === 'cards' && done.length > 0 && (
             <section className={s.section}>
               <div className={s.sectionHead}>
                 <h2 className={s.sectionTitle}>{m.done}</h2>

@@ -1,0 +1,35 @@
+@use '@/core/styles/variables' as *;
+@use '@/core/styles/mixins' as *;
+
+// A small segmented pill, the height of the chips beside it.
+.switch {
+  display: inline-flex;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: $radius-pill;
+  background: var(--bg-elev);
+  flex-shrink: 0;
+}
+
+.option {
+  @include touch-target(8px);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 100%;
+  border: none;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: background $t-fast, color $t-fast;
+
+  &:hover { color: var(--fg); }
+}
+
+.on {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}

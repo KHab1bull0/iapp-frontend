@@ -252,4 +252,44 @@ describe('TodayPage', () => {
       expect((await screen.findByRole('button', { name: /Work/ })).getAttribute('aria-expanded')).toBe('true')
     })
   })
+
+  describe('the list view', () => {
+    test('a checklist by status: open ones unchecked, done ones checked; ticking completes', async () => {
+      localStorage.setItem('iapp-tasks-view-today', '"list"')
+      groupsApi.fetchGroups.mockResolvedValue([{ id: 'g1', name: 'Work', color: '#93c5fd', createdAt: '' }])
+      api.fetchToday.mockResolvedValue({
+        overdue: [],
+        today: [t('u'), t('w', { groupId: 'g1' })],
+        doneToday: [{ completionId: 'c0', task: t('c') }],
+      })
+      renderPage()
+      const view = await screen.findByRole('group', { name: 'View' })
+      expect(within(view).getByRole('button', { name: 'List' }).getAttribute('aria-pressed')).toBe('true')
+
+      const boxes = screen.getAllByRole('checkbox')
+      // Grouped ones first (group order), then the rest; done last, checked.
+      expect(boxes.map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-checked')])).toEqual([
+        ['W', 'false'],
+        ['U', 'false'],
+        ['C', 'true'],
+      ])
+      // No group cards in this view.
+      expect(screen.queryByRole('button', { name: /Work/ })).toBeNull()
+
+      fireEvent.click(boxes[0])
+      await waitFor(() => expect(api.completeTask).toHaveBeenCalledWith('w', todayYmd(), todayYmd()))
+      fireEvent.click(screen.getByRole('checkbox', { name: 'C' }))
+      await waitFor(() => expect(api.undoCompletion).toHaveBeenCalledWith('c0'))
+      localStorage.removeItem('iapp-tasks-view-today')
+    })
+
+    test('switching back to cards shows the cards again', async () => {
+      localStorage.setItem('iapp-tasks-view-today', '"list"')
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Cards' }))
+      expect(await screen.findByRole('button', { name: 'Complete B' })).toBeTruthy()
+      expect(localStorage.getItem('iapp-tasks-view-today')).toBe('"cards"')
+      localStorage.removeItem('iapp-tasks-view-today')
+    })
+  })
 })

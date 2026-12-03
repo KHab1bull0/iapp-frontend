@@ -11,6 +11,9 @@ import { ALL_COLLAPSED, loadCollapsed, saveCollapsed } from '@/modules/tasks/lib
 import { groupByDue, pastTasks } from '@/modules/tasks/lib/repeat'
 import { PastSection } from '@/modules/tasks/components/PastSection'
 import { DraftSection } from '@/modules/tasks/components/DraftSection'
+import { TaskSheet } from '@/modules/tasks/components/TaskSheet'
+import { ViewSwitch } from '@/modules/tasks/components/ViewSwitch'
+import { ALL_VIEW, loadView, saveView, type TaskViewMode } from '@/modules/tasks/lib/viewMode'
 import { TaskRow } from '@/modules/tasks/components/TaskRow'
 import { LoadingLabel, SectionSkeleton } from '@/modules/tasks/components/skeletons'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
@@ -59,19 +62,27 @@ export function AllTasksPage() {
     saveCollapsed(next, ALL_COLLAPSED)
   }
 
+  // Cards (groups, folds) or one plain list; kept on this device.
+  const [view, setView] = useState<TaskViewMode>(() => loadView(ALL_VIEW))
+  const pickView = (v: TaskViewMode) => {
+    setView(v)
+    saveView(ALL_VIEW, v)
+  }
+
   // groupId → colour, for the left accent stripe on each row.
   const groupColorMap = new Map(taskGroups.map((g) => [g.id, g.color]))
   const groupColorOf = (groupId: string | null) => (groupId ? (groupColorMap.get(groupId) ?? null) : null)
 
   return (
     <div className={s.page}>
-      {/* How many are active and how many parked: a small chip in the middle, like Finance's rate. */}
+      {/* How many are active and how many parked on the left; how to draw them on the right. */}
       {!isLoading && !isError && (
-        <div className={s.draftSummary}>
+        <div className={s.topBar}>
           <span className={s.draftChip}>
             <ListTodo size={13} aria-hidden />
             {t.draft.summary(tasks.length, paused.length)}
           </span>
+          <ViewSwitch value={view} onChange={pickView} />
         </div>
       )}
       {isError ? (
@@ -85,6 +96,15 @@ export function AllTasksPage() {
         </div>
       ) : groups.length === 0 ? (
         <EmptyState icon={ListTodo} title={t.noTasks} description={t.noTasksSub} />
+      ) : view === 'list' ? (
+        // One sheet, group after group (each soonest first), no cards or folds.
+        <TaskSheet
+          label={t.view.allTasks}
+          tasks={groups.flatMap((g) => g.tasks)}
+          today={today}
+          accent={(task) => groupColorOf(task.groupId)}
+          onOpen={editor.openDetail}
+        />
       ) : (
         groups.map((g) => {
           const open = !collapsed.includes(g.key)

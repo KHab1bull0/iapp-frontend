@@ -160,6 +160,12 @@ export const tasksMessages = defineMessages(
       saveFailed: "Guruhni saqlab bo'lmadi",
       deleteFailed: "Guruhni o'chirib bo'lmadi",
     },
+    view: {
+      label: "Ko'rinish",
+      cards: 'Kartalar',
+      list: "Ro'yxat",
+      allTasks: 'Barcha vazifalar',
+    },
     draft: {
       title: 'Draft',
       summary: (active: number, paused: number) => `${active} ta faol · ${paused} ta draftda`,
@@ -330,6 +336,12 @@ export const tasksMessages = defineMessages(
       addFailed: "Couldn't add the group",
       saveFailed: "Couldn't save the group",
       deleteFailed: "Couldn't delete the group",
+    },
+    view: {
+      label: 'View',
+      cards: 'Cards',
+      list: 'List',
+      allTasks: 'All tasks',
     },
     draft: {
       title: 'Draft',

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { todayYmd } from '@/core/lib/format'
@@ -191,6 +191,46 @@ describe('AllTasksPage', () => {
       expect((await screen.findByRole('button', { name: /Ish/ })).getAttribute('aria-expanded')).toBe('true')
       groupsApi.fetchGroups.mockResolvedValue([])
       localStorage.removeItem('iapp-today-collapsed')
+    })
+  })
+
+  describe('the list view', () => {
+    const renderAll = () =>
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <AllTasksPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+
+    test('cards by default; the list view writes every task as one line, group after group, no cards', async () => {
+      localStorage.removeItem('iapp-tasks-view-all')
+      groupsApi.fetchGroups.mockResolvedValue([
+        { id: 'g1', name: 'Ish', createdAt: '' },
+        { id: 'g2', name: 'Uy', createdAt: '' },
+      ])
+      activeOnly([t('b', todayYmd(), 'g2'), t('a', todayYmd(), 'g1'), t('c', null)])
+      const first = renderAll()
+      const view = await screen.findByRole('group', { name: 'View' })
+      expect(within(view).getByRole('button', { name: 'Cards' }).getAttribute('aria-pressed')).toBe('true')
+      fireEvent.click(within(view).getByRole('button', { name: 'List' }))
+
+      const sheet = screen.getByRole('list', { name: 'All tasks' })
+      expect(within(sheet).getAllByRole('listitem').map((li) => li.textContent?.[0])).toEqual([
+        'A',
+        'B',
+        'C',
+      ])
+      // No section headers or folds in this view.
+      expect(screen.queryByRole('button', { name: /Ish/ })).toBeNull()
+      expect(localStorage.getItem('iapp-tasks-view-all')).toBe('"list"')
+
+      first.unmount()
+      renderAll()
+      expect(await screen.findByRole('list', { name: 'All tasks' })).toBeTruthy()
+      groupsApi.fetchGroups.mockResolvedValue([])
+      localStorage.removeItem('iapp-tasks-view-all')
     })
   })
 })
