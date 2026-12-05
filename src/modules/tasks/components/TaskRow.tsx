@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import type React from 'react'
 import clsx from 'clsx'
-import { Check, Repeat } from 'lucide-react'
+import { Check, ChevronDown, Repeat } from 'lucide-react'
 import type { Task } from '@/modules/tasks/api/tasks'
 import { describeRepeat, dueLabel } from '@/modules/tasks/lib/repeat'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { TaskUnfold } from './TaskSheet'
 import s from './TaskRow.module.scss'
 
 interface Props {
@@ -19,6 +21,11 @@ interface Props {
    */
   busy?: boolean
   onOpen: (task: Task) => void
+  /**
+   * Its editor. Given, a tap unfolds the card (note, record, calendar, Edit /
+   * Details) instead of opening the task's page; Home leaves it out.
+   */
+  onEdit?: (task: Task) => void
   /** Show "Tomorrow", a weekday… (All tasks); Today's own sections say it already. */
   showDue?: boolean
   /** The group's brand colour: drawn as a 3 px left accent stripe. */
@@ -35,10 +42,13 @@ export function TaskRow({
   onToggle,
   busy = false,
   onOpen,
+  onEdit,
   showDue = false,
   groupColor,
 }: Props) {
   const t = useTasksT()
+  const [open, setOpen] = useState(false)
+  const unfolds = !!onEdit
   const repeat = describeRepeat(task, t)
   // No red "N days late": a day already passed simply isn't mentioned.
   const due = showDue ? dueLabel(task.dueDate, today, t) : ''
@@ -55,7 +65,12 @@ export function TaskRow({
     >
       {/* The tick is the one way to mark it done: no swipe. */}
       <div className={clsx(s.row, done && s.done, busy && s.busy)}>
-        <button className={s.body} onClick={() => onOpen(task)}>
+        <button
+          className={s.body}
+          aria-expanded={unfolds ? open : undefined}
+          onClick={() => (unfolds ? setOpen((v) => !v) : onOpen(task))}
+        >
+          <span className={s.text}>
           <span className={s.titleLine}>
             <span className={s.title}>
               {short}
@@ -75,6 +90,8 @@ export function TaskRow({
               )}
             </span>
           )}
+          </span>
+          {unfolds && <ChevronDown size={16} className={clsx(s.fold, open && s.foldOpen)} aria-hidden />}
         </button>
 
 
@@ -91,6 +108,9 @@ export function TaskRow({
           </button>
         )}
       </div>
+      {open && onEdit && (
+        <TaskUnfold task={task} today={today} onOpen={onOpen} onEdit={onEdit} className={s.unfold} />
+      )}
     </div>
   )
 }

@@ -1,12 +1,17 @@
 import { describe, expect, test, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { todayYmd } from '@/core/lib/format'
 import type { Task } from '@/modules/tasks/api/tasks'
 import { AllTasksPage } from './AllTasksPage'
 
-const api = vi.hoisted(() => ({ fetchTasks: vi.fn() }))
+const api = vi.hoisted(() => ({
+  fetchTasks: vi.fn(),
+  // An unfolded task shows its record: days done and the trend.
+  fetchTaskStats: vi.fn().mockResolvedValue({ total: 3, firstDoneOn: null, lastDoneOn: null, daily: [] }),
+  fetchTaskTrend: vi.fn().mockResolvedValue({ points: [] }),
+}))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...api }))
 const groupsApi = vi.hoisted(() => ({ fetchGroups: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/modules/tasks/api/groups', async (orig) => ({ ...(await orig<object>()), ...groupsApi }))
@@ -265,5 +270,55 @@ describe('AllTasksPage', () => {
     fireEvent.click(line)
     expect(screen.queryByText('Before bed')).toBeNull()
     localStorage.removeItem('iapp-tasks-view-all')
+  })
+
+  test("an unfolded line also shows the task's record and its calendar, without going to its page", async () => {
+    localStorage.setItem('iapp-tasks-view-all', '"list"')
+    activeOnly([t('a', todayYmd())])
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <AllTasksPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(api.fetchTaskStats).not.toHaveBeenCalled()
+    fireEvent.click(await screen.findByRole('button', { name: /^A/ }))
+    const more = screen.getByRole('region', { name: 'A' })
+    expect(within(more).getByRole('region', { name: 'Task statistics' })).toBeTruthy()
+    expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
+    expect(await within(more).findByRole('heading', { name: 'Activity · 3 days' })).toBeTruthy()
+    expect(api.fetchTaskStats).toHaveBeenCalledWith('a', todayYmd())
+    localStorage.removeItem('iapp-tasks-view-all')
+  })
+
+  test('a card unfolds the same way; Details opens its page', async () => {
+    localStorage.removeItem('iapp-tasks-view-all')
+    activeOnly([{ ...t('a', todayYmd()), note: 'Before bed' }, t('b', null)])
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <Routes>
+            <Route path="/" element={<AllTasksPage />} />
+            <Route path="/tasks/:id" element={<p>The task's page</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    const card = await screen.findByRole('button', { name: /^A/ })
+    expect(card.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(card)
+    // Still here, unfolded.
+    expect(screen.queryByText("The task's page")).toBeNull()
+    expect(card.getAttribute('aria-expanded')).toBe('true')
+    const more = screen.getByRole('region', { name: 'A' })
+    expect(within(more).getByText('Before bed')).toBeTruthy()
+    expect(within(more).getByRole('region', { name: 'Task statistics' })).toBeTruthy()
+    expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
+    expect(within(more).getByRole('button', { name: 'Edit' })).toBeTruthy()
+    // Each card on its own: B stays folded.
+    expect(screen.queryByRole('region', { name: 'B' })).toBeNull()
+    fireEvent.click(within(more).getByRole('button', { name: 'Details' }))
+    expect(screen.getByText("The task's page")).toBeTruthy()
   })
 })

@@ -15,7 +15,7 @@ import s from './stats/TaskStats.module.scss'
  * so both change together. A tapped day shows its new state at once and
  * waits, dimmed, until it is saved.
  */
-export function DoneDays({ task }: { task: Task }) {
+export function DoneDays({ task, flat = false }: { task: Task; flat?: boolean }) {
   const t = useTasksT()
   const today = useToday()
   const qc = useQueryClient()
@@ -50,7 +50,7 @@ export function DoneDays({ task }: { task: Task }) {
 
   return (
     // Just the calendar, compact: tap a day to mark it done or not.
-    <section className={s.card} aria-label={t.days.title}>
+    <section className={flat ? s.flat : s.card} aria-label={t.days.title}>
       <Calendar
         compact
         value={null}

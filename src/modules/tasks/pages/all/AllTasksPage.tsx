@@ -128,6 +128,7 @@ export function AllTasksPage() {
                   showDue={g.showDue}
                   groupColor={groupColorOf(task.groupId)}
                   onOpen={editor.openDetail}
+                  onEdit={editor.openEdit}
                 />
               ))}
             </div>
@@ -146,6 +147,7 @@ export function AllTasksPage() {
               showDue
               groupColor={groupColorOf(task.groupId)}
               onOpen={editor.openDetail}
+              onEdit={editor.openEdit}
             />
           ))}
         </PastSection>
@@ -160,6 +162,7 @@ export function AllTasksPage() {
               showDue
               groupColor={groupColorOf(task.groupId)}
               onOpen={editor.openDetail}
+              onEdit={editor.openEdit}
             />
           ))}
         </DraftSection>

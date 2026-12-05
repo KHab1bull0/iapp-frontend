@@ -73,13 +73,38 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   padding: 0;
   border: none;
   background: transparent;
   text-align: left;
   font-family: inherit;
   cursor: pointer;
+}
+
+// The title and its meta, stacked; a card that unfolds has its chevron after.
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fold {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: transform $t-base var(--ease-house);
+}
+
+.foldOpen { transform: rotate(180deg); }
+
+// The unfolded card, under the row, on the card's own surface (over the
+// list line's indent, hence the parent in the selector).
+.wrap .unfold {
+  position: relative;
+  padding: 0 var(--row-pad-x) 12px;
+  background: var(--bg-elev);
 }
 
 .titleLine {

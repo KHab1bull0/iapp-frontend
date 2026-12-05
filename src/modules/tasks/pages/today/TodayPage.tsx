@@ -111,6 +111,7 @@ export function TodayPage() {
       groupColor={groupColor(t)}
       onToggle={complete}
       onOpen={editor.openDetail}
+      onEdit={editor.openEdit}
     />
   )
 
@@ -125,6 +126,7 @@ export function TodayPage() {
       groupColor={groupColor(t)}
       onToggle={complete}
       onOpen={editor.openDetail}
+      onEdit={editor.openEdit}
     />
   )
 
@@ -138,6 +140,7 @@ export function TodayPage() {
       groupColor={groupColor(task)}
       onToggle={() => undo(completionId)}
       onOpen={editor.openDetail}
+      onEdit={editor.openEdit}
     />
   )
 

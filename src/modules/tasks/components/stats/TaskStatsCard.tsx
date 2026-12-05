@@ -62,8 +62,9 @@ function saveKind(kind: StatKind) {
  * this device): the calendar heatmap with the days done, or the trend, its
  * running score as a line, with the score now.
  */
-// `task` is kept for callers; the card needs only the id.
-export function TaskStatsCard({ taskId }: { taskId: string; task?: Task }) {
+// `task` is kept for callers; the card needs only the id. `flat`: no card
+// of its own, for inside an unfolded task (a list line or a card).
+export function TaskStatsCard({ taskId, flat = false }: { taskId: string; task?: Task; flat?: boolean }) {
   const t = useTasksT()
   const today = useToday()
   const [kind, setKind] = useState<StatKind>(loadKind)
@@ -89,7 +90,7 @@ export function TaskStatsCard({ taskId }: { taskId: string; task?: Task }) {
   ]
 
   return (
-    <section className={s.card} aria-label={t.stats.region} aria-busy={data ? undefined : true}>
+    <section className={flat ? s.flat : s.card} aria-label={t.stats.region} aria-busy={data ? undefined : true}>
       {!data && <LoadingLabel />}
       {!data ? (
         <ActivitySkeleton />

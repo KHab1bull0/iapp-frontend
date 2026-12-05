@@ -5,11 +5,13 @@ import clsx from 'clsx'
 import type { Task } from '@/modules/tasks/api/tasks'
 import { describeRepeat, dueLabel } from '@/modules/tasks/lib/repeat'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { DoneDays } from './DoneDays'
+import { TaskStatsCard } from './stats/TaskStatsCard'
 import s from './TaskSheet.module.scss'
 
 type Accent = (task: Task) => string | null
 
-interface Actions {
+export interface Actions {
   /** The task's own page. */
   onOpen: (task: Task) => void
   /** Its editor. */
@@ -55,7 +57,7 @@ export function TaskSheet({
                 <Fold open={open} />
               </button>
             </div>
-            {open && <TaskMore task={task} today={today} onOpen={onOpen} onEdit={onEdit} />}
+            {open && <TaskUnfold task={task} today={today} onOpen={onOpen} onEdit={onEdit} />}
           </li>
         )
       })}
@@ -109,7 +111,7 @@ export function TaskChecklist({
                 <Fold open={open} />
               </button>
             </div>
-            {open && <TaskMore task={task} today={today} onOpen={onOpen} onEdit={onEdit} />}
+            {open && <TaskUnfold task={task} today={today} onOpen={onOpen} onEdit={onEdit} />}
           </li>
         )
       })}
@@ -117,8 +119,19 @@ export function TaskChecklist({
   )
 }
 
-/** An unfolded line: the note, the facts, and Edit / Details. */
-function TaskMore({ task, today, onOpen, onEdit }: { task: Task; today: string } & Actions) {
+/**
+ * An unfolded task, a list line's or a card's: the note, then what matters
+ * most from its page (its record and the calendar to mark days, at hand
+ * without going there), the facts, and Edit / Details. The record loads only
+ * once it is unfolded.
+ */
+export function TaskUnfold({
+  task,
+  today,
+  onOpen,
+  onEdit,
+  className,
+}: { task: Task; today: string; className?: string } & Actions) {
   const t = useTasksT()
   const facts = (
     [
@@ -129,8 +142,10 @@ function TaskMore({ task, today, onOpen, onEdit }: { task: Task; today: string }
     ] as [string, string | null][]
   ).filter(([, v]) => v)
   return (
-    <div className={s.more} role="region" aria-label={task.title}>
+    <div className={clsx(s.more, className)} role="region" aria-label={task.title}>
       {task.note && <p className={s.note}>{task.note}</p>}
+      <TaskStatsCard taskId={task.id} flat />
+      <DoneDays task={task} flat />
       <dl className={s.facts}>
         {facts.map(([k, v]) => (
           <div key={k} className={s.fact}>

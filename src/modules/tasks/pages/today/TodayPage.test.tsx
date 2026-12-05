@@ -13,6 +13,8 @@ const api = vi.hoisted(() => ({
   undoCompletion: vi.fn(),
   updateTask: vi.fn(),
   fetchOverallStats: vi.fn(),
+  fetchTaskStats: vi.fn().mockResolvedValue({ total: 0, firstDoneOn: null, lastDoneOn: null, daily: [] }),
+  fetchTaskTrend: vi.fn().mockResolvedValue({ points: [] }),
 }))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...api }))
 // The user's task groups: none, unless a test gives some.
@@ -306,7 +308,30 @@ describe('TodayPage', () => {
     const more = screen.getByRole('region', { name: 'B' })
     expect(within(more).getByText('Two pages')).toBeTruthy()
     expect(within(more).getByRole('button', { name: 'Details' })).toBeTruthy()
+    expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
     expect(api.completeTask).not.toHaveBeenCalled()
     localStorage.removeItem('iapp-tasks-view-today')
+  })
+
+  test("Today's cards unfold too: the note, the record, the calendar; the tick still ticks", async () => {
+    localStorage.removeItem('iapp-tasks-view-today')
+    api.fetchToday.mockResolvedValue({
+      overdue: [],
+      today: [t('b', { note: 'Two pages' })],
+      doneToday: [],
+    })
+    renderPage()
+    const card = await screen.findByRole('button', { name: /^B/ })
+    expect(card.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(card)
+    expect(card.getAttribute('aria-expanded')).toBe('true')
+    const more = screen.getByRole('region', { name: 'B' })
+    expect(within(more).getByText('Two pages')).toBeTruthy()
+    expect(within(more).getByRole('region', { name: 'Task statistics' })).toBeTruthy()
+    expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
+    expect(within(more).getByRole('button', { name: 'Details' })).toBeTruthy()
+    expect(api.completeTask).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Complete B' }))
+    await waitFor(() => expect(api.completeTask).toHaveBeenCalled())
   })
 })
