@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
     publicKey: ['notifications', 'public-key'],
     settings: ['notifications', 'settings'],
     devices: ['notifications', 'devices'],
+    telegram: ['notifications', 'telegram'],
+    telegramLink: ['notifications', 'telegram', 'link'],
   },
   fetchPublicKey: vi.fn(),
   saveSubscription: vi.fn(),
@@ -19,6 +21,9 @@ const api = vi.hoisted(() => ({
   fetchSettings: vi.fn(),
   updateSettings: vi.fn(),
   sendTest: vi.fn(),
+  fetchTelegram: vi.fn(),
+  createTelegramLink: vi.fn(),
+  unlinkTelegram: vi.fn(),
 }))
 vi.mock('@/core/notifications/api', () => api)
 
@@ -51,6 +56,10 @@ describe('NotificationsPage', () => {
     api.fetchSettings.mockResolvedValue(SETTINGS)
     api.updateSettings.mockImplementation(async (patch: object) => ({ ...SETTINGS, ...patch }))
     api.sendTest.mockResolvedValue(2)
+    // No bot on the server unless a test says so.
+    api.fetchTelegram.mockResolvedValue({ available: false, linked: false })
+    api.createTelegramLink.mockResolvedValue({ url: 'https://t.me/iapp_bot?start=abc123' })
+    api.unlinkTelegram.mockResolvedValue(undefined)
   })
   afterEach(() => {
     uninstallFakePush()
@@ -251,5 +260,49 @@ describe('NotificationsPage', () => {
     fireEvent.click(digest)
     expect(await screen.findByText("Couldn't save the setting")).toBeTruthy()
     expect(screen.getByRole('switch', { name: 'Tasks: Hourly reminder' }).getAttribute('aria-checked')).toBe('true')
+  })
+
+  describe('Telegram', () => {
+    test('without a bot on the server: nothing about Telegram', async () => {
+      installFakePush({ subscribed: true })
+      renderPage()
+      await screen.findByText('Notifications are on')
+      await waitFor(() => expect(api.fetchTelegram).toHaveBeenCalled())
+      expect(screen.queryByRole('region', { name: /Telegram/ })).toBeNull()
+    })
+
+    test('not linked: a link that opens the bot to connect it', async () => {
+      installFakePush({ subscribed: true })
+      api.fetchTelegram.mockResolvedValue({ available: true, linked: false })
+      renderPage()
+      const link = await screen.findByRole('link', { name: 'Connect Telegram' })
+      expect(link.getAttribute('href')).toBe('https://t.me/iapp_bot?start=abc123')
+      expect(link.getAttribute('target')).toBe('_blank')
+    })
+
+    test('linked: says so; a test goes there, and it can be disconnected', async () => {
+      installFakePush({ subscribed: true })
+      api.fetchTelegram.mockResolvedValue({ available: true, linked: true })
+      renderPage()
+      expect(await screen.findByText('Telegram is connected')).toBeTruthy()
+      expect(screen.queryByRole('link', { name: 'Connect Telegram' })).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Test in Telegram' }))
+      await waitFor(() => expect(api.sendTest).toHaveBeenCalled())
+      expect(await screen.findByText('Sent — check Telegram')).toBeTruthy()
+
+      api.fetchTelegram.mockResolvedValue({ available: true, linked: false })
+      fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
+      await waitFor(() => expect(api.unlinkTelegram).toHaveBeenCalled())
+      expect(await screen.findByRole('link', { name: 'Connect Telegram' })).toBeTruthy()
+    })
+
+    test('push off on this device but Telegram linked: the reminders can still be set', async () => {
+      installFakePush()
+      api.fetchTelegram.mockResolvedValue({ available: true, linked: true })
+      renderPage()
+      await screen.findByRole('button', { name: 'Turn on notifications' })
+      expect(await screen.findByRole('switch', { name: 'Tasks: Hourly reminder' })).toBeTruthy()
+    })
   })
 })

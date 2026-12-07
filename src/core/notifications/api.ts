@@ -36,6 +36,29 @@ export const notificationKeys = {
   publicKey: ['notifications', 'public-key'] as const,
   settings: ['notifications', 'settings'] as const,
   devices: ['notifications', 'devices'] as const,
+  telegram: ['notifications', 'telegram'] as const,
+  telegramLink: ['notifications', 'telegram', 'link'] as const,
+}
+
+/** available: the server has a bot; linked: this account's chat gets every notification. */
+export interface TelegramStatus {
+  available: boolean
+  linked: boolean
+}
+
+export async function fetchTelegram(): Promise<TelegramStatus> {
+  const { data } = await api.get<TelegramStatus>('/notifications/telegram')
+  return data
+}
+
+/** A one-time link to the bot (15 minutes); Start in it links the chat. */
+export async function createTelegramLink(): Promise<{ url: string }> {
+  const { data } = await api.post<{ url: string }>('/notifications/telegram/link')
+  return data
+}
+
+export async function unlinkTelegram(): Promise<void> {
+  await api.delete('/notifications/telegram')
 }
 
 /** null: the server has no VAPID keys, so push is not available at all yet. */

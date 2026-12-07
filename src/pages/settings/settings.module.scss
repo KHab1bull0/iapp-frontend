@@ -519,6 +519,11 @@ button.backLink {
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
+// A link styled as the button (Telegram's): no underline; dimmed until its address is ready.
+a.pushPrimary { text-decoration: none; }
+
+.linkDisabled { opacity: 0.5; pointer-events: none; }
+
 .pushSecondary {
   @include btn-secondary;
   @include btn-size-md;

@@ -7,6 +7,7 @@ import {
   BellRing,
   Clock,
   ListChecks,
+  MessageCircle,
   Monitor,
   RefreshCw,
   Repeat,
@@ -17,10 +18,13 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import {
+  createTelegramLink,
   fetchDevices,
   fetchSettings,
+  fetchTelegram,
   notificationKeys,
   sendTest,
+  unlinkTelegram,
   updateSettings,
   type NotificationSettings,
   type PushDevice,
@@ -237,6 +241,75 @@ function Reminders() {
   )
 }
 
+/**
+ * Telegram, beside push: every notification also comes to the bot, so it
+ * isn't lost among other apps' notifications. Nothing while the server has no
+ * bot. The link to the bot is made ahead, so the tap opens it directly (a
+ * window opened after a request is blocked on phones); after Start in the bot,
+ * the card turns to "connected" (checked every few seconds meanwhile).
+ */
+function TelegramCard({ status }: { status: { available: boolean; linked: boolean } }) {
+  const t = useCoreT().notifications
+  const qc = useQueryClient()
+  const [waiting, setWaiting] = useState(false)
+  const link = useQuery({
+    queryKey: notificationKeys.telegramLink,
+    queryFn: createTelegramLink,
+    enabled: status.available && !status.linked,
+    // The link holds for 15 minutes; a fresh one before then.
+    staleTime: 10 * 60_000,
+  })
+  const unlink = useMutation({
+    mutationFn: unlinkTelegram,
+    onSuccess: async () => {
+      setWaiting(false)
+      await qc.invalidateQueries({ queryKey: notificationKeys.telegram })
+      toast(t.telegramDisconnected, 'success')
+    },
+    onError: () => toast(t.telegramFailed, 'error'),
+  })
+  const test = useMutation({
+    mutationFn: () => sendTest(),
+    onSuccess: () => toast(t.telegramSent, 'success'),
+    onError: () => toast(t.testFailed, 'error'),
+  })
+
+  // Until Start is pressed in the bot: look again every few seconds.
+  useEffect(() => {
+    if (!waiting || status.linked) return
+    const id = setInterval(() => void qc.invalidateQueries({ queryKey: notificationKeys.telegram }), 3000)
+    return () => clearInterval(id)
+  }, [waiting, status.linked, qc])
+
+  if (!status.available) return null
+  if (status.linked) {
+    return (
+      <StatusCard icon={MessageCircle} tone="on" title={t.telegramOn} hint={t.telegramOnHint}>
+        <button type="button" className={s.pushSecondary} onClick={() => test.mutate()} disabled={test.isPending}>
+          <Send size={16} aria-hidden /> {test.isPending ? t.testing : t.telegramTest}
+        </button>
+        <button type="button" className={s.pushSecondary} onClick={() => unlink.mutate()} disabled={unlink.isPending}>
+          {t.telegramDisconnect}
+        </button>
+      </StatusCard>
+    )
+  }
+  return (
+    <StatusCard icon={MessageCircle} tone="muted" title={t.telegram} hint={waiting ? t.telegramWaiting : t.telegramHint}>
+      <a
+        className={clsx(s.pushPrimary, !link.data && s.linkDisabled)}
+        href={link.data?.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-disabled={!link.data || undefined}
+        onClick={() => setWaiting(true)}
+      >
+        <MessageCircle size={16} aria-hidden /> {t.telegramConnect}
+      </a>
+    </StatusCard>
+  )
+}
+
 const PHONES = /iPhone|iPad|Android/
 
 function Devices() {
@@ -267,6 +340,8 @@ export function NotificationsPage() {
   const tc = useCoreT()
   const t = tc.notifications
   const push = usePushState()
+  const telegram = useQuery({ queryKey: notificationKeys.telegram, queryFn: fetchTelegram })
+  const telegramLinked = !!telegram.data?.linked
 
   async function handleEnable() {
     try {
@@ -297,6 +372,8 @@ export function NotificationsPage() {
     },
   })
 
+  const telegramCard = telegram.data ? <TelegramCard status={telegram.data} /> : null
+
   let body: ReactNode
   switch (push.state) {
     case 'loading':
@@ -312,18 +389,38 @@ export function NotificationsPage() {
       )
       break
     case 'unsupported':
-      body = <StatusCard icon={BellOff} tone="muted" title={t.unsupportedTitle} hint={t.unsupportedHint} />
+      body = (
+        <>
+          <StatusCard icon={BellOff} tone="muted" title={t.unsupportedTitle} hint={t.unsupportedHint} />
+          {telegramCard}
+          {telegramLinked && <Reminders />}
+        </>
+      )
       break
     case 'ios-needs-install':
-      body = <StatusCard icon={Share} tone="muted" title={t.iosTitle} hint={t.iosHint} steps={t.iosSteps} />
+      body = (
+        <>
+          <StatusCard icon={Share} tone="muted" title={t.iosTitle} hint={t.iosHint} steps={t.iosSteps} />
+          {telegramCard}
+          {telegramLinked && <Reminders />}
+        </>
+      )
       break
     case 'not-configured':
-      body = <StatusCard icon={BellOff} tone="muted" title={t.notConfiguredTitle} hint={t.notConfiguredHint} />
+      body = (
+        <>
+          <StatusCard icon={BellOff} tone="muted" title={t.notConfiguredTitle} hint={t.notConfiguredHint} />
+          {telegramCard}
+          {telegramLinked && <Reminders />}
+        </>
+      )
       break
     case 'denied':
       body = (
         <>
           <StatusCard icon={BellOff} tone="danger" title={t.deniedTitle} hint={t.deniedHint} steps={t.deniedSteps} />
+          {telegramCard}
+          {telegramLinked && <Reminders />}
           <Devices />
         </>
       )
@@ -336,6 +433,8 @@ export function NotificationsPage() {
               <Bell size={16} aria-hidden /> {push.busy ? t.enabling : t.enable}
             </button>
           </StatusCard>
+          {telegramCard}
+          {telegramLinked && <Reminders />}
           <Devices />
         </>
       )
@@ -356,6 +455,7 @@ export function NotificationsPage() {
               {push.busy ? t.disabling : t.disable}
             </button>
           </StatusCard>
+          {telegramCard}
           <Reminders />
           <Devices />
         </>
