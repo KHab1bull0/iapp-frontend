@@ -40,9 +40,9 @@ export const notificationKeys = {
   telegramLink: ['notifications', 'telegram', 'link'] as const,
 }
 
-/** available: the server has a bot; linked: this account's chat gets every notification. */
+/** bot: the user's own bot's @username (null: none yet); linked: their chat gets every notification. */
 export interface TelegramStatus {
-  available: boolean
+  bot: string | null
   linked: boolean
 }
 
@@ -57,7 +57,14 @@ export async function createTelegramLink(): Promise<{ url: string }> {
   return data
 }
 
-export async function unlinkTelegram(): Promise<void> {
+/** The user's bot, from its @BotFather token; the server checks it with Telegram (400 errors.telegram_token_invalid). */
+export async function setTelegramBot(token: string): Promise<TelegramStatus> {
+  const { data } = await api.put<TelegramStatus>('/notifications/telegram', { token })
+  return data
+}
+
+/** Forgets the bot and the chat: no more messages there. */
+export async function removeTelegramBot(): Promise<void> {
   await api.delete('/notifications/telegram')
 }
 

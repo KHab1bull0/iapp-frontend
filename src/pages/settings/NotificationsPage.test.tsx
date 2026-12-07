@@ -23,7 +23,8 @@ const api = vi.hoisted(() => ({
   sendTest: vi.fn(),
   fetchTelegram: vi.fn(),
   createTelegramLink: vi.fn(),
-  unlinkTelegram: vi.fn(),
+  setTelegramBot: vi.fn(),
+  removeTelegramBot: vi.fn(),
 }))
 vi.mock('@/core/notifications/api', () => api)
 
@@ -56,10 +57,11 @@ describe('NotificationsPage', () => {
     api.fetchSettings.mockResolvedValue(SETTINGS)
     api.updateSettings.mockImplementation(async (patch: object) => ({ ...SETTINGS, ...patch }))
     api.sendTest.mockResolvedValue(2)
-    // No bot on the server unless a test says so.
-    api.fetchTelegram.mockResolvedValue({ available: false, linked: false })
-    api.createTelegramLink.mockResolvedValue({ url: 'https://t.me/iapp_bot?start=abc123' })
-    api.unlinkTelegram.mockResolvedValue(undefined)
+    // No bot of the user's yet, unless a test says so.
+    api.fetchTelegram.mockResolvedValue({ bot: null, linked: false })
+    api.createTelegramLink.mockResolvedValue({ url: 'https://t.me/my_iapp_bot?start=abc123' })
+    api.setTelegramBot.mockResolvedValue({ bot: 'my_iapp_bot', linked: false })
+    api.removeTelegramBot.mockResolvedValue(undefined)
   })
   afterEach(() => {
     uninstallFakePush()
@@ -165,8 +167,9 @@ describe('NotificationsPage', () => {
 
     await screen.findByRole('switch', { name: 'Tasks: Hourly reminder' })
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    // The status card's heading comes first, then the reminder groups, then the devices (none here).
-    expect(headings.slice(1)).toEqual(['General', 'Tasks', 'Finance'])
+    // The status card's heading, Telegram's, then the reminder groups, then the devices (none here).
+    expect(headings[1]).toBe('Telegram')
+    expect(headings.slice(2)).toEqual(['General', 'Tasks', 'Finance'])
     expect(screen.getAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual([
       'Tasks: Hourly reminder',
       'Tasks: Timed tasks',
@@ -263,43 +266,72 @@ describe('NotificationsPage', () => {
   })
 
   describe('Telegram', () => {
-    test('without a bot on the server: nothing about Telegram', async () => {
+    test('no bot yet: how to make one, and a field for its token that is checked on save', async () => {
       installFakePush({ subscribed: true })
       renderPage()
-      await screen.findByText('Notifications are on')
-      await waitFor(() => expect(api.fetchTelegram).toHaveBeenCalled())
-      expect(screen.queryByRole('region', { name: /Telegram/ })).toBeNull()
+      const field = await screen.findByLabelText('Bot token')
+      expect(field.getAttribute('type')).toBe('password')
+      expect(screen.getByText(/@BotFather/)).toBeTruthy()
+      expect(screen.queryByRole('link', { name: 'Connect Telegram' })).toBeNull()
+
+      fireEvent.change(field, { target: { value: '  123456:AAbbCCddEEffGGhhIIjjKK  ' } })
+      api.fetchTelegram.mockResolvedValue({ bot: 'my_iapp_bot', linked: false })
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(api.setTelegramBot).toHaveBeenCalledWith('123456:AAbbCCddEEffGGhhIIjjKK'))
+      expect(await screen.findByRole('link', { name: 'Connect Telegram' })).toBeTruthy()
+      expect(screen.getByText(/@my_iapp_bot/)).toBeTruthy()
     })
 
-    test('not linked: a link that opens the bot to connect it', async () => {
+    test('a token Telegram refuses: says so, and stays to be fixed', async () => {
       installFakePush({ subscribed: true })
-      api.fetchTelegram.mockResolvedValue({ available: true, linked: false })
+      api.setTelegramBot.mockRejectedValue({
+        isAxiosError: true,
+        response: { status: 400, data: { message: 'errors.telegram_token_invalid' } },
+      })
+      renderPage()
+      fireEvent.change(await screen.findByLabelText('Bot token'), { target: { value: '1:wrong' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      expect(await screen.findByText("Telegram doesn't know this token")).toBeTruthy()
+      expect(screen.getByLabelText('Bot token')).toBeTruthy()
+    })
+
+    test('a bot, not linked: a link that opens it to connect; the bot can be removed', async () => {
+      installFakePush({ subscribed: true })
+      api.fetchTelegram.mockResolvedValue({ bot: 'my_iapp_bot', linked: false })
       renderPage()
       const link = await screen.findByRole('link', { name: 'Connect Telegram' })
-      expect(link.getAttribute('href')).toBe('https://t.me/iapp_bot?start=abc123')
+      expect(link.getAttribute('href')).toBe('https://t.me/my_iapp_bot?start=abc123')
       expect(link.getAttribute('target')).toBe('_blank')
+
+      api.fetchTelegram.mockResolvedValue({ bot: null, linked: false })
+      fireEvent.click(screen.getByRole('button', { name: 'Remove bot' }))
+      await waitFor(() => expect(api.removeTelegramBot).toHaveBeenCalled())
+      expect(await screen.findByLabelText('Bot token')).toBeTruthy()
     })
 
-    test('linked: says so; a test goes there, and it can be disconnected', async () => {
+    test('linked: says so; a test goes there', async () => {
       installFakePush({ subscribed: true })
-      api.fetchTelegram.mockResolvedValue({ available: true, linked: true })
+      api.fetchTelegram.mockResolvedValue({ bot: 'my_iapp_bot', linked: true })
       renderPage()
       expect(await screen.findByText('Telegram is connected')).toBeTruthy()
       expect(screen.queryByRole('link', { name: 'Connect Telegram' })).toBeNull()
-
       fireEvent.click(screen.getByRole('button', { name: 'Test in Telegram' }))
       await waitFor(() => expect(api.sendTest).toHaveBeenCalled())
       expect(await screen.findByText('Sent — check Telegram')).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Remove bot' })).toBeTruthy()
+    })
 
-      api.fetchTelegram.mockResolvedValue({ available: true, linked: false })
-      fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
-      await waitFor(() => expect(api.unlinkTelegram).toHaveBeenCalled())
-      expect(await screen.findByRole('link', { name: 'Connect Telegram' })).toBeTruthy()
+    test('on a desktop browser without push too: Telegram can be set up and tried', async () => {
+      installFakePush({ supported: false })
+      api.fetchTelegram.mockResolvedValue({ bot: 'my_iapp_bot', linked: true })
+      renderPage()
+      expect(await screen.findByText('Telegram is connected')).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Test in Telegram' })).toBeTruthy()
     })
 
     test('push off on this device but Telegram linked: the reminders can still be set', async () => {
       installFakePush()
-      api.fetchTelegram.mockResolvedValue({ available: true, linked: true })
+      api.fetchTelegram.mockResolvedValue({ bot: 'my_iapp_bot', linked: true })
       renderPage()
       await screen.findByRole('button', { name: 'Turn on notifications' })
       expect(await screen.findByRole('switch', { name: 'Tasks: Hourly reminder' })).toBeTruthy()

@@ -23,11 +23,13 @@ import {
   fetchSettings,
   fetchTelegram,
   notificationKeys,
+  removeTelegramBot,
   sendTest,
-  unlinkTelegram,
+  setTelegramBot,
   updateSettings,
   type NotificationSettings,
   type PushDevice,
+  type TelegramStatus,
 } from '@/core/notifications/api'
 import { deviceName } from '@/core/notifications/device'
 import { usePushState } from '@/core/notifications/usePushState'
@@ -37,6 +39,8 @@ import { Switch } from '@/core/components/ui/Switch'
 import { toast } from '@/core/components/ui/toast'
 import { useDayLabel } from '@/core/hooks/useDayLabel'
 import { useCoreT } from '@/core/i18n/useCoreT'
+import { useLang } from '@/core/i18n'
+import { apiErrorText } from '@/core/i18n/errors'
 import { ymd } from '@/core/lib/format'
 import { SettingsSubpage } from './SettingsSubpage'
 import s from './settings.module.scss'
@@ -242,29 +246,46 @@ function Reminders() {
 }
 
 /**
- * Telegram, beside push: every notification also comes to the bot, so it
- * isn't lost among other apps' notifications. Nothing while the server has no
- * bot. The link to the bot is made ahead, so the tap opens it directly (a
- * window opened after a request is blocked on phones); after Start in the bot,
- * the card turns to "connected" (checked every few seconds meanwhile).
+ * Telegram, beside push: every notification also comes to the user's own bot,
+ * so it isn't lost among other apps' notifications. Works on any browser,
+ * push or not. Three steps: the bot's token (made in @BotFather, checked by
+ * the server), then the link that opens the bot to connect the chat (made
+ * ahead, so the tap opens it directly: a window opened after a request is
+ * blocked on phones; checked every few seconds until Start is pressed), then
+ * connected, with a test.
  */
-function TelegramCard({ status }: { status: { available: boolean; linked: boolean } }) {
+function TelegramCard({ status }: { status: TelegramStatus }) {
   const t = useCoreT().notifications
+  const { lang } = useLang()
   const qc = useQueryClient()
+  const [token, setToken] = useState('')
+  const [error, setError] = useState('')
   const [waiting, setWaiting] = useState(false)
+  const refresh = () => qc.invalidateQueries({ queryKey: notificationKeys.telegram })
+
   const link = useQuery({
     queryKey: notificationKeys.telegramLink,
     queryFn: createTelegramLink,
-    enabled: status.available && !status.linked,
+    enabled: !!status.bot && !status.linked,
     // The link holds for 15 minutes; a fresh one before then.
     staleTime: 10 * 60_000,
   })
-  const unlink = useMutation({
-    mutationFn: unlinkTelegram,
+  const save = useMutation({
+    mutationFn: () => setTelegramBot(token.trim()),
+    onSuccess: async () => {
+      setToken('')
+      qc.removeQueries({ queryKey: notificationKeys.telegramLink })
+      await refresh()
+    },
+    onError: (err) => setError(apiErrorText(err, lang)),
+  })
+  const remove = useMutation({
+    mutationFn: removeTelegramBot,
     onSuccess: async () => {
       setWaiting(false)
-      await qc.invalidateQueries({ queryKey: notificationKeys.telegram })
-      toast(t.telegramDisconnected, 'success')
+      qc.removeQueries({ queryKey: notificationKeys.telegramLink })
+      await refresh()
+      toast(t.telegramRemoved, 'success')
     },
     onError: () => toast(t.telegramFailed, 'error'),
   })
@@ -281,21 +302,68 @@ function TelegramCard({ status }: { status: { available: boolean; linked: boolea
     return () => clearInterval(id)
   }, [waiting, status.linked, qc])
 
-  if (!status.available) return null
+  const removeBtn = (
+    <button type="button" className={s.pushSecondary} onClick={() => remove.mutate()} disabled={remove.isPending}>
+      {t.telegramRemove}
+    </button>
+  )
+
+  if (!status.bot) {
+    return (
+      <StatusCard icon={MessageCircle} tone="muted" title={t.telegram} hint={t.telegramHint} steps={t.telegramSteps}>
+        <form
+          className={s.telegramForm}
+          onSubmit={(e) => {
+            e.preventDefault()
+            setError('')
+            save.mutate()
+          }}
+        >
+          <div className={s.inputWrap}>
+            <input
+              className={s.input}
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="123456:ABC…"
+              aria-label={t.telegramToken}
+              value={token}
+              onChange={(e) => {
+                setToken(e.target.value)
+                setError('')
+              }}
+              maxLength={200}
+            />
+          </div>
+          {error && (
+            <div className={s.formError} role="alert">
+              {error}
+            </div>
+          )}
+          <button type="submit" className={s.pushPrimary} disabled={!token.trim() || save.isPending}>
+            {save.isPending ? t.telegramSaving : t.telegramSave}
+          </button>
+        </form>
+      </StatusCard>
+    )
+  }
   if (status.linked) {
     return (
-      <StatusCard icon={MessageCircle} tone="on" title={t.telegramOn} hint={t.telegramOnHint}>
+      <StatusCard icon={MessageCircle} tone="on" title={t.telegramOn} hint={t.telegramOnHint(status.bot)}>
         <button type="button" className={s.pushSecondary} onClick={() => test.mutate()} disabled={test.isPending}>
           <Send size={16} aria-hidden /> {test.isPending ? t.testing : t.telegramTest}
         </button>
-        <button type="button" className={s.pushSecondary} onClick={() => unlink.mutate()} disabled={unlink.isPending}>
-          {t.telegramDisconnect}
-        </button>
+        {removeBtn}
       </StatusCard>
     )
   }
   return (
-    <StatusCard icon={MessageCircle} tone="muted" title={t.telegram} hint={waiting ? t.telegramWaiting : t.telegramHint}>
+    <StatusCard
+      icon={MessageCircle}
+      tone="muted"
+      title={`${t.telegram} · ${t.telegramBot(status.bot)}`}
+      hint={waiting ? t.telegramWaiting : t.telegramLinkHint}
+    >
       <a
         className={clsx(s.pushPrimary, !link.data && s.linkDisabled)}
         href={link.data?.url}
@@ -306,6 +374,7 @@ function TelegramCard({ status }: { status: { available: boolean; linked: boolea
       >
         <MessageCircle size={16} aria-hidden /> {t.telegramConnect}
       </a>
+      {removeBtn}
     </StatusCard>
   )
 }

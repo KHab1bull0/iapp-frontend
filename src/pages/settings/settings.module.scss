@@ -524,6 +524,15 @@ a.pushPrimary { text-decoration: none; }
 
 .linkDisabled { opacity: 0.5; pointer-events: none; }
 
+// The bot token: the field across the card, the error, then Save.
+.telegramForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+
 .pushSecondary {
   @include btn-secondary;
   @include btn-size-md;
