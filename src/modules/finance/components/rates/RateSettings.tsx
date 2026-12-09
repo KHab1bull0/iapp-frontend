@@ -76,7 +76,7 @@ export function RateSettings() {
           {saved && <span className={s.inUse}>{t.rate.using}</span>}
         </div>
         <div className={s.ownRow}>
-          <span className={s.unit}>1 USD =</span>
+          <span className={s.unit}>$1 =</span>
           <div className={s.inputWrap}>
             <input
               id="own-rate"

@@ -53,14 +53,14 @@ describe('TransactionForm in dollars', () => {
   test("so'm by default, with no rate asked", async () => {
     renderForm()
     await screen.findByRole('radio', { name: /Books/ })
-    expect(screen.getByRole('button', { name: 'UZS' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: "so'm" }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.queryByRole('textbox', { name: /Rate/ })).toBeNull()
     expect(fetchUsdRate).not.toHaveBeenCalled()
   })
 
   test("USD: the bank's rate for the day, cents allowed, the so'm value shown, both sent", async () => {
     renderForm()
-    fireEvent.click(await screen.findByRole('button', { name: 'USD' }))
+    fireEvent.click(await screen.findByRole('button', { name: '$' }))
     await waitFor(() => expect(rate().value).toBe('12 002.10'))
     expect(fetchUsdRate).toHaveBeenCalledWith(todayYmd())
     expect(screen.getByText(/Central Bank/)).toBeTruthy()
@@ -80,7 +80,7 @@ describe('TransactionForm in dollars', () => {
 
   test('the rate can be changed right there, and that is what is saved', async () => {
     renderForm()
-    fireEvent.click(await screen.findByRole('button', { name: 'USD' }))
+    fireEvent.click(await screen.findByRole('button', { name: '$' }))
     await waitFor(() => expect(rate().value).toBe('12 002.10'))
     fireEvent.change(rate(), { target: { value: '12150' } })
     expect(rate().value).toBe('12 150')
@@ -96,7 +96,7 @@ describe('TransactionForm in dollars', () => {
   test('own rate from settings: said so', async () => {
     vi.mocked(fetchUsdRate).mockResolvedValue({ rate: 12_300, source: 'manual' })
     renderForm()
-    fireEvent.click(await screen.findByRole('button', { name: 'USD' }))
+    fireEvent.click(await screen.findByRole('button', { name: '$' }))
     await waitFor(() => expect(rate().value).toBe('12 300'))
     expect(screen.getByText(/your own rate/i)).toBeTruthy()
   })
@@ -104,7 +104,7 @@ describe('TransactionForm in dollars', () => {
   test('no rate known: asked for one before saving', async () => {
     vi.mocked(fetchUsdRate).mockResolvedValue({ rate: null })
     renderForm()
-    fireEvent.click(await screen.findByRole('button', { name: 'USD' }))
+    fireEvent.click(await screen.findByRole('button', { name: '$' }))
     fireEvent.change(amount(), { target: { value: '10' } })
     fireEvent.click(screen.getByRole('radio', { name: /Books/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -139,9 +139,9 @@ describe('TransactionForm in dollars', () => {
 
   test("back to so'm: whole so'm, no rate sent", async () => {
     renderForm()
-    fireEvent.click(await screen.findByRole('button', { name: 'USD' }))
+    fireEvent.click(await screen.findByRole('button', { name: '$' }))
     fireEvent.change(amount(), { target: { value: '12.5' } })
-    fireEvent.click(screen.getByRole('button', { name: 'UZS' }))
+    fireEvent.click(screen.getByRole('button', { name: "so'm" }))
     expect(amount().value).toBe('12')
     expect(screen.queryByRole('textbox', { name: /Rate/ })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: /Books/ }))

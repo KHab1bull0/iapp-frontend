@@ -10,7 +10,7 @@
 
 import { storedLang, type Lang } from '@/core/i18n/lang'
 
-export const CURRENCY = 'UZS'
+export const CURRENCY = "so'm"
 
 /** Amounts are so'm, so they keep the Uzbek grouping ("1 234 567") in either language. */
 const AMOUNT_LOCALE = 'uz-UZ'

@@ -108,10 +108,10 @@ describe('TransactionsPage', () => {
     expect(income.getAttribute('aria-pressed')).toBe('false')
     expect(expense.getAttribute('aria-pressed')).toBe('false')
     // The name on top with its count, the period's total under it.
-    await waitFor(() => expect(income.getAttribute('aria-label')).toBe(`Income: 2, ${amount(13500000)} UZS`))
+    await waitFor(() => expect(income.getAttribute('aria-label')).toBe(`Income: 2, ${amount(13500000)} so'm`))
     expect(income.textContent).toContain(amount(13500000))
     expect(expense.textContent).toContain(amount(125000))
-    expect(expense.getAttribute('aria-label')).toBe(`Expense: 5, ${amount(125000)} UZS`)
+    expect(expense.getAttribute('aria-label')).toBe(`Expense: 5, ${amount(125000)} so'm`)
     expect(screen.getByRole('combobox', { name: 'Category' })).toBeTruthy()
     // Search and period live only in the (closed) Filters sheet.
     const drawer = screen.getByRole('dialog', { name: 'Filters', hidden: true })
@@ -305,7 +305,7 @@ describe('TransactionsPage: parent categories', () => {
   test("today's dollar rate sits on the page and opens its settings", async () => {
     vi.mocked(fetchTransactions).mockResolvedValue(page([]))
     renderPage()
-    const badge = await screen.findByRole('link', { name: /1 USD = 12/ })
+    const badge = await screen.findByRole('link', { name: /\$1 = 12/ })
     expect(badge.getAttribute('href')).toBe('/finance/settings/rate')
   })
 })

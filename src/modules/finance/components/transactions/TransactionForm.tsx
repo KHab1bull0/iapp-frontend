@@ -197,7 +197,7 @@ export function TransactionForm({ transaction, onSaved, onCancel, onDeleted, cla
               setError('')
             }}
           >
-            {c}
+            {c === 'USD' ? '$' : "so'm"}
           </button>
         ))}
       </div>
@@ -206,7 +206,7 @@ export function TransactionForm({ transaction, onSaved, onCancel, onDeleted, cla
         <div className={s.field}>
           <span className={s.fieldLabel}>{t.tx.rate}</span>
           <div className={s.rateRow}>
-            <span className={s.rateUnit}>1 USD =</span>
+            <span className={s.rateUnit}>$1 =</span>
             <div className={clsx(s.inputWrap, s.rateWrap)}>
               <input
                 className={s.input}
