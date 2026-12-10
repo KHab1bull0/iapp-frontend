@@ -27,6 +27,7 @@ describe('FinanceSettingsIndex', () => {
     expect(screen.getByRole('heading', { name: 'Finance settings' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Categories/ }).getAttribute('href')).toBe('/finance/settings/categories')
     expect(screen.getByRole('link', { name: /Dollar rate/ }).getAttribute('href')).toBe('/finance/settings/rate')
+    expect(screen.getByRole('link', { name: /Hide amounts/ }).getAttribute('href')).toBe('/finance/settings/privacy')
   })
 
   test('desktop opens the first section (the list is on the left)', () => {

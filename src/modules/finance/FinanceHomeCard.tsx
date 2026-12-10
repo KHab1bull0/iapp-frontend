@@ -4,6 +4,8 @@ import { HomeCard } from '@/core/components/HomeCard'
 import { CURRENCY, currentMonth, formatAmount, formatMonthLong, formatSigned } from '@/core/lib/format'
 import { fetchFinanceSummary, financeSummaryKey } from './api/summary'
 import { useFinanceT } from './i18n'
+import { MASK, useMoneyHidden } from './lib/hiddenMoney'
+import { MoneyEye } from './components/money/MoneyEye'
 import { TextSkeleton } from './components/loading/Loading'
 import s from './FinanceHomeCard.module.scss'
 
@@ -11,6 +13,8 @@ import s from './FinanceHomeCard.module.scss'
 export function FinanceHomeCard() {
   const t = useFinanceT()
   const month = currentMonth()
+  const [hidden, toggleHidden] = useMoneyHidden('home')
+  const money = (text: string) => (hidden ? MASK : text)
   const { data, isError, refetch } = useQuery({
     queryKey: financeSummaryKey(month),
     queryFn: () => fetchFinanceSummary(month),
@@ -35,13 +39,16 @@ export function FinanceHomeCard() {
         <div className={s.body} aria-busy={!data || undefined}>
           {!data && <span className="sr-only">{t.home.loading}</span>}
           <div>
-            <div className={s.label}>{t.home.balance}</div>
+            <div className={s.labelRow}>
+              <div className={s.label}>{t.home.balance}</div>
+              <MoneyEye hidden={hidden} onToggle={toggleHidden} />
+            </div>
             <div className={s.headline}>
               {data ? (
-                data.totalBalance === 0 ? (
-                  formatAmount(0)
-                ) : (
-                  formatSigned(data.totalBalance, data.totalBalance > 0 ? 'income' : 'expense')
+                money(
+                  data.totalBalance === 0
+                    ? formatAmount(0)
+                    : formatSigned(data.totalBalance, data.totalBalance > 0 ? 'income' : 'expense'),
                 )
               ) : (
                 <TextSkeleton width={140} />
@@ -52,11 +59,11 @@ export function FinanceHomeCard() {
           <div className={s.flows}>
             <div>
               <div className={s.label}>{t.income}</div>
-              <div className={s.income}>{data ? `+${formatAmount(data.totalIncome)}` : <TextSkeleton width={80} />}</div>
+              <div className={s.income}>{data ? money(`+${formatAmount(data.totalIncome)}`) : <TextSkeleton width={80} />}</div>
             </div>
             <div>
               <div className={s.label}>{t.expense}</div>
-              <div className={s.expense}>{data ? `−${formatAmount(data.totalExpense)}` : <TextSkeleton width={80} />}</div>
+              <div className={s.expense}>{data ? money(`−${formatAmount(data.totalExpense)}`) : <TextSkeleton width={80} />}</div>
             </div>
           </div>
         </div>

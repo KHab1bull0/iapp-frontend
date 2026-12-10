@@ -4,29 +4,32 @@ import { CURRENCY, formatAmount } from '@/core/lib/format'
 import type { DailySpendPoint } from '@/modules/finance/api/stats'
 import { useFinanceT } from '@/modules/finance/i18n'
 import { paceVsLast } from '@/modules/finance/lib/pace'
+import { MASK } from '@/modules/finance/lib/hiddenMoney'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import { TextSkeleton } from '@/modules/finance/components/loading/Loading'
 import s from './SpendHero.module.scss'
 
 interface TipProps {
+  hidden?: boolean
   active?: boolean
   payload?: { dataKey: string; value: number | null; payload: DailySpendPoint }[]
 }
 
-function Tip({ active, payload }: TipProps) {
+function Tip({ active, payload, hidden }: TipProps) {
   const t = useFinanceT()
   if (!active || !payload?.length) return null
   const p = payload[0].payload
+  const money = (n: number) => (hidden ? MASK : `${formatAmount(n)} ${CURRENCY}`)
   return (
     <div className={s.tip}>
       <p className={s.tipTitle}>{t.stats.dayLabel(p.day)}</p>
       {p.current !== null && (
         <p style={{ color: CHART.primary }}>
-          {t.stats.thisMonth}: {formatAmount(p.current)} {CURRENCY}
+          {t.stats.thisMonth}: {money(p.current)}
         </p>
       )}
       <p className={s.tipMuted}>
-        {t.stats.lastMonth}: {formatAmount(p.previous)} {CURRENCY}
+        {t.stats.lastMonth}: {money(p.previous)}
       </p>
     </div>
   )
@@ -42,6 +45,7 @@ export function SpendHero({
   daily,
   title,
   showAmount = true,
+  hidden = false,
 }: {
   spent: number
   daily: DailySpendPoint[]
@@ -49,6 +53,8 @@ export function SpendHero({
   title?: string
   /** Off where the amount is already shown (the Statistics page's Expenses tile). */
   showAmount?: boolean
+  /** Amounts as dots (the page's eye is off). */
+  hidden?: boolean
 }) {
   const t = useFinanceT()
   const pace = paceVsLast(daily)
@@ -59,7 +65,7 @@ export function SpendHero({
       <div className={s.label}>{heading}</div>
       {showAmount && (
         <div className={s.amount}>
-          {formatAmount(spent)}
+          {hidden ? MASK : formatAmount(spent)}
           <span className={s.currency}>{CURRENCY}</span>
         </div>
       )}
@@ -82,7 +88,7 @@ export function SpendHero({
                   minTickGap={24}
                 />
                 <YAxis hide domain={[0, 'auto']} />
-                <Tooltip content={<Tip />} cursor={{ stroke: 'var(--border-strong)' }} />
+                <Tooltip content={<Tip hidden={hidden} />} cursor={{ stroke: 'var(--border-strong)' }} />
                 <Line
                   dataKey="previous"
                   stroke={CHART.neutral}

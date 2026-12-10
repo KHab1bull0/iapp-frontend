@@ -14,6 +14,15 @@
   color: var(--fg-muted);
 }
 
+// "Balance" and the eye that hides the amounts, on one line.
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0;
+}
+
 .label {
   font-size: var(--fs-meta);
   line-height: var(--lh-meta);

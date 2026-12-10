@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { currentMonth, formatAmount } from '@/core/lib/format'
@@ -33,8 +33,8 @@ describe('FinanceHomeCard', () => {
     expect(screen.getByText(`+${amount(1000000)}`)).toBeTruthy()
     expect(screen.getByText(`−${amount(250000)}`)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Open Finance' }).getAttribute('href')).toBe('/finance')
-    // No add button of its own: "+" in the shell is the one way to add.
-    expect(screen.queryByRole('button')).toBeNull()
+    // No add button of its own ("+" in the shell is the one way to add): the eye only.
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Hide amounts'])
     expect(document.querySelector('[aria-busy="true"]')).toBeNull()
   })
 
@@ -55,5 +55,31 @@ describe('FinanceHomeCard', () => {
     } finally {
       onlineManager.setOnline(true)
     }
+  })
+
+  test('the eye hides the amounts, and the card keeps them hidden next time', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
+    const month = currentMonth()
+    qc.setQueryData(financeSummaryKey(month), { month, totalBalance: 750000, totalIncome: 1000000, totalExpense: 250000 })
+    const view = () => (
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <FinanceHomeCard />
+        </MemoryRouter>
+      </QueryClientProvider>
+    )
+    const { unmount } = render(view())
+    fireEvent.click(screen.getByRole('button', { name: 'Hide amounts' }))
+    expect(screen.queryByText(`+${amount(750000)}`)).toBeNull()
+    expect(screen.queryByText(`+${amount(1000000)}`)).toBeNull()
+    expect(screen.queryByText(`−${amount(250000)}`)).toBeNull()
+    expect(screen.getAllByText('•••••').length).toBe(3)
+    unmount()
+
+    render(view())
+    expect(screen.getAllByText('•••••').length).toBe(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Show amounts' }))
+    expect(screen.getByText(`+${amount(750000)}`)).toBeTruthy()
+    localStorage.clear()
   })
 })

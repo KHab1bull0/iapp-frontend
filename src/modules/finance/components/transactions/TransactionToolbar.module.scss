@@ -129,6 +129,15 @@
   flex-shrink: 0;
 }
 
+// The eye: square, the height of Filters beside it.
+.eyeBtn {
+  width: var(--control-md);
+  height: var(--control-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+}
+
 .badge {
   display: inline-grid;
   place-items: center;

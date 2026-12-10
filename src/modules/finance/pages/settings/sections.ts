@@ -1,4 +1,4 @@
-import { DollarSign, Tags, type LucideIcon } from 'lucide-react'
+import { DollarSign, EyeOff, Tags, type LucideIcon } from 'lucide-react'
 import type { FinanceMessages } from '@/modules/finance/i18n'
 
 export interface FinanceSettingsSection {
@@ -13,5 +13,6 @@ export function settingsSections(t: FinanceMessages['settings']): FinanceSetting
   return [
     { label: t.categories, description: t.categoriesDesc, to: '/finance/settings/categories', icon: Tags },
     { label: t.rate, description: t.rateDesc, to: '/finance/settings/rate', icon: DollarSign },
+    { label: t.privacy, description: t.privacyDesc, to: '/finance/settings/privacy', icon: EyeOff },
   ]
 }

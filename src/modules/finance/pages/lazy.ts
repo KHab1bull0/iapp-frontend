@@ -25,3 +25,4 @@ export const ParentFormPage = lazy(() =>
   import('./settings').then((m) => ({ default: m.ParentFormPage })),
 )
 export const RatePage = lazy(() => import('./settings').then((m) => ({ default: m.RatePage })))
+export const PrivacyPage = lazy(() => import('./settings').then((m) => ({ default: m.PrivacyPage })))

@@ -16,6 +16,8 @@ import { LoadingBlock } from '@/modules/finance/components/loading/Loading'
 import { staleClass } from '@/modules/finance/components/loading/stale'
 import { useFinanceT } from '@/modules/finance/i18n'
 import { RateBadge } from '@/modules/finance/components/rates/RateBadge'
+import { MoneyEye } from '@/modules/finance/components/money/MoneyEye'
+import { useMoneyHidden } from '@/modules/finance/lib/hiddenMoney'
 import s from './DashboardPage.module.scss'
 
 /**
@@ -27,6 +29,7 @@ export function DashboardPage() {
   const t = useFinanceT()
   const quickAdd = useQuickAdd()
   const [month, setMonth] = useState<string>(currentMonth)
+  const [hidden, toggleHidden] = useMoneyHidden('stats')
 
   const { data, isLoading, isError, isPlaceholderData, refetch } = useQuery({
     queryKey: ['dashboard', month],
@@ -99,19 +102,27 @@ export function DashboardPage() {
             expense={data.totalExpense}
             accessory={heroStepper}
             stale={isPlaceholderData}
+            hidden={hidden}
+            eye={<MoneyEye hidden={hidden} onToggle={toggleHidden} />}
           />
 
           <div className={clsx(s.stack, dim)}>
             {(data.dailySpend ?? []).length > 0 && (
-              <SpendHero spent={data.totalExpense} daily={data.dailySpend ?? []} title={t.stats.spendTrend} showAmount={false} />
+              <SpendHero
+                spent={data.totalExpense}
+                daily={data.dailySpend ?? []}
+                title={t.stats.spendTrend}
+                showAmount={false}
+                hidden={hidden}
+              />
             )}
 
             <div className={s.chartGrid}>
-              <CategoryBars data={data.categoryBreakdown} />
-              <MonthlyBarChart data={data.monthlyChart} />
+              <CategoryBars data={data.categoryBreakdown} hidden={hidden} />
+              <MonthlyBarChart data={data.monthlyChart} hidden={hidden} />
             </div>
 
-            <RecentTransactions transactions={data.recentTransactions} />
+            <RecentTransactions transactions={data.recentTransactions} hidden={hidden} />
           </div>
         </>
       )}

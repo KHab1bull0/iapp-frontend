@@ -9,6 +9,8 @@ import { useFinanceT } from '@/modules/finance/i18n'
 import s from './TransactionToolbar.module.scss'
 import { CategoryOptions } from './CategoryOptions'
 import { categoryFilterValue, withCategoryFilter } from '@/modules/finance/lib/categoryFilter'
+import { MASK, useMoneyHidden } from '@/modules/finance/lib/hiddenMoney'
+import { MoneyEye } from '@/modules/finance/components/money/MoneyEye'
 
 interface Props {
   filters: TransactionFilterState
@@ -27,6 +29,8 @@ interface Props {
 export function TransactionToolbar({ filters, onChange, categories, totals, onOpenFilters }: Props) {
   const t = useFinanceT()
   const more = advancedFilterCount(filters)
+  // The totals can be hidden (the eye beside Filters); Transactions keeps its own choice.
+  const [hidden, toggleHidden] = useMoneyHidden('transactions')
   // The name and count on top, the period's total under it.
   const typeButton = (type: 'income' | 'expense') => {
     const on = filters.type === type
@@ -37,7 +41,9 @@ export function TransactionToolbar({ filters, onChange, categories, totals, onOp
         type="button"
         className={clsx(s.typeBtn, s[type], on && s.on)}
         aria-pressed={on}
-        aria-label={sum ? `${t[type]}: ${sum.count}, ${formatAmount(sum.total)} ${CURRENCY}` : t[type]}
+        aria-label={
+          !sum ? t[type] : hidden ? `${t[type]}: ${sum.count}` : `${t[type]}: ${sum.count}, ${formatAmount(sum.total)} ${CURRENCY}`
+        }
         onClick={() => onChange({ ...filters, type: on ? undefined : type })}
       >
         <span className={s.typeHead}>
@@ -46,7 +52,7 @@ export function TransactionToolbar({ filters, onChange, categories, totals, onOp
           <span className={s.typeCount}>{sum?.count ?? '–'}</span>
         </span>
         <span className={s.typeTotal}>
-          {sum ? formatAmount(sum.total) : '–'} <span className={s.typeCur}>{CURRENCY}</span>
+          {sum ? (hidden ? MASK : formatAmount(sum.total)) : '–'} <span className={s.typeCur}>{CURRENCY}</span>
         </span>
       </button>
     )
@@ -72,6 +78,7 @@ export function TransactionToolbar({ filters, onChange, categories, totals, onOp
           <ChevronDown size={15} className={s.chevron} />
         </div>
 
+        <MoneyEye hidden={hidden} onToggle={toggleHidden} className={s.eyeBtn} />
         <button
           className={s.filtersBtn}
           onClick={onOpenFilters}

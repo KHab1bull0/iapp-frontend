@@ -115,6 +115,15 @@ export const financeMessages = defineMessages(
       categoriesDesc: 'Kirim va chiqim kategoriyalari, ularning guruhlari',
       rate: 'Dollar kursi',
       rateDesc: "Markaziy bank kursi yoki o'z kursingiz",
+      privacy: 'Summalarni yashirish',
+      privacyDesc: "Balans, kirim va chiqim boshqalar ko'rmasin",
+    },
+    money: {
+      hide: 'Summalarni yashirish',
+      show: "Summalarni ko'rsatish",
+      setting: 'Summalar yashirin turadi',
+      settingHint:
+        "Bosh sahifa, Statistika va Qaydlardagi kirim-chiqim summalari ochilganda yashirin bo'ladi. Har bir sahifada ko'z tugmasi bilan alohida ochib-yopish mumkin — sahifa buni eslab qoladi. Bu sozlama o'zgarsa, hamma sahifaga qayta qo'llanadi.",
     },
     rate: {
       badge: (rate: string) => `$1 = ${rate} so'm`,
@@ -319,6 +328,15 @@ export const financeMessages = defineMessages(
       categoriesDesc: 'Income and expense categories, and their groups',
       rate: 'Dollar rate',
       rateDesc: "The Central Bank's rate or your own",
+      privacy: 'Hide amounts',
+      privacyDesc: "So others don't see the balance, income and expenses",
+    },
+    money: {
+      hide: 'Hide amounts',
+      show: 'Show amounts',
+      setting: 'Amounts start hidden',
+      settingHint:
+        "Home, Statistics and the totals on Transactions open with their amounts hidden. Each page's eye shows or hides its own, and the page remembers it. Changing this applies to every page again.",
     },
     rate: {
       badge: (rate: string) => `$1 = ${rate} so'm`,

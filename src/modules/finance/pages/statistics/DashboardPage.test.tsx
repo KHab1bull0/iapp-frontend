@@ -147,4 +147,29 @@ describe('DashboardPage: parent categories', () => {
     expect(screen.queryByText('Power')).toBeNull()
     expect(screen.getByText('Taxi')).toBeTruthy()
   })
+  test("the eye hides every amount on the page (shares stay), and the page keeps it", async () => {
+    vi.mocked(fetchDashboard).mockReset()
+    vi.mocked(fetchDashboard).mockResolvedValue({
+      ...STATS,
+      categoryBreakdown: [
+        { kind: 'category', categoryId: 'c1', name: 'Taxi', color: '#336699', icon: '🚕', type: 'expense', total: 125000, percentage: 50 },
+      ],
+      recentTransactions: [
+        {
+          id: 't1', amount: 33000, currency: 'UZS', type: 'expense', note: 'Lunch', date: '2026-12-01',
+          category: { name: 'Taxi', icon: '🚕', color: '#336699' },
+        },
+      ],
+    })
+    renderPage()
+    const hero = await screen.findByRole('region', { name: 'Balance' })
+    fireEvent.click(within(hero).getByRole('button', { name: 'Hide amounts' }))
+    for (const n of [750000, 1000000, 250000, 125000, 33000]) {
+      expect(screen.queryByText(new RegExp(amount(n)))).toBeNull()
+    }
+    expect(screen.getByText('50%')).toBeTruthy()
+    expect(screen.getByText('Lunch')).toBeTruthy()
+    expect(localStorage.getItem('iapp-money-hidden-stats')).toBe('true')
+    localStorage.clear()
+  })
 })

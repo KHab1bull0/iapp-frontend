@@ -5,6 +5,7 @@ import { CURRENCY, formatAmount, formatSigned } from '@/core/lib/format'
 import { useFinanceT } from '@/modules/finance/i18n'
 import { TextSkeleton } from '@/modules/finance/components/loading/Loading'
 import { staleClass } from '@/modules/finance/components/loading/stale'
+import { MASK } from '@/modules/finance/lib/hiddenMoney'
 import s from './SpendHero.module.scss'
 
 /**
@@ -18,6 +19,8 @@ export function BalanceHero({
   expense,
   accessory,
   stale = false,
+  hidden = false,
+  eye,
 }: {
   balance: number
   income: number
@@ -26,9 +29,14 @@ export function BalanceHero({
   accessory?: ReactNode
   /** Another month's figures, kept while this one's load: dimmed (the accessory is not). */
   stale?: boolean
+  /** The amounts as dots (the page's eye is off). */
+  hidden?: boolean
+  /** The eye, before the accessory. */
+  eye?: ReactNode
 }) {
   const t = useFinanceT()
   const dim = staleClass(stale)
+  const money = (text: string) => (hidden ? MASK : text)
   return (
     <section className={s.hero} aria-label={t.balance}>
       <div className={s.head}>
@@ -36,10 +44,11 @@ export function BalanceHero({
           <Wallet size={18} />
         </span>
         <span className={s.headTitle}>{t.balance}</span>
+        {eye}
         {accessory && <div className={s.headAccessory}>{accessory}</div>}
       </div>
       <div className={clsx(s.amount, dim)}>
-        {balance === 0 ? formatAmount(0) : formatSigned(balance, balance > 0 ? 'income' : 'expense')}
+        {money(balance === 0 ? formatAmount(0) : formatSigned(balance, balance > 0 ? 'income' : 'expense'))}
         <span className={s.currency}>{CURRENCY}</span>
       </div>
       <div className={clsx(s.flows, dim)}>
@@ -49,7 +58,7 @@ export function BalanceHero({
           </span>
           <div>
             <div className={s.flowLabel}>{t.income}</div>
-            <div className={clsx(s.flowValue, s.flowValueIn)}>+{formatAmount(income)}</div>
+            <div className={clsx(s.flowValue, s.flowValueIn)}>{money(`+${formatAmount(income)}`)}</div>
           </div>
         </div>
         <div className={s.flow}>
@@ -58,7 +67,7 @@ export function BalanceHero({
           </span>
           <div>
             <div className={s.flowLabel}>{t.expense}</div>
-            <div className={clsx(s.flowValue, s.flowValueOut)}>−{formatAmount(expense)}</div>
+            <div className={clsx(s.flowValue, s.flowValueOut)}>{money(`−${formatAmount(expense)}`)}</div>
           </div>
         </div>
       </div>

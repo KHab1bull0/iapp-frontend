@@ -349,3 +349,17 @@ describe('TransactionsPage: filters kept', () => {
     )
   })
 })
+
+test('the eye hides the income and expense totals, and Transactions keeps it', async () => {
+  renderPage()
+  // As Testing Library reads the page: its no-break spaces as plain ones.
+  const shown = (n: number) => new RegExp(amount(n).replace(/\s+/g, ' '))
+  const income = await screen.findByRole('button', { name: /^Income/ })
+  expect(await screen.findByText(shown(13500000))).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Hide amounts' }))
+  expect(screen.queryByText(shown(13500000))).toBeNull()
+  expect(screen.queryByText(shown(125000))).toBeNull()
+  expect(income.getAttribute('aria-label')).toBe('Income: 2')
+  expect(localStorage.getItem('iapp-money-hidden-transactions')).toBe('true')
+  localStorage.clear()
+})

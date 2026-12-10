@@ -10,6 +10,7 @@ import {
   FinanceSettingsLayout,
   ParentFormPage,
   RatePage,
+  PrivacyPage,
   TransactionFormPage,
   TransactionsPage,
 } from './pages/lazy'
@@ -35,6 +36,7 @@ export const finance: ModuleManifest = {
         { index: true, element: <FinanceSettingsIndex /> },
         { path: 'categories', element: <CategoriesPage /> },
         { path: 'rate', element: <RatePage /> },
+        { path: 'privacy', element: <PrivacyPage /> },
       ],
     },
   ],

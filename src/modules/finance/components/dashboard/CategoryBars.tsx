@@ -6,6 +6,7 @@ import { CURRENCY, formatAmount } from '@/core/lib/format'
 import { useCategoryName, useFinanceT } from '@/modules/finance/i18n'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import { TextSkeleton } from '@/modules/finance/components/loading/Loading'
+import { MASK } from '@/modules/finance/lib/hiddenMoney'
 import s from './CategoryBars.module.scss'
 
 const SHOWN = 6
@@ -14,7 +15,7 @@ const SHOWN = 6
  * Where the money went, largest first, as bars with the amount and share
  * written out. Bars read more exactly than a donut's slices.
  */
-export function CategoryBars({ data }: { data: CategoryBreakdown[] }) {
+export function CategoryBars({ data, hidden = false }: { data: CategoryBreakdown[]; hidden?: boolean }) {
   const t = useFinanceT()
   const catName = useCategoryName()
   const [open, setOpen] = useState<string[]>([])
@@ -32,7 +33,7 @@ export function CategoryBars({ data }: { data: CategoryBreakdown[] }) {
         <div className={s.line}>
           <span className={s.name}>{name}</span>
           <span className={s.amount}>
-            {formatAmount(r.total)} <span className={s.cur}>{CURRENCY}</span>
+            {hidden ? MASK : formatAmount(r.total)} <span className={s.cur}>{CURRENCY}</span>
           </span>
         </div>
         <div className={s.line}>

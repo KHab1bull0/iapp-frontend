@@ -5,10 +5,11 @@ import { formatShortDay, formatSignedMoney } from '@/core/lib/format'
 import { useCategoryName, useFinanceT } from '@/modules/finance/i18n'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import { TextSkeleton } from '@/modules/finance/components/loading/Loading'
+import { MASK } from '@/modules/finance/lib/hiddenMoney'
 import s from './RecentTransactions.module.scss'
 
 /** The month's latest entries, with a way through to all of them. */
-export function RecentTransactions({ transactions }: { transactions: RecentTransaction[] }) {
+export function RecentTransactions({ transactions, hidden = false }: { transactions: RecentTransaction[]; hidden?: boolean }) {
   const t = useFinanceT()
   const catName = useCategoryName()
   if (transactions.length === 0) return null
@@ -28,7 +29,7 @@ export function RecentTransactions({ transactions }: { transactions: RecentTrans
             title={tx.note ?? catName(tx.category.name)}
             subtitle={`${catName(tx.category.name)} · ${formatShortDay(tx.date)}`}
             value={
-              <span className={tx.type === 'income' ? s.amtIn : undefined}>{formatSignedMoney(tx.amount, tx.type, tx.currency)}</span>
+              <span className={tx.type === 'income' ? s.amtIn : undefined}>{hidden ? MASK : formatSignedMoney(tx.amount, tx.type, tx.currency)}</span>
             }
             leading={
               <span className={s.emoji} style={{ background: `${tx.category.color}22` }} aria-hidden>

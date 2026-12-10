@@ -6,6 +6,7 @@ import { formatAmount, formatAxis, formatMonthShort, CURRENCY } from '@/core/lib
 import { useFinanceT } from '@/modules/finance/i18n'
 import { CHART } from '@/core/lib/chartColors'
 import { Skeleton } from '@/core/components/ui/Skeleton'
+import { MASK } from '@/modules/finance/lib/hiddenMoney'
 import s from './MonthlyBarChart.module.scss'
 
 // Short enough that the card reads wide rather than tall.
@@ -18,16 +19,16 @@ const INCOME_COLOR = CHART.income
 const EXPENSE_COLOR = CHART.expense
 
 interface TooltipEntry { name: string; value: number; color: string }
-interface CustomTooltipProps { active?: boolean; payload?: TooltipEntry[]; label?: string }
+interface CustomTooltipProps { active?: boolean; payload?: TooltipEntry[]; label?: string; hidden?: boolean }
 
-function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+function CustomTooltip({ active, payload, label, hidden }: CustomTooltipProps) {
   if (!active || !payload?.length) return null
   return (
     <div className={s.tip}>
       <p className={s.tipTitle}>{label}</p>
       {payload.map((p) => (
         <p key={p.name} style={{ color: p.color }}>
-          {p.name}: {formatAmount(p.value ?? 0)} {CURRENCY}
+          {p.name}: {hidden ? MASK : `${formatAmount(p.value ?? 0)} ${CURRENCY}`}
         </p>
       ))}
     </div>
@@ -36,9 +37,11 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 
 interface Props {
   data: MonthPoint[]
+  /** Amounts hidden: no figures on the axis or in the tooltip, the bars' shapes only. */
+  hidden?: boolean
 }
 
-export function MonthlyBarChart({ data }: Props) {
+export function MonthlyBarChart({ data, hidden = false }: Props) {
   const t = useFinanceT()
   const chartData = data.map((d) => ({ ...d, month: formatMonthShort(d.month) }))
   const hasData = data.some((d) => d.income > 0 || d.expense > 0)
@@ -70,13 +73,13 @@ export function MonthlyBarChart({ data }: Props) {
             <YAxis
               // Compact notation ("1,2 mln"): full so'm figures overflowed the
               // fixed axis width on phones.
-              tickFormatter={formatAxis}
+              tickFormatter={hidden ? () => '' : formatAxis}
               tick={{ fontSize: 12, fill: 'var(--fg-muted)' }}
               axisLine={false}
               tickLine={false}
               width={48}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--row-hover)', radius: 4 }} />
+            <Tooltip content={<CustomTooltip hidden={hidden} />} cursor={{ fill: 'var(--row-hover)', radius: 4 }} />
             <Bar dataKey="income"  name={t.income}  fill={INCOME_COLOR}  radius={[4, 4, 0, 0]} />
             <Bar dataKey="expense" name={t.expense} fill={EXPENSE_COLOR} radius={[4, 4, 0, 0]} />
           </BarChart>
