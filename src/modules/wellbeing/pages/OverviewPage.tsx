@@ -35,7 +35,7 @@ export function OverviewPage() {
   // A set number of days, or a range of one's own (the last week to start with).
   const [period, setPeriod] = useState<Period>(30)
   const [range, setRange] = useState(() => ({ from: addDays(today, -6), to: today }))
-  const [shown, setShown] = useState<Record<Series, boolean>>({ sleep: true, mood: true, tasks: true, line: false })
+  const [shown, setShown] = useState<Record<Series, boolean>>({ sleep: true, mood: true, tasks: true, line: true })
   const from = period === 'custom' ? range.from : addDays(today, -(period - 1))
   const to = period === 'custom' ? range.to : today
   const { data = [] } = useQuery({

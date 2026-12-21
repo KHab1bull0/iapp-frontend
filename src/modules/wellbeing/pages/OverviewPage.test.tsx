@@ -28,6 +28,8 @@ describe('OverviewPage', () => {
     const series = screen.getByRole('group', { name: 'Shown' })
     const mood = within(series).getByRole('button', { name: 'Mood' })
     expect(mood.getAttribute('aria-pressed')).toBe('true')
+    // Every series is on to start with, the red line's share too.
+    expect(within(series).getByRole('button', { name: 'Red line, %' }).getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(mood)
     expect(mood.getAttribute('aria-pressed')).toBe('false')
     const answers = screen.getByRole('region', { name: 'By the night slept' })
