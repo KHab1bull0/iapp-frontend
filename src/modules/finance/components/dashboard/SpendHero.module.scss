@@ -32,6 +32,13 @@
   min-width: 0;
 }
 
+// The balance's eye: at the line's far end, centred on the big number.
+.amountEye {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+}
+
 .headAccessory {
   flex-shrink: 0;
 }

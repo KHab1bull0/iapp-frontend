@@ -103,7 +103,7 @@ export function DashboardPage() {
             accessory={heroStepper}
             stale={isPlaceholderData}
             hidden={hidden}
-            eye={<MoneyEye hidden={hidden} onToggle={toggleHidden} />}
+            eye={<MoneyEye hidden={hidden} onToggle={toggleHidden} size={20} />}
           />
 
           <div className={clsx(s.stack, dim)}>

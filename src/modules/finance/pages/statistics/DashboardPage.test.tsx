@@ -163,6 +163,10 @@ describe('DashboardPage: parent categories', () => {
     })
     renderPage()
     const hero = await screen.findByRole('region', { name: 'Balance' })
+    // The eye sits on the balance's own line, as on Home's card, a size up.
+    const eye = within(hero).getByRole('button', { name: 'Hide amounts' })
+    expect(eye.closest('div')?.textContent).toContain(amount(750000))
+    expect(eye.querySelector('svg')?.getAttribute('width')).toBe('20')
     fireEvent.click(within(hero).getByRole('button', { name: 'Hide amounts' }))
     for (const n of [750000, 1000000, 250000, 125000, 33000]) {
       expect(screen.queryByText(new RegExp(amount(n)))).toBeNull()

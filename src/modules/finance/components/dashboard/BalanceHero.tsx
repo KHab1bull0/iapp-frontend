@@ -31,7 +31,7 @@ export function BalanceHero({
   stale?: boolean
   /** The amounts as dots (the page's eye is off). */
   hidden?: boolean
-  /** The eye, before the accessory. */
+  /** The eye: at the end of the balance's line, as on Home's card. */
   eye?: ReactNode
 }) {
   const t = useFinanceT()
@@ -44,12 +44,12 @@ export function BalanceHero({
           <Wallet size={18} />
         </span>
         <span className={s.headTitle}>{t.balance}</span>
-        {eye}
         {accessory && <div className={s.headAccessory}>{accessory}</div>}
       </div>
       <div className={clsx(s.amount, dim)}>
         {money(balance === 0 ? formatAmount(0) : formatSigned(balance, balance > 0 ? 'income' : 'expense'))}
         <span className={s.currency}>{CURRENCY}</span>
+        {eye && <span className={s.amountEye}>{eye}</span>}
       </div>
       <div className={clsx(s.flows, dim)}>
         <div className={s.flow}>
