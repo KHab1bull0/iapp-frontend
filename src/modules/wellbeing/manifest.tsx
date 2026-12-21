@@ -12,7 +12,7 @@ export const wellbeing: ModuleManifest = {
   pages: [
     { label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true },
     // Sleep, mood and tasks done on one chart.
-    { label: { uz: 'Umumiy', en: 'Overview' }, path: '/wellbeing/overview', icon: ChartLine },
+    { label: { uz: 'Tahlil', en: 'Insights' }, path: '/wellbeing/overview', icon: ChartLine },
   ],
   routes: [
     { index: true, element: <WellbeingPage /> },

@@ -35,7 +35,7 @@ export const wellbeingMessages = defineMessages(
       failed: "Saqlab bo'lmadi",
     },
     overview: {
-      title: 'Umumiy',
+      title: 'Tahlil',
       sub: "Uyqu, kayfiyat va bajarilgan vazifalar — kunma-kun, bir chartda",
       chart: 'Kunlar bo‘yicha uyqu, kayfiyat va bajarilgan vazifalar',
       shown: "Ko'rsatilgan",
@@ -98,7 +98,7 @@ export const wellbeingMessages = defineMessages(
       failed: "Couldn't save",
     },
     overview: {
-      title: 'Overview',
+      title: 'Insights',
       sub: 'Sleep, mood and tasks done, day by day, in one chart',
       chart: 'Sleep, mood and tasks done by day',
       shown: 'Shown',
