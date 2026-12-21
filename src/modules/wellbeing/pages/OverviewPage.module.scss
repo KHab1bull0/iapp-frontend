@@ -105,6 +105,15 @@
 }
 
 .chart {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+// Ten days to the card's width; the rest of the period off to the left.
+.chartInner {
   height: 240px;
 }
 

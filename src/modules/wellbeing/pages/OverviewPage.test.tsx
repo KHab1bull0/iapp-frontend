@@ -57,4 +57,21 @@ describe('OverviewPage', () => {
     expect(span(from30, to)).toBe(30)
     expect(span(from90, to)).toBe(90)
   })
+
+  test('ten days fit the width; more scroll sideways, opening on the latest', async () => {
+    const days = Array.from({ length: 30 }, (_, i) => ({
+      day: `2026-11-${String(i + 1).padStart(2, '0')}`,
+      sleepMinutes: 420,
+      mood: 7,
+      tasksDone: 3,
+      linePercent: null,
+    }))
+    api.fetchOverview.mockResolvedValue(days)
+    renderPage()
+    const chart = await screen.findByRole('img', { name: 'Sleep, mood and tasks done by day' })
+    await waitFor(() => expect((chart.firstElementChild as HTMLElement).style.width).toBe('300%'))
+    api.fetchOverview.mockResolvedValue(days.slice(0, 8))
+    fireEvent.click(screen.getByRole('button', { name: '14 days' }))
+    await waitFor(() => expect((chart.firstElementChild as HTMLElement).style.width).toBe('100%'))
+  })
 })
