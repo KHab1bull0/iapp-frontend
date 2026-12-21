@@ -76,3 +76,40 @@ jobs:
 
       - name: Log Success
         run: echo "Frontend deployed successfully"
+
+  # A word to the Telegram group (the backup script's bot) once the run is
+  # over, green or not, so a deploy needs no checking by hand. Needs the repo
+  # secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; without them it is
+  # skipped. A message that can't be sent never turns the run red.
+  notify:
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    if: always()
+
+    steps:
+      - name: Tell the Telegram group
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUILD: ${{ needs.build.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+          # Through env, never pasted into the script: a commit message is text, not code.
+          COMMIT: ${{ github.event.head_commit.message }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then
+            echo "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set: no message"; exit 0
+          fi
+          if [ "$DEPLOY" = success ]; then HEAD="✅ Frontend: deploy bo'ldi"
+          elif [ "$BUILD" = cancelled ] || [ "$DEPLOY" = cancelled ]; then HEAD="⚪ Frontend: deploy bekor qilindi"
+          elif [ "$BUILD" != success ]; then HEAD="❌ Frontend: build yiqildi"
+          else HEAD="❌ Frontend: deploy yiqildi"
+          fi
+          FIRST_LINE="$(printf '%s' "$COMMIT" | head -n 1)"
+          TEXT="$(printf '%s\n%s %s\n%s' "$HEAD" "${SHA:0:7}" "$FIRST_LINE" "$RUN_URL")"
+          curl -sS -o /dev/null --fail "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text=${TEXT}" \
+            --data-urlencode "disable_web_page_preview=true" \
+            || echo "Telegram message could not be sent"
