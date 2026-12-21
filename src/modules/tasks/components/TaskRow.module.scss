@@ -157,6 +157,12 @@
   flex-shrink: 0;
 }
 
+.measure {
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .time { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--fg); }
 
 .repeat {

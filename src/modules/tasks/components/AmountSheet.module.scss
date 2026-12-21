@@ -1,0 +1,49 @@
+@use '@/core/styles/variables' as *;
+@use '@/core/styles/mixins' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// The number big, the unit beside it.
+.field {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+
+  &:focus-within { border-color: var(--primary); }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg-strong);
+  font: inherit;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit {
+  color: var(--fg-muted);
+  font-size: var(--fs-ui);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+
+  > * { flex: 1; }
+}
+
+.primary { @include btn-action-primary; }
+.secondary { @include btn-action-secondary; }

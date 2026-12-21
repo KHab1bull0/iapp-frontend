@@ -82,7 +82,8 @@ export function TaskChecklist({
   onEdit,
 }: {
   label: string
-  items: { key: string; task: Task; done: boolean; onToggle: () => void }[]
+  /** measure: a measured task's "7 / 5 varaq" (done) or its line (open). */
+  items: { key: string; task: Task; done: boolean; measure?: string | null; onToggle: () => void }[]
   today: string
   accent: Accent
   busy: (key: string) => boolean
@@ -90,7 +91,7 @@ export function TaskChecklist({
   const { isOpen, toggle } = useUnfolded()
   return (
     <ul className={s.sheet} aria-label={label}>
-      {items.map(({ key, task, done, onToggle }) => {
+      {items.map(({ key, task, done, measure, onToggle }) => {
         const open = isOpen(key)
         return (
           <li key={key} className={clsx(s.line, done && s.done)}>
@@ -110,6 +111,7 @@ export function TaskChecklist({
               </button>
               <button type="button" className={s.lineBtn} aria-expanded={open} onClick={() => toggle(key)}>
                 <span className={s.title}>{task.title}</span>
+                {measure && <span className={s.measure}>{measure}</span>}
                 <Fold open={open} />
               </button>
             </div>

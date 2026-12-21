@@ -60,6 +60,15 @@
   overflow-wrap: anywhere;
 }
 
+.measure {
+  flex-shrink: 0;
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  font-weight: 600;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .fold {
   flex-shrink: 0;
   align-self: center;

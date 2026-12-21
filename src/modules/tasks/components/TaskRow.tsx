@@ -30,6 +30,8 @@ interface Props {
   showDue?: boolean
   /** The group's brand colour: drawn as a 3 px left accent stripe. */
   groupColor?: string | null
+  /** A measured task: "7 / 5 varaq" once done, its red line before. */
+  measure?: string | null
 }
 
 /** Longest name a row shows; the rest is cut with "…". */
@@ -45,6 +47,7 @@ export function TaskRow({
   onEdit,
   showDue = false,
   groupColor,
+  measure,
 }: Props) {
   const t = useTasksT()
   const [open, setOpen] = useState(false)
@@ -56,7 +59,7 @@ export function TaskRow({
   const chars = Array.from(task.title)
   const short = chars.length > MAX_TITLE ? `${chars.slice(0, MAX_TITLE).join('')}…` : task.title
 
-  const meta = task.dueTime || repeat || due
+  const meta = task.dueTime || repeat || due || measure
 
   return (
     <div
@@ -81,6 +84,7 @@ export function TaskRow({
           </span>
           {meta && (
             <span className={s.meta}>
+              {measure && <span className={s.measure}>{measure}</span>}
               {task.dueTime && <span className={s.time}>{task.dueTime}</span>}
               {due && <span>{due}</span>}
               {repeat && (

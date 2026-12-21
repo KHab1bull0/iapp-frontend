@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   undoCompletion: vi.fn(),
   updateTask: vi.fn(),
   fetchOverallStats: vi.fn(),
+  markDay: vi.fn(),
   fetchTaskStats: vi.fn().mockResolvedValue({ total: 0, firstDoneOn: null, lastDoneOn: null, daily: [] }),
   fetchTaskTrend: vi.fn().mockResolvedValue({ points: [] }),
 }))
@@ -345,5 +346,54 @@ describe('TodayPage', () => {
     expect(api.completeTask).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Complete B' }))
     await waitFor(() => expect(api.completeTask).toHaveBeenCalled())
+  })
+
+  describe('a measured task', () => {
+    const read = (over: Partial<Task> = {}) => t('r', { unit: 'varaq', target: 5, ...over })
+
+    test('the tick asks how much, says the line, and saves it', async () => {
+      api.fetchToday.mockResolvedValue({ overdue: [], today: [read()], doneToday: [] })
+      api.completeTask.mockResolvedValue({ task: read(), completionId: 'c1' })
+      renderPage()
+      expect(await screen.findByText('5 varaq')).toBeTruthy()
+      fireEvent.click(await screen.findByRole('button', { name: 'Complete R' }))
+      const sheet = await screen.findByRole('dialog')
+      expect(within(sheet).getByText('Red line: 5 varaq')).toBeTruthy()
+      fireEvent.change(within(sheet).getByLabelText('Amount, varaq'), { target: { value: '7' } })
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(api.completeTask).toHaveBeenCalledWith('r', todayYmd(), todayYmd(), { amount: 7 }))
+    })
+
+    test('a done one shows the amount against the line; its tick changes it, or takes it back', async () => {
+      api.fetchToday.mockResolvedValue({
+        overdue: [],
+        today: [],
+        doneToday: [{ completionId: 'c1', task: read(), amount: 7, target: 5 }],
+      })
+      api.markDay.mockResolvedValue(read())
+      renderPage()
+      expect(await screen.findByText('7 / 5 varaq')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Undo R' }))
+      let sheet = await screen.findByRole('dialog')
+      const field = within(sheet).getByLabelText('Amount, varaq') as HTMLInputElement
+      expect(field.value).toBe('7')
+      fireEvent.change(field, { target: { value: '12' } })
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(api.markDay).toHaveBeenCalledWith('r', todayYmd(), todayYmd(), 12))
+      expect(api.undoCompletion).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Undo R' }))
+      sheet = await screen.findByRole('dialog')
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Not done' }))
+      await waitFor(() => expect(api.undoCompletion).toHaveBeenCalledWith('c1'))
+    })
+
+    test('a task without a unit ticks as before', async () => {
+      api.fetchToday.mockResolvedValue({ overdue: [], today: [t('b')], doneToday: [] })
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Complete B' }))
+      await waitFor(() => expect(api.completeTask).toHaveBeenCalled())
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
   })
 })

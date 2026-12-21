@@ -23,6 +23,8 @@ import { ViewSwitch } from '@/modules/tasks/components/ViewSwitch'
 import { TODAY_VIEW, loadView, saveView, type TaskViewMode } from '@/modules/tasks/lib/viewMode'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
 import { useCompleteTask } from '@/modules/tasks/useCompleteTask'
+import { AmountSheet } from '@/modules/tasks/components/AmountSheet'
+import { amountLabel, lineLabel } from '@/modules/tasks/lib/amount'
 import { useTasksT } from '@/modules/tasks/i18n'
 import s from '../TasksPages.module.scss'
 import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
@@ -56,7 +58,21 @@ export function TodayPage() {
   const m = useTasksT()
   const quickAdd = useQuickAdd()
   const editor = useTaskEditor()
-  const { complete, undo, pending } = useCompleteTask(today)
+  const { complete, undo, setAmount, pending } = useCompleteTask(today)
+  // A measured task's tick asks how much first; a done one's opens with the day's amount.
+  type Measured = Task & { unit: string }
+  const [measuring, setMeasuring] = useState<{ task: Measured; completionId?: string; amount?: number | null } | null>(
+    null,
+  )
+  const tick = (task: Task) => (task.unit ? setMeasuring({ task: task as Measured }) : complete(task))
+  const untick = (d: { completionId: string; task: Task; amount?: number | null }) =>
+    d.task.unit
+      ? setMeasuring({ task: d.task as Measured, completionId: d.completionId, amount: d.amount })
+      : undo(d.completionId)
+  // Beside a measured task: its line while open, the day's amount against it once done.
+  const openMeasure = (task: Task) => (task.unit ? lineLabel(task.target, task.unit) : null)
+  const doneMeasure = (d: { task: Task; amount?: number | null; target?: number | null }) =>
+    d.task.unit ? amountLabel(d.amount, d.target, d.task.unit) : null
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: tasksKeys.today(today),
@@ -109,7 +125,8 @@ export function TodayPage() {
       today={today}
       busy={pending.has(t.id)}
       groupColor={groupColor(t)}
-      onToggle={complete}
+      measure={openMeasure(t)}
+      onToggle={tick}
       onOpen={editor.openDetail}
       onEdit={editor.openEdit}
     />
@@ -124,21 +141,23 @@ export function TodayPage() {
       showDue
       busy={pending.has(t.id)}
       groupColor={groupColor(t)}
-      onToggle={complete}
+      measure={openMeasure(t)}
+      onToggle={tick}
       onOpen={editor.openDetail}
       onEdit={editor.openEdit}
     />
   )
 
-  const doneRow = ({ completionId, task }: (typeof allDone)[number], key = completionId) => (
+  const doneRow = (d: (typeof allDone)[number], key = d.completionId) => (
     <TaskRow
       key={key}
-      task={task}
+      task={d.task}
       today={today}
       done
-      busy={pending.has(completionId)}
-      groupColor={groupColor(task)}
-      onToggle={() => undo(completionId)}
+      busy={pending.has(d.completionId)}
+      groupColor={groupColor(d.task)}
+      measure={doneMeasure(d)}
+      onToggle={() => untick(d)}
       onOpen={editor.openDetail}
       onEdit={editor.openEdit}
     />
@@ -222,7 +241,8 @@ export function TodayPage() {
                       key: task.id,
                       task,
                       done: false,
-                      onToggle: () => complete(task),
+                      measure: openMeasure(task),
+                      onToggle: () => tick(task),
                     }))}
                     today={today}
                     accent={groupColor}
@@ -240,11 +260,12 @@ export function TodayPage() {
                   </div>
                   <TaskChecklist
                     label={m.done}
-                    items={done.map(({ completionId, task }) => ({
-                      key: completionId,
-                      task,
+                    items={done.map((d) => ({
+                      key: d.completionId,
+                      task: d.task,
                       done: true,
-                      onToggle: () => undo(completionId),
+                      measure: doneMeasure(d),
+                      onToggle: () => untick(d),
                     }))}
                     today={today}
                     accent={groupColor}
@@ -318,7 +339,13 @@ export function TodayPage() {
             {view === 'list' ? (
               <TaskChecklist
                 label={m.groups.past}
-                items={past.map((task) => ({ key: task.id, task, done: false, onToggle: () => complete(task) }))}
+                items={past.map((task) => ({
+                  key: task.id,
+                  task,
+                  done: false,
+                  measure: openMeasure(task),
+                  onToggle: () => tick(task),
+                }))}
                 today={today}
                 accent={groupColor}
                 busy={(key) => pending.has(key)}
@@ -333,6 +360,19 @@ export function TodayPage() {
         </div>
       )}
 
+      {/* Keyed by what it opened for, so each opening starts from its own amount. */}
+      <AmountSheet
+        key={measuring ? (measuring.completionId ?? measuring.task.id) : 'closed'}
+        task={measuring?.task ?? null}
+        amount={measuring?.amount}
+        onSave={(n) => {
+          if (!measuring) return
+          if (measuring.completionId) setAmount(measuring.task, n)
+          else complete(measuring.task, n)
+        }}
+        onNotDone={measuring?.completionId ? () => undo(measuring.completionId!) : undefined}
+        onClose={() => setMeasuring(null)}
+      />
       {editor.dialog}
     </div>
   )

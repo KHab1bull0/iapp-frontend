@@ -5,6 +5,7 @@ import { useLang } from '@/core/i18n'
 import { apiErrorText } from '@/core/i18n/errors'
 import {
   completeTask,
+  markDay,
   tasksKeys,
   undoCompletion,
   type CompleteResult,
@@ -66,7 +67,10 @@ export function useCompleteTask(today: string) {
   }
 
   const complete = useMutation({
-    mutationFn: ({ task }: { task: Task }) => completeTask(task.id, today, task.dueDate),
+    mutationFn: ({ task, amount }: { task: Task; amount?: number }) =>
+      amount === undefined
+        ? completeTask(task.id, today, task.dueDate)
+        : completeTask(task.id, today, task.dueDate, { amount }),
     onMutate: ({ task }) => {
       haptic()
       add(task.id)
@@ -84,9 +88,20 @@ export function useCompleteTask(today: string) {
   })
 
 
+  // A measured task done today: its amount changed (nothing moves).
+  const setAmount = useMutation({
+    mutationFn: ({ task, amount }: { task: Task; amount: number }) => markDay(task.id, today, today, amount),
+    onMutate: ({ task }) => add(task.id),
+    onSettled: (_r, _e, { task }) => drop(task.id),
+    onSuccess: refresh,
+    onError: () => toast(m.completeFailed, 'error'),
+  })
+
   return {
-    /** The tick. */
-    complete: (task: Task) => complete.mutate({ task }),
+    /** The tick; a measured task's with the amount. */
+    complete: (task: Task, amount?: number) => complete.mutate({ task, amount }),
+    /** Changes today's amount of a measured task already done. */
+    setAmount: (task: Task, amount: number) => setAmount.mutate({ task, amount }),
     /** Unticks a completion; a second call while one is on its way does nothing. */
     undo: (completionId: string) => {
       if (!pending.has(completionId)) undo.mutate(completionId)
