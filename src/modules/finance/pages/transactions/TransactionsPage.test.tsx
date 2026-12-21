@@ -299,7 +299,7 @@ describe('TransactionsPage: parent categories', () => {
     // The page's text, spaces as the matcher sees them.
     const plain = (t: string) => t.replace(/\s/g, ' ')
     expect(screen.getByText(plain(`≈ ${amount(119_880)}`))).toBeTruthy()
-    expect(screen.getByText(plain(`−${amount(139_880)}`))).toBeTruthy()
+    expect(screen.getByText(plain(`−${amount(139_880)} so'm`))).toBeTruthy()
   })
 
   test("today's dollar rate sits on the page and opens its settings", async () => {
@@ -362,4 +362,24 @@ test('the eye hides the income and expense totals, and Transactions keeps it', a
   expect(income.getAttribute('aria-label')).toBe('Income: 2')
   expect(localStorage.getItem('iapp-money-hidden-transactions')).toBe('true')
   localStorage.clear()
+})
+
+test("each day says its income and its expenses apart, in so'm (a dollar one at its saved rate)", async () => {
+  vi.mocked(fetchTransactions).mockReset()
+  vi.mocked(fetchTransactions).mockResolvedValue(
+    page([
+      { ...tx('t1', 'Salary', 100000), type: 'income' },
+      tx('t2', 'Taxi', 30000),
+      { ...tx('t3', 'Book', 2), currency: 'USD', rate: 10000, baseAmount: 20000 },
+      // Another day: only spending, so only that.
+      { ...tx('t4', 'Lunch', 15000), date: '2026-01-05' },
+    ]),
+  )
+  renderPage()
+  const plain = (s: string) => s.replace(/\s+/g, ' ')
+  const heads = await screen.findAllByRole('group', { name: /^Day totals/ })
+  expect(heads.map((h) => plain(h.textContent ?? ''))).toEqual([
+    plain(`+${amount(100000)} so'm−${amount(50000)} so'm`),
+    plain(`−${amount(15000)} so'm`),
+  ])
 })

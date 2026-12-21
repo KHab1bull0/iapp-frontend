@@ -25,14 +25,23 @@
   @include section-label;
 }
 
+// The day's income and expenses, side by side at the right.
+.dayTotals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 10px;
+}
+
 .dayTotal {
   font-size: var(--fs-meta);
   line-height: var(--lh-meta);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  white-space: nowrap;
 
   &.amtIn  { color: var(--success); }
-  &.amtOut { color: var(--fg-muted); }
+  &.amtOut { color: var(--danger); }
 }
 
 .groups {

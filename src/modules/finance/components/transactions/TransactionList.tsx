@@ -13,6 +13,7 @@ import { Skeleton } from '@/core/components/ui/Skeleton'
 import { LoadingBlock, Spinner, TextSkeleton } from '@/modules/finance/components/loading/Loading'
 import { AddTransactionDialog } from './AddTransactionDialog'
 import { useCategoryName, useFinanceT } from '@/modules/finance/i18n'
+import { MASK, useMoneyHidden } from '@/modules/finance/lib/hiddenMoney'
 import s from './TransactionList.module.scss'
 
 function formatDayLabel(dateStr: string, words: { today: string; yesterday: string }) {
@@ -96,6 +97,8 @@ export function TransactionList({
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const [editing, setEditing] = useState<Transaction | null>(null)
+  // The day totals follow Transactions' eye, like the totals at the top.
+  const [hidden] = useMoneyHidden('transactions')
   // Phones: the edit page; desktop: the panel over the list.
   const openEdit = (tx: Transaction) =>
     isMobile ? navigate(`/finance/transactions/${tx.id}/edit`) : setEditing(tx)
@@ -117,17 +120,24 @@ export function TransactionList({
     <>
     <div className={s.groups}>
       {groups.map(([date, txs]) => {
-        // In so'm: each one's so'm value, dollars at their saved rate.
-        const dayTotal = txs.reduce((sum, t) => {
-          const v = t.baseAmount ?? t.amount
-          return sum + (t.type === 'income' ? v : -v)
-        }, 0)
+        // In so'm, income and expenses apart: each one's so'm value, dollars at their saved rate.
+        const sum = (type: Transaction['type']) =>
+          txs.filter((x) => x.type === type).reduce((total, x) => total + (x.baseAmount ?? x.amount), 0)
+        const income = sum('income')
+        const expense = sum('expense')
+        const money = (n: number) => (hidden ? MASK : `${formatAmount(n)} ${CURRENCY}`)
         return (
           <div key={date} className={s.dayGroup}>
             <div className={s.dayHead}>
               <span className={s.dayLabel}>{formatDayLabel(date, t)}</span>
-              <span className={clsx(s.dayTotal, dayTotal >= 0 ? s.amtIn : s.amtOut)} title={t.tx.dayTotal(formatAmount(Math.abs(dayTotal)))}>
-                {dayTotal >= 0 ? '+' : '−'}{formatAmount(Math.abs(dayTotal))}
+              {/* Only what the day has: no "+0" on a day of spending alone. */}
+              <span
+                className={s.dayTotals}
+                role="group"
+                aria-label={hidden ? t.tx.dayTotals(MASK, MASK) : t.tx.dayTotals(money(income), money(expense))}
+              >
+                {income > 0 && <span className={clsx(s.dayTotal, s.amtIn)}>+{money(income)}</span>}
+                {expense > 0 && <span className={clsx(s.dayTotal, s.amtOut)}>−{money(expense)}</span>}
               </span>
             </div>
             <div className={clsx(s.card, s.txList)}>
