@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, TrendingUp } from 'lucide-react'
@@ -63,8 +63,19 @@ function saveKind(kind: StatKind) {
  * running score as a line, with the score now.
  */
 // `task` is kept for callers; the card needs only the id. `flat`: no card
-// of its own, for inside an unfolded task (a list line or a card).
-export function TaskStatsCard({ taskId, flat = false }: { taskId: string; task?: Task; flat?: boolean }) {
+// of its own, for inside an unfolded task (a list line or a card). `actions`:
+// put in the heading's place, across from the kind chip (the unfolded task's
+// Edit / Details; its days done are then among its facts).
+export function TaskStatsCard({
+  taskId,
+  flat = false,
+  actions,
+}: {
+  taskId: string
+  task?: Task
+  flat?: boolean
+  actions?: ReactNode
+}) {
   const t = useTasksT()
   const today = useToday()
   const [kind, setKind] = useState<StatKind>(loadKind)
@@ -82,7 +93,14 @@ export function TaskStatsCard({ taskId, flat = false }: { taskId: string; task?:
     enabled: kind === 'trend',
   })
 
-  if (isError) return null
+  // No record to show: the actions still have their place.
+  if (isError) {
+    return actions ? (
+      <section className={flat ? s.flat : s.card} aria-label={t.stats.region}>
+        <div className={s.groupHead}>{actions}</div>
+      </section>
+    ) : null
+  }
 
   const kinds = [
     { k: 'calendar' as const, icon: CalendarDays, label: t.stats.kindCalendar },
@@ -93,12 +111,19 @@ export function TaskStatsCard({ taskId, flat = false }: { taskId: string; task?:
     <section className={flat ? s.flat : s.card} aria-label={t.stats.region} aria-busy={data ? undefined : true}>
       {!data && <LoadingLabel />}
       {!data ? (
-        <ActivitySkeleton />
+        // The actions are usable while the numbers load.
+        actions ? (
+          <div className={s.group}>
+            <div className={s.groupHead}>{actions}</div>
+          </div>
+        ) : (
+          <ActivitySkeleton />
+        )
       ) : (
         <div className={s.group}>
           {/* "Activity · N days" on the left, the kind chip on the right. */}
           <div className={s.groupHead}>
-            <h2 className={s.groupLabel}>{t.stats.activityDays(data.total)}</h2>
+            {actions ?? <h2 className={s.groupLabel}>{t.stats.activityDays(data.total)}</h2>}
             <div className={clsx(sw.switch, s.kindSwitch)} role="group" aria-label={t.stats.kind}>
                 {kinds.map(({ k, icon: Icon, label }) => (
                   <button

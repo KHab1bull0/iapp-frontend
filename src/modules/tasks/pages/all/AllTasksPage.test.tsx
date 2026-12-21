@@ -287,7 +287,16 @@ describe('AllTasksPage', () => {
     const more = screen.getByRole('region', { name: 'A' })
     expect(within(more).getByRole('region', { name: 'Task statistics' })).toBeTruthy()
     expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
-    expect(await within(more).findByRole('heading', { name: 'Activity · 3 days' })).toBeTruthy()
+    // The record's head: Edit and Details on the left, the kind chip on the right (no heading).
+    const record = within(more).getByRole('region', { name: 'Task statistics' })
+    expect(await within(record).findByRole('group', { name: 'Kind of record' })).toBeTruthy()
+    expect(within(record).getByRole('button', { name: 'Edit' })).toBeTruthy()
+    expect(within(record).getByRole('button', { name: 'Details' })).toBeTruthy()
+    expect(within(record).queryByRole('heading')).toBeNull()
+    // The days done are a fact among the others, under the calendar.
+    const activity = within(more).getByText('Activity').closest('div')!
+    expect(activity.textContent).toBe('Activity3 days')
+    expect(within(more).getAllByRole('button', { name: 'Edit' })).toHaveLength(1)
     expect(api.fetchTaskStats).toHaveBeenCalledWith('a', todayYmd())
     localStorage.removeItem('iapp-tasks-view-all')
   })

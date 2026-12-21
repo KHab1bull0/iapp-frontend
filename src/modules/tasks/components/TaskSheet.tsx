@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import type React from 'react'
 import { Check, ChevronDown, ChevronRight, Pencil } from 'lucide-react'
 import clsx from 'clsx'
-import type { Task } from '@/modules/tasks/api/tasks'
+import { fetchTaskStats, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
+import { useToday } from '@/core/hooks/useToday'
 import { describeRepeat, dueLabel } from '@/modules/tasks/lib/repeat'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { DoneDays } from './DoneDays'
@@ -122,8 +124,9 @@ export function TaskChecklist({
 /**
  * An unfolded task, a list line's or a card's: the note, then what matters
  * most from its page (its record and the calendar to mark days, at hand
- * without going there), the facts, and Edit / Details. The record loads only
- * once it is unfolded.
+ * without going there), then the facts, the days done among them. Edit /
+ * Details sit at the top of the record, across from its kind chip. The
+ * record loads only once it is unfolded.
  */
 export function TaskUnfold({
   task,
@@ -133,8 +136,15 @@ export function TaskUnfold({
   className,
 }: { task: Task; today: string; className?: string } & Actions) {
   const t = useTasksT()
+  // The record's numbers (the same request as the record above): the days done.
+  const day = useToday()
+  const { data: stats } = useQuery({
+    queryKey: tasksKeys.stats(task.id, day),
+    queryFn: () => fetchTaskStats(task.id, day),
+  })
   const facts = (
     [
+      [t.stats.activity, stats ? t.stats.daysCount(stats.total) : null],
       [t.form.date, task.dueDate ? dueLabel(task.dueDate, today, t) : null],
       [t.form.time, task.dueTime],
       // How it comes back: its schedule or interval, or that it's a one-off.
@@ -144,7 +154,20 @@ export function TaskUnfold({
   return (
     <div className={clsx(s.more, className)} role="region" aria-label={task.title}>
       {task.note && <p className={s.note}>{task.note}</p>}
-      <TaskStatsCard taskId={task.id} flat />
+      <TaskStatsCard
+        taskId={task.id}
+        flat
+        actions={
+          <div className={s.actions}>
+            <button type="button" className={s.action} onClick={() => onEdit(task)}>
+              <Pencil size={14} aria-hidden /> {t.detail.edit}
+            </button>
+            <button type="button" className={s.action} onClick={() => onOpen(task)}>
+              {t.view.details} <ChevronRight size={14} aria-hidden />
+            </button>
+          </div>
+        }
+      />
       <DoneDays task={task} flat />
       <dl className={s.facts}>
         {facts.map(([k, v]) => (
@@ -154,14 +177,6 @@ export function TaskUnfold({
           </div>
         ))}
       </dl>
-      <div className={s.actions}>
-        <button type="button" className={s.action} onClick={() => onEdit(task)}>
-          <Pencil size={14} aria-hidden /> {t.detail.edit}
-        </button>
-        <button type="button" className={s.action} onClick={() => onOpen(task)}>
-          {t.view.details} <ChevronRight size={14} aria-hidden />
-        </button>
-      </div>
     </div>
   )
 }
