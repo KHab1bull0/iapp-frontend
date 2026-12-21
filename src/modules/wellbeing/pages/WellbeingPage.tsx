@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
+import { Plus, RefreshCw, Smile } from 'lucide-react'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { useToday } from '@/core/hooks/useToday'
 import { useDayLabel } from '@/core/hooks/useDayLabel'
 import { useLang } from '@/core/i18n'
-import { fetchDays, wellbeingKeys } from '../api/wellbeing'
+import { fetchDays, wellbeingKeys, type Day, type Sleep } from '../api/wellbeing'
 import { SleepLine } from '../components/SleepLine'
-import { addDays, formatMinutes } from '../lib/sleep'
+import { SleepSheet } from '../components/SleepSheet'
+import { MoodSheet } from '../components/MoodSheet'
+import { addDays, clockOf, formatMinutes } from '../lib/sleep'
 import { useWellbeingT } from '../i18n'
 import s from './WellbeingPage.module.scss'
 
@@ -27,6 +30,9 @@ export function WellbeingPage() {
     queryKey: wellbeingKeys.days(from, today),
     queryFn: () => fetchDays(from, today),
   })
+  // The open form: a sleep of a day (new or one to change), or a day's mood.
+  const [sleepOf, setSleepOf] = useState<{ day: string; sleep: Sleep | null } | null>(null)
+  const [moodOf, setMoodOf] = useState<Day | null>(null)
 
   return (
     <div className={s.page}>
@@ -55,10 +61,26 @@ export function WellbeingPage() {
                 !d.mood && <span className={s.muted}>{t.nothing}</span>
               )}
               {d.mood?.note && <p className={s.note}>{d.mood.note}</p>}
+              {/* The day's sleeps to open, then add another or rate the day. */}
+              <div className={s.actions}>
+                {d.sleeps.map((sl) => (
+                  <button key={sl.id} type="button" className={s.chip} onClick={() => setSleepOf({ day: d.day, sleep: sl })}>
+                    {clockOf(sl.start)}–{clockOf(sl.end)} · {formatMinutes(sl.minutes, lang)}
+                  </button>
+                ))}
+                <button type="button" className={s.chip} onClick={() => setSleepOf({ day: d.day, sleep: null })}>
+                  <Plus size={14} aria-hidden /> {t.addSleep}
+                </button>
+                <button type="button" className={s.chip} onClick={() => setMoodOf(d)}>
+                  <Smile size={14} aria-hidden /> {t.mood}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
       )}
+      <SleepSheet open={sleepOf !== null} day={sleepOf?.day ?? today} sleep={sleepOf?.sleep} onClose={() => setSleepOf(null)} />
+      <MoodSheet open={moodOf !== null} day={moodOf?.day ?? today} mood={moodOf?.mood} onClose={() => setMoodOf(null)} />
     </div>
   )
 }
