@@ -1,4 +1,5 @@
 import type { OverviewDay } from '../api/wellbeing'
+import { formatMonthShort } from '@/core/lib/format'
 import { addDays } from './sleep'
 
 export type SleepBucket = 'under6' | '6to7' | '7to8' | '8plus'
@@ -61,4 +62,13 @@ export function nextNight(days: OverviewDay[]): { afterGood: NightAfter; afterBa
     return { nights: nights.length, minutes: m === null ? null : Math.round(m) }
   }
   return { afterGood: after((m) => m >= GOOD), afterBad: after((m) => m <= BAD) }
+}
+
+/**
+ * A day under the chart: just its number, short enough for ten across a
+ * phone; with the month on the 1st and on the first day shown, to say which.
+ */
+export function dayTick(day: string, first: boolean): string {
+  const n = String(Number(day.slice(8)))
+  return first || n === '1' ? `${n} ${formatMonthShort(day.slice(0, 7))}` : n
 }

@@ -150,3 +150,14 @@
   line-height: var(--lh-ui);
   color: var(--fg);
 }
+
+// From – To, the dates of one's own range.
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash {
+  color: var(--fg-muted);
+}

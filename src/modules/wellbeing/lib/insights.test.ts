@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { OverviewDay } from '../api/wellbeing'
-import { bySleep, nextNight } from './insights'
+import { bySleep, dayTick, nextNight } from './insights'
 
 const d = (day: string, sleepMinutes: number, mood: number | null, tasksDone = 0): OverviewDay => ({
   day,
@@ -41,5 +41,11 @@ describe('insights', () => {
   test('nothing to go on: nulls', () => {
     expect(nextNight([])).toEqual({ afterGood: { nights: 0, minutes: null }, afterBad: { nights: 0, minutes: null } })
     expect(bySleep([]).every((r) => r.days === 0 && r.mood === null)).toBe(true)
+  })
+
+  test("the chart's day labels: the day's number, with the month on the 1st and on the first day shown", () => {
+    expect(dayTick('2026-12-22', false)).toBe('22')
+    expect(dayTick('2026-12-01', false)).toBe('1 Dec')
+    expect(dayTick('2026-11-28', true)).toBe('28 Nov')
   })
 })

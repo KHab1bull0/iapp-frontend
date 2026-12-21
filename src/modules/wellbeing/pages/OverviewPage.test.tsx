@@ -74,4 +74,18 @@ describe('OverviewPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '14 days' }))
     await waitFor(() => expect((chart.firstElementChild as HTMLElement).style.width).toBe('100%'))
   })
+
+  test('a range of my own: From and To, the last week to start with', async () => {
+    api.fetchOverview.mockResolvedValue([])
+    renderPage()
+    await waitFor(() => expect(api.fetchOverview).toHaveBeenCalledTimes(1))
+    const to = (api.fetchOverview.mock.calls[0] as [string, string])[1]
+    fireEvent.click(screen.getByRole('button', { name: 'Custom' }))
+    expect(screen.getByRole('button', { name: /^From: / })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^To: / })).toBeTruthy()
+    await waitFor(() => expect(api.fetchOverview).toHaveBeenCalledTimes(2))
+    const [from, to2] = api.fetchOverview.mock.calls[1] as [string, string]
+    expect(to2).toBe(to)
+    expect((Date.parse(to2) - Date.parse(from)) / 86_400_000 + 1).toBe(7)
+  })
 })

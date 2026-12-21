@@ -1,35 +1,26 @@
-import { useEffect, useRef, useState } from "react";
-import clsx from "clsx";
-import { useQuery } from "@tanstack/react-query";
-import {
-  Bar,
-  ComposedChart,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { useToday } from "@/core/hooks/useToday";
-import { useLang } from "@/core/i18n";
-import { formatShortDay } from "@/core/lib/format";
-import { fetchOverview, wellbeingKeys } from "../api/wellbeing";
-import { bySleep, nextNight } from "../lib/insights";
-import { addDays, formatMinutes } from "../lib/sleep";
-import { useWellbeingT } from "../i18n";
-import s from "./OverviewPage.module.scss";
+import { useEffect, useRef, useState } from 'react'
+import clsx from 'clsx'
+import { useQuery } from '@tanstack/react-query'
+import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { DateField } from '@/core/components/ui/DateField'
+import { useToday } from '@/core/hooks/useToday'
+import { useLang } from '@/core/i18n'
+import { formatShortDay } from '@/core/lib/format'
+import { fetchOverview, wellbeingKeys } from '../api/wellbeing'
+import { bySleep, dayTick, nextNight } from '../lib/insights'
+import { addDays, formatMinutes } from '../lib/sleep'
+import { useWellbeingT } from '../i18n'
+import s from './OverviewPage.module.scss'
 
-const PERIODS = [14, 30, 90] as const;
+const PERIODS = [14, 30, 90] as const
+type Period = (typeof PERIODS)[number] | 'custom'
 /** Days across the card; more scroll sideways, as the task trend does. */
-const DAYS_IN_VIEW = 10;
-type Series = "sleep" | "mood" | "tasks" | "line";
+const DAYS_IN_VIEW = 10
+/** The longest range of one's own: a year, as the server allows. */
+const MAX_DAYS = 366
+type Series = 'sleep' | 'mood' | 'tasks' | 'line'
 // Literal colours: recharts paints them into SVG attributes.
-const COLORS: Record<Series, string> = {
-  sleep: "#60a5fa",
-  mood: "#f59e0b",
-  tasks: "#16a34a",
-  line: "#ef4444",
-};
+const COLORS: Record<Series, string> = { sleep: '#60a5fa', mood: '#f59e0b', tasks: '#16a34a', line: '#ef4444' }
 
 /**
  * Umumiy: sleep, mood and the tasks done on one chart, day by day, and under
@@ -37,55 +28,44 @@ const COLORS: Record<Series, string> = {
  * by the night slept, and how one slept after a good or a bad day.
  */
 export function OverviewPage() {
-  const t = useWellbeingT();
-  const o = t.overview;
-  const { lang } = useLang();
-  const today = useToday();
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>(30);
-  const [shown, setShown] = useState<Record<Series, boolean>>({
-    sleep: true,
-    mood: true,
-    tasks: true,
-    line: false,
-  });
-  const from = addDays(today, -(period - 1));
+  const t = useWellbeingT()
+  const o = t.overview
+  const { lang } = useLang()
+  const today = useToday()
+  // A set number of days, or a range of one's own (the last week to start with).
+  const [period, setPeriod] = useState<Period>(30)
+  const [range, setRange] = useState(() => ({ from: addDays(today, -6), to: today }))
+  const [shown, setShown] = useState<Record<Series, boolean>>({ sleep: true, mood: true, tasks: true, line: false })
+  const from = period === 'custom' ? range.from : addDays(today, -(period - 1))
+  const to = period === 'custom' ? range.to : today
   const { data = [] } = useQuery({
-    queryKey: wellbeingKeys.overview(from, today),
-    queryFn: () => fetchOverview(from, today),
-  });
+    queryKey: wellbeingKeys.overview(from, to),
+    queryFn: () => fetchOverview(from, to),
+  })
 
   const chart = data.map((d) => ({
     day: d.day,
-    sleep:
-      d.sleepMinutes > 0 ? Math.round((d.sleepMinutes / 60) * 10) / 10 : null,
+    sleep: d.sleepMinutes > 0 ? Math.round((d.sleepMinutes / 60) * 10) / 10 : null,
     mood: d.mood,
     tasks: d.tasksDone,
     line: d.linePercent,
-  }));
-  const buckets = bySleep(data);
-  const night = nextNight(data);
-  const num = (n: number | null) => (n === null ? "—" : String(n));
+  }))
+  const buckets = bySleep(data)
+  const night = nextNight(data)
+  const num = (n: number | null) => (n === null ? '—' : String(n))
   const after = (v: { nights: number; minutes: number | null }) =>
-    v.minutes === null
-      ? "—"
-      : `${formatMinutes(v.minutes, lang)} · ${o.nights(v.nights)}`;
-  const label: Record<Series, string> = {
-    sleep: o.sleep,
-    mood: o.mood,
-    tasks: o.tasks,
-    line: o.line,
-  };
-  // The bars stay thin and pale, behind; the lines bold, with a dot a day
-  // while the days are few enough to see them, so each reads on its own.
-  const barSize = 10;
-  const dots = { r: 3, strokeWidth: 0 };
+    v.minutes === null ? '—' : `${formatMinutes(v.minutes, lang)} · ${o.nights(v.nights)}`
+  const label: Record<Series, string> = { sleep: o.sleep, mood: o.mood, tasks: o.tasks, line: o.line }
+  // Thin pale bars behind, bold lines with a dot a day, so each reads on its own.
+  const dots = { r: 3, strokeWidth: 0 }
+
   // Opened on the latest days, at the right end.
-  const scroller = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, [data.length, period]);
-  const widthPct = Math.max(100, (chart.length / DAYS_IN_VIEW) * 100);
+    const el = scroller.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [data.length, from])
+  const widthPct = Math.max(100, (chart.length / DAYS_IN_VIEW) * 100)
 
   return (
     <div className={s.page}>
@@ -97,7 +77,7 @@ export function OverviewPage() {
       <section className={s.card}>
         <div className={s.toolbar}>
           <div className={s.switch} role="group" aria-label={o.period}>
-            {PERIODS.map((p) => (
+            {[...PERIODS, 'custom' as const].map((p) => (
               <button
                 key={p}
                 type="button"
@@ -105,7 +85,7 @@ export function OverviewPage() {
                 aria-pressed={period === p}
                 onClick={() => setPeriod(p)}
               >
-                {o.days(p)}
+                {p === 'custom' ? o.custom : o.days(p)}
               </button>
             ))}
           </div>
@@ -119,27 +99,46 @@ export function OverviewPage() {
                 aria-label={label[k]}
                 onClick={() => setShown((v) => ({ ...v, [k]: !v[k] }))}
               >
-                <span
-                  className={k === "sleep" ? s.swatchBar : s.swatch}
-                  style={{ background: COLORS[k] }}
-                  aria-hidden
-                />
+                <span className={k === 'sleep' ? s.swatchBar : s.swatch} style={{ background: COLORS[k] }} aria-hidden />
                 {label[k]}
               </button>
             ))}
           </div>
         </div>
+
+        {/* A range of one's own: from and to, up to today, a year at most. */}
+        {period === 'custom' && (
+          <div className={s.range}>
+            <DateField
+              label={o.from}
+              value={range.from}
+              min={addDays(range.to, -(MAX_DAYS - 1))}
+              max={range.to}
+              onChange={(d) => d && setRange((r) => ({ ...r, from: d }))}
+            />
+            <span className={s.dash} aria-hidden>
+              –
+            </span>
+            <DateField
+              label={o.to}
+              value={range.to}
+              min={range.from}
+              max={today}
+              onChange={(d) => d && setRange((r) => ({ ...r, to: d }))}
+            />
+          </div>
+        )}
+
         <div ref={scroller} className={s.chart} role="img" aria-label={o.chart}>
           <div className={s.chartInner} style={{ width: `${widthPct}%` }}>
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart
-                data={chart}
-                margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
-              >
+              <ComposedChart data={chart} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+                {/* A faint line down each day, so the lines' points on one day line up by eye. */}
+                <CartesianGrid vertical horizontal={false} stroke="var(--border)" strokeOpacity={0.6} />
                 <XAxis
                   dataKey="day"
-                  tickFormatter={formatShortDay}
-                  tick={{ fontSize: 11, fill: "var(--fg-muted)" }}
+                  tickFormatter={(d: string, i: number) => dayTick(d, i === 0)}
+                  tick={{ fontSize: 11, fill: 'var(--fg-muted)' }}
                   axisLine={false}
                   tickLine={false}
                   interval={0}
@@ -147,7 +146,7 @@ export function OverviewPage() {
                 {/* No axes to read off: they would scroll away with the days; the tooltip has each value. */}
                 <YAxis yAxisId="h" hide domain={[0, 12]} />
                 <YAxis yAxisId="mood" hide domain={[0, 10]} />
-                <YAxis yAxisId="tasks" hide domain={[0, "dataMax + 2"]} />
+                <YAxis yAxisId="tasks" hide domain={[0, 'dataMax + 2']} />
                 <YAxis yAxisId="pct" hide domain={[0, 200]} />
                 <Tooltip labelFormatter={(d) => formatShortDay(String(d))} />
                 {shown.sleep && (
@@ -157,7 +156,7 @@ export function OverviewPage() {
                     name={o.sleep}
                     fill={COLORS.sleep}
                     fillOpacity={0.45}
-                    barSize={barSize}
+                    barSize={10}
                     radius={[2, 2, 0, 0]}
                     isAnimationActive={false}
                   />
@@ -169,7 +168,7 @@ export function OverviewPage() {
                     name={o.mood}
                     stroke={COLORS.mood}
                     strokeWidth={3}
-                    dot={dots && { ...dots, fill: COLORS.mood }}
+                    dot={{ ...dots, fill: COLORS.mood }}
                     activeDot={{ r: 5 }}
                     connectNulls
                     isAnimationActive={false}
@@ -182,7 +181,7 @@ export function OverviewPage() {
                     name={o.tasks}
                     stroke={COLORS.tasks}
                     strokeWidth={3}
-                    dot={dots && { ...dots, fill: COLORS.tasks }}
+                    dot={{ ...dots, fill: COLORS.tasks }}
                     activeDot={{ r: 5 }}
                     isAnimationActive={false}
                   />
@@ -212,11 +211,7 @@ export function OverviewPage() {
           {buckets.map((b) => (
             <div key={b.bucket} className={s.row}>
               <dt>{o.bucket[b.bucket]}</dt>
-              <dd>
-                {b.days === 0
-                  ? "—"
-                  : o.bucketLine(num(b.mood), num(b.tasks), b.days)}
-              </dd>
+              <dd>{b.days === 0 ? '—' : o.bucketLine(num(b.mood), num(b.tasks), b.days)}</dd>
             </div>
           ))}
         </dl>
@@ -228,5 +223,5 @@ export function OverviewPage() {
         <p className={s.line}>{o.afterBad(after(night.afterBad))}</p>
       </section>
     </div>
-  );
+  )
 }
