@@ -14,9 +14,9 @@ export function addDays(day: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
 }
 
-/** 470 → "7 h 50 m" ("7 s 50 d"); whole hours without the minutes. */
+/** 470 → "7 h 50 m" ("7 soat 50 daqiqa"); whole hours without the minutes. */
 export function formatMinutes(total: number, lang: Lang): string {
-  const [h, m] = lang === 'uz' ? ['s', 'd'] : ['h', 'm']
+  const [h, m] = lang === 'uz' ? ['soat', 'daqiqa'] : ['h', 'm']
   const hours = Math.floor(total / 60)
   const mins = total % 60
   if (hours === 0) return `${mins} ${m}`

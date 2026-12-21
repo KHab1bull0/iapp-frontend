@@ -3,7 +3,9 @@ import { formatMinutes, lineSpan, minuteOf } from './sleep'
 
 describe('sleep helpers', () => {
   test('minutes as hours and minutes, in either language', () => {
-    expect(formatMinutes(470, 'uz')).toBe('7 s 50 d')
+    expect(formatMinutes(470, 'uz')).toBe('7 soat 50 daqiqa')
+    expect(formatMinutes(45, 'uz')).toBe('45 daqiqa')
+    expect(formatMinutes(120, 'uz')).toBe('2 soat')
     expect(formatMinutes(470, 'en')).toBe('7 h 50 m')
     expect(formatMinutes(45, 'en')).toBe('45 m')
     expect(formatMinutes(120, 'en')).toBe('2 h')
