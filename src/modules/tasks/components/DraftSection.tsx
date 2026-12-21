@@ -9,7 +9,16 @@ import s from '../pages/TasksPages.module.scss'
  * there when looked for, out of the way otherwise. Rows are dimmed; a tap
  * opens the task, where it can be made active again. Nothing when empty.
  */
-export function DraftSection({ count, children }: { count: number; children: ReactNode }) {
+export function DraftSection({
+  count,
+  plain = false,
+  children,
+}: {
+  count: number
+  /** The list view's lines bring their own look: no card around them. */
+  plain?: boolean
+  children: ReactNode
+}) {
   const t = useTasksT()
   const [open, setOpen] = useState(false)
   if (count === 0) return null
@@ -24,7 +33,7 @@ export function DraftSection({ count, children }: { count: number; children: Rea
           <ChevronDown size={18} className={clsx(s.foldIcon, open && s.open)} aria-hidden />
         </span>
       </button>
-      {open && <div className={clsx(s.list, s.draftList)}>{children}</div>}
+      {open && (plain ? <div className={s.draftList}>{children}</div> : <div className={clsx(s.list, s.draftList)}>{children}</div>)}
     </section>
   )
 }

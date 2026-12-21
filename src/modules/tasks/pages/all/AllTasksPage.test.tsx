@@ -321,4 +321,31 @@ describe('AllTasksPage', () => {
     fireEvent.click(within(more).getByRole('button', { name: 'Details' }))
     expect(screen.getByText("The task's page")).toBeTruthy()
   })
+
+  test('in the list, the earlier and draft folds are lines too, not cards', async () => {
+    localStorage.setItem('iapp-tasks-view-all', '"list"')
+    api.fetchTasks.mockImplementation((status: string) =>
+      Promise.resolve(
+        status === 'paused'
+          ? [{ ...t('p', '2026-11-01'), pausedAt: '2026-11-20T08:00:00Z' }]
+          : [t('a', todayYmd()), t('old', '2020-01-01')],
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <AllTasksPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: /Not done/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Draft/ }))
+    for (const title of ['OLD', 'P']) {
+      const line = screen.getByRole('button', { name: new RegExp(`^${title}`) })
+      // A list line: inside a sheet (a list), unfolding in place.
+      expect(line.closest('ul')).toBeTruthy()
+      expect(line.getAttribute('aria-expanded')).toBe('false')
+    }
+    localStorage.removeItem('iapp-tasks-view-all')
+  })
 })

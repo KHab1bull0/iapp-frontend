@@ -9,7 +9,16 @@ import s from '../pages/TasksPages.module.scss'
  * default: there when looked for, no red overdue pile. Renders nothing when
  * there are none.
  */
-export function PastSection({ count, children }: { count: number; children: ReactNode }) {
+export function PastSection({
+  count,
+  plain = false,
+  children,
+}: {
+  count: number
+  /** The list view's lines bring their own look: no card around them. */
+  plain?: boolean
+  children: ReactNode
+}) {
   const t = useTasksT()
   const [open, setOpen] = useState(false)
   if (count === 0) return null
@@ -23,7 +32,7 @@ export function PastSection({ count, children }: { count: number; children: Reac
           <ChevronDown size={18} className={clsx(s.foldIcon, open && s.open)} aria-hidden />
         </span>
       </button>
-      {open && <div className={s.list}>{children}</div>}
+      {open && (plain ? children : <div className={s.list}>{children}</div>)}
     </section>
   )
 }

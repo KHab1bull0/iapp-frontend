@@ -285,7 +285,19 @@ describe('TodayPage', () => {
       localStorage.removeItem('iapp-tasks-view-today')
     })
 
-    test('switching back to cards shows the cards again', async () => {
+    test('the earlier days fold is a checklist too, not cards', async () => {
+      localStorage.setItem('iapp-tasks-view-today', '"list"')
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: /Not done/ }))
+      // A (from an earlier day) ticks as a box, like the rest of the list.
+      expect(await screen.findByRole('checkbox', { name: 'A' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Complete A' })).toBeNull()
+      fireEvent.click(screen.getByRole('checkbox', { name: 'A' }))
+      await waitFor(() => expect(api.completeTask).toHaveBeenCalled())
+      localStorage.removeItem('iapp-tasks-view-today')
+    })
+
+        test('switching back to cards shows the cards again', async () => {
       localStorage.setItem('iapp-tasks-view-today', '"list"')
       renderPage()
       fireEvent.click(await screen.findByRole('button', { name: 'Cards' }))

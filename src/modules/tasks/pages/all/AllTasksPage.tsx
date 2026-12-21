@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ListTodo, RefreshCw } from 'lucide-react'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { useToday } from '@/core/hooks/useToday'
-import { fetchTasks, tasksKeys } from '@/modules/tasks/api/tasks'
+import { fetchTasks, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
 import { fetchGroups } from '@/modules/tasks/api/groups'
 import { byGroup } from '@/modules/tasks/lib/byGroup'
 import { ALL_COLLAPSED, loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroups'
@@ -73,6 +73,19 @@ export function AllTasksPage() {
   const groupColorMap = new Map(taskGroups.map((g) => [g.id, g.color]))
   const groupColorOf = (groupId: string | null) => (groupId ? (groupColorMap.get(groupId) ?? null) : null)
 
+  // A task as a card, with its day (the Not done and Draft folds).
+  const card = (task: Task) => (
+    <TaskRow
+      key={task.id}
+      task={task}
+      today={today}
+      showDue
+      groupColor={groupColorOf(task.groupId)}
+      onOpen={editor.openDetail}
+      onEdit={editor.openEdit}
+    />
+  )
+
   return (
     <div className={s.page}>
       {/* How many are active and how many parked on the left; how to draw them on the right. */}
@@ -138,33 +151,35 @@ export function AllTasksPage() {
         })
       )}
       {!isLoading && !isError && (
-        <PastSection count={past.length}>
-          {past.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
+        <PastSection count={past.length} plain={view === 'list'}>
+          {view === 'list' ? (
+            <TaskSheet
+              label={t.groups.past}
+              tasks={past}
               today={today}
-              showDue
-              groupColor={groupColorOf(task.groupId)}
+              accent={(task) => groupColorOf(task.groupId)}
               onOpen={editor.openDetail}
               onEdit={editor.openEdit}
             />
-          ))}
+          ) : (
+            past.map(card)
+          )}
         </PastSection>
       )}
       {!isLoading && !isError && (
-        <DraftSection count={paused.length}>
-          {paused.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
+        <DraftSection count={paused.length} plain={view === 'list'}>
+          {view === 'list' ? (
+            <TaskSheet
+              label={t.draft.title}
+              tasks={paused}
               today={today}
-              showDue
-              groupColor={groupColorOf(task.groupId)}
+              accent={(task) => groupColorOf(task.groupId)}
               onOpen={editor.openDetail}
               onEdit={editor.openEdit}
             />
-          ))}
+          ) : (
+            paused.map(card)
+          )}
         </DraftSection>
       )}
       {editor.dialog}

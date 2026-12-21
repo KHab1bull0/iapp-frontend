@@ -313,7 +313,22 @@ export function TodayPage() {
           )}
 
           {/* Earlier days, at the very end and folded away. */}
-          <PastSection count={past.length}>{past.map(pastRow)}</PastSection>
+          {/* In the list view a checklist too: the view is for every task on the page. */}
+          <PastSection count={past.length} plain={view === 'list'}>
+            {view === 'list' ? (
+              <TaskChecklist
+                label={m.groups.past}
+                items={past.map((task) => ({ key: task.id, task, done: false, onToggle: () => complete(task) }))}
+                today={today}
+                accent={groupColor}
+                busy={(key) => pending.has(key)}
+                onOpen={editor.openDetail}
+                onEdit={editor.openEdit}
+              />
+            ) : (
+              past.map(pastRow)
+            )}
+          </PastSection>
           </div>
         </div>
       )}
