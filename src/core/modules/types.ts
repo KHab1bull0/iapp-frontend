@@ -70,6 +70,12 @@ export interface ModuleManifest {
   /** Wraps the whole app, for state shared between this module's pages and the shell. */
   provider?: ComponentType<{ children: ReactNode }>
   homeCard?: ComponentType
+  /**
+   * Its place among the modules on the phone's bottom bar, lowest first
+   * (Holat asks for 0, the slot after Home); without one, the registry's order.
+   * The sidebar keeps the registry's order.
+   */
+  bottomNavOrder?: number
   quickAdd?: QuickAddAction[]
   /** The module's own settings page, listed under Modules in Settings. */
   settingsPath?: string

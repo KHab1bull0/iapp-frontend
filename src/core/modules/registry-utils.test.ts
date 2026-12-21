@@ -102,6 +102,14 @@ describe('bottomNavItems', () => {
     expect(kinds(3)).toEqual(['home', 'm0', 'm1', 'm2', 'settings /settings'])
   })
 
+  test("a module may ask for its place on the bar (Holat second, after Home); the rest keep the registry's order", () => {
+    const mods = ['m0', 'm1', 'm2'].map((id) => withQuickAdd(id, 1))
+    mods[2] = { ...mods[2], bottomNavOrder: 0 }
+    expect(
+      bottomNavItems(mods).map((i) => (i.kind === 'module' ? i.module.id : i.kind)),
+    ).toEqual(['home', 'm2', 'm0', 'm1', 'settings'])
+  })
+
   test('more than 3: the first 2 and "More", Settings still last', () => {
     expect(kinds(4)).toEqual(['home', 'm0', 'm1', 'menu', 'settings /settings'])
     expect(kinds(6)).toEqual(['home', 'm0', 'm1', 'menu', 'settings /settings'])

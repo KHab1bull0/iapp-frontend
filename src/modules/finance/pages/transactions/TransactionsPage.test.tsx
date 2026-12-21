@@ -383,3 +383,9 @@ test("each day says its income and its expenses apart, in so'm (a dollar one at 
     plain(`−${amount(15000)} so'm`),
   ])
 })
+
+test('the Filters button is its icon alone (its name is still read out)', async () => {
+  renderPage()
+  const button = await screen.findByRole('button', { name: /^More filters/ })
+  expect(button.textContent?.trim()).toBe('')
+})

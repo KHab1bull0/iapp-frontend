@@ -10,6 +10,8 @@ export const wellbeing: ModuleManifest = {
   name: { uz: 'Holat', en: 'Wellbeing' },
   icon: Moon,
   basePath: '/wellbeing',
+  // Second on the phone's bottom bar, right after Home.
+  bottomNavOrder: 0,
   pages: [
     { label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true, prefetch: prefetchWellbeing },
     // Sleep, mood and tasks done on one chart.

@@ -65,8 +65,12 @@ export function bottomNavItems(modules: ModuleManifest[], current?: ModuleManife
       current.settingsPath && pages.length < room ? [{ kind: 'settings', path: current.settingsPath }] : []
     return [{ kind: 'home' }, ...pages, ...gear]
   }
+  // Those that ask for a place first, by it; the rest as registered (a stable sort).
+  const ordered = [...modules].sort(
+    (a, b) => (a.bottomNavOrder ?? Infinity) - (b.bottomNavOrder ?? Infinity),
+  )
   const shown =
-    modules.length <= MAX_BOTTOM_NAV_MODULES ? modules : modules.slice(0, MAX_BOTTOM_NAV_MODULES - 1)
+    ordered.length <= MAX_BOTTOM_NAV_MODULES ? ordered : ordered.slice(0, MAX_BOTTOM_NAV_MODULES - 1)
   return [
     { kind: 'home' },
     ...shown.map((module): BottomNavItem => ({ kind: 'module', module })),

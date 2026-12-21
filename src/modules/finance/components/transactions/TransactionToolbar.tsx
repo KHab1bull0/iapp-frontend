@@ -84,8 +84,8 @@ export function TransactionToolbar({ filters, onChange, categories, totals, onOp
           onClick={onOpenFilters}
           aria-label={more ? t.filters.moreActive(more) : t.filters.more}
         >
-          <SlidersHorizontal size={16} />
-          {t.filters.button}
+          {/* The icon alone; its name is the button's label. */}
+          <SlidersHorizontal size={16} aria-hidden />
           {more > 0 && <span className={s.badge}>{more}</span>}
         </button>
       </div>
