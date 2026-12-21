@@ -14,7 +14,7 @@ import s from './OverviewPage.module.scss'
 const PERIODS = [14, 30, 90] as const
 type Series = 'sleep' | 'mood' | 'tasks' | 'line'
 // Literal colours: recharts paints them into SVG attributes.
-const COLORS: Record<Series, string> = { sleep: '#93c5fd', mood: '#f59e0b', tasks: '#22c55e', line: '#ef4444' }
+const COLORS: Record<Series, string> = { sleep: '#60a5fa', mood: '#f59e0b', tasks: '#16a34a', line: '#ef4444' }
 
 /**
  * Umumiy: sleep, mood and the tasks done on one chart, day by day, and under
@@ -47,6 +47,10 @@ export function OverviewPage() {
   const after = (v: { nights: number; minutes: number | null }) =>
     v.minutes === null ? '—' : `${formatMinutes(v.minutes, lang)} · ${o.nights(v.nights)}`
   const label: Record<Series, string> = { sleep: o.sleep, mood: o.mood, tasks: o.tasks, line: o.line }
+  // The bars stay thin and pale, behind; the lines bold, with a dot a day
+  // while the days are few enough to see them, so each reads on its own.
+  const barSize = period <= 14 ? 10 : period <= 30 ? 6 : 3
+  const dots = period <= 30 ? { r: 3, strokeWidth: 0 } : false
 
   return (
     <div className={s.page}>
@@ -74,7 +78,7 @@ export function OverviewPage() {
                 aria-label={label[k]}
                 onClick={() => setShown((v) => ({ ...v, [k]: !v[k] }))}
               >
-                <span className={s.swatch} style={{ background: COLORS[k] }} aria-hidden />
+                <span className={k === 'sleep' ? s.swatchBar : s.swatch} style={{ background: COLORS[k] }} aria-hidden />
                 {label[k]}
               </button>
             ))}
@@ -89,10 +93,10 @@ export function OverviewPage() {
               <YAxis yAxisId="tasks" hide domain={[0, 'dataMax + 2']} />
               <YAxis yAxisId="pct" hide domain={[0, 200]} />
               <Tooltip labelFormatter={(d) => formatShortDay(String(d))} />
-              {shown.sleep && <Bar yAxisId="h" dataKey="sleep" name={o.sleep} fill={COLORS.sleep} radius={[3, 3, 0, 0]} isAnimationActive={false} />}
-              {shown.mood && <Line yAxisId="mood" dataKey="mood" name={o.mood} stroke={COLORS.mood} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />}
-              {shown.tasks && <Line yAxisId="tasks" dataKey="tasks" name={o.tasks} stroke={COLORS.tasks} strokeWidth={2} dot={false} isAnimationActive={false} />}
-              {shown.line && <Line yAxisId="pct" dataKey="line" name={o.line} stroke={COLORS.line} strokeWidth={1.5} strokeDasharray="4 3" dot={false} connectNulls isAnimationActive={false} />}
+              {shown.sleep && <Bar yAxisId="h" dataKey="sleep" name={o.sleep} fill={COLORS.sleep} fillOpacity={0.45} barSize={barSize} radius={[2, 2, 0, 0]} isAnimationActive={false} />}
+              {shown.mood && <Line yAxisId="mood" dataKey="mood" name={o.mood} stroke={COLORS.mood} strokeWidth={3} dot={dots && { ...dots, fill: COLORS.mood }} activeDot={{ r: 5 }} connectNulls isAnimationActive={false} />}
+              {shown.tasks && <Line yAxisId="tasks" dataKey="tasks" name={o.tasks} stroke={COLORS.tasks} strokeWidth={3} dot={dots && { ...dots, fill: COLORS.tasks }} activeDot={{ r: 5 }} isAnimationActive={false} />}
+              {shown.line && <Line yAxisId="pct" dataKey="line" name={o.line} stroke={COLORS.line} strokeWidth={2.5} strokeDasharray="6 4" dot={false} connectNulls isAnimationActive={false} />}
             </ComposedChart>
           </ResponsiveContainer>
         </div>

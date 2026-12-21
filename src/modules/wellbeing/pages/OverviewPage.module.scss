@@ -90,10 +90,18 @@
   opacity: 1;
 }
 
+// Shaped like what it stands for: a bar's square for sleep, a line's stroke for the rest.
 .swatch {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 4px;
   border-radius: $radius-pill;
+}
+
+.swatchBar {
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0.6;
 }
 
 .chart {
