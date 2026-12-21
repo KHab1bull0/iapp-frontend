@@ -6,7 +6,12 @@ import { todayYmd } from '@/core/lib/format'
 import { habit } from '@/modules/tasks/test-data'
 import { TaskForm } from './TaskForm'
 
-const api = vi.hoisted(() => ({ createTask: vi.fn(), updateTask: vi.fn(), deleteTask: vi.fn() }))
+const api = vi.hoisted(() => ({
+  createTask: vi.fn(),
+  updateTask: vi.fn(),
+  deleteTask: vi.fn(),
+  fetchUnits: vi.fn().mockResolvedValue(['km', 'varaq']),
+}))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...api }))
 const groupsApi = vi.hoisted(() => ({ fetchGroups: vi.fn() }))
 vi.mock('@/modules/tasks/api/groups', async (orig) => ({ ...(await orig<object>()), ...groupsApi }))
@@ -331,5 +336,28 @@ describe('TaskForm: habits', () => {
       expect(api.updateTask).toHaveBeenCalledWith('h', expect.objectContaining({ repeatMode: 'none', isHabit: false })),
     )
     expect(api.updateTask.mock.calls[0][1]).not.toHaveProperty('stages')
+  })
+
+  test('a unit (suggested from those in use) and a red line are saved', async () => {
+    renderForm()
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Read' } })
+    const unit = screen.getByLabelText('Measured in') as HTMLInputElement
+    const list = document.getElementById(unit.getAttribute('list')!)!
+    await waitFor(() => expect([...list.querySelectorAll('option')].map((o) => o.value)).toEqual(['km', 'varaq']))
+    fireEvent.change(unit, { target: { value: 'varaq' } })
+    fireEvent.change(screen.getByLabelText('Red line'), { target: { value: '5,5' } })
+    fireEvent.click(save())
+    await waitFor(() =>
+      expect(api.createTask).toHaveBeenCalledWith(expect.objectContaining({ unit: 'varaq', target: 5.5 })),
+    )
+  })
+
+  test('left empty, no unit and no line are sent', async () => {
+    renderForm()
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Call mum' } })
+    fireEvent.click(save())
+    await waitFor(() =>
+      expect(api.createTask).toHaveBeenCalledWith(expect.objectContaining({ unit: null, target: null })),
+    )
   })
 })

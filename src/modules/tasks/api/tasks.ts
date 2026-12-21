@@ -45,6 +45,10 @@ export interface Task {
   progress: HabitProgress | null
   /** One of the user's groups (Tasks → Settings); null = none. */
   groupId: string | null
+  /** What it is measured in ("varaq", "km"…); null/absent: not measured. */
+  unit?: string | null
+  /** The red line: a day's reference amount, never a gate; null for none. */
+  target?: number | null
 }
 
 export interface TaskInput {
@@ -63,6 +67,8 @@ export interface TaskInput {
   cue?: string | null
   /** Left out on create, none. */
   groupId?: string | null
+  unit?: string | null
+  target?: number | null
 }
 
 export interface CompleteResult {
@@ -73,7 +79,8 @@ export interface CompleteResult {
 export interface TodayTasks {
   overdue: Task[]
   today: Task[]
-  doneToday: { completionId: string; task: Task }[]
+  /** A measured task's done entry carries the day's amount and the red line then. */
+  doneToday: { completionId: string; task: Task; amount?: number | null; target?: number | null }[]
 }
 
 export interface TasksSummary {
@@ -92,6 +99,9 @@ export interface StatsTotals {
 export interface StatsDay {
   day: string
   count: number
+  /** One task's stats only: the day's amount and its red line (null when none). */
+  amount?: number | null
+  target?: number | null
 }
 
 /** One task's stats. */
@@ -119,6 +129,7 @@ export const tasksKeys = {
   summary: (day: string) => ['tasks', 'summary', day] as const,
   stats: (id: string, day: string) => ['tasks', 'stats', id, day] as const,
   trend: (id: string, day: string) => ['tasks', 'trend', id, day] as const,
+  units: ['tasks', 'units'] as const,
   overallStats: (day: string) => ['tasks', 'stats', 'all', day] as const,
   /** Under 'tasks' too: deleting a group ungroups its tasks, so both refresh. */
   groups: ['tasks', 'groups'] as const,
@@ -175,19 +186,28 @@ export async function completeTask(
   id: string,
   today: string,
   expectedDueDate: string | null,
-  { doneOn }: { doneOn?: string } = {},
+  { doneOn, amount }: { doneOn?: string; amount?: number } = {},
 ): Promise<CompleteResult> {
   const { data } = await api.post<CompleteResult>(`/tasks/items/${id}/complete`, {
     today,
     expectedDueDate,
     ...(doneOn && { doneOn }),
+    ...(amount !== undefined && { amount }),
   })
   return data
 }
 
-/** The task's calendar: `day` (up to today) done. */
-export async function markDay(id: string, day: string, today: string): Promise<Task> {
-  const { data } = await api.post<Task>(`/tasks/items/${id}/days/${day}`, null, { params: { today } })
+/** The task's calendar: `day` (up to today) done; with an amount, the day's amount (replacing one there). */
+export async function markDay(id: string, day: string, today: string, amount?: number): Promise<Task> {
+  const { data } = await api.post<Task>(`/tasks/items/${id}/days/${day}`, amount === undefined ? null : { amount }, {
+    params: { today },
+  })
+  return data
+}
+
+/** The units the user's tasks are measured in, for the form's suggestions. */
+export async function fetchUnits(): Promise<string[]> {
+  const { data } = await api.get<string[]>('/tasks/units')
   return data
 }
 

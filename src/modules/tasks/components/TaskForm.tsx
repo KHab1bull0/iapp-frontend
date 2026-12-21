@@ -10,18 +10,7 @@ import { toast } from '@/core/components/ui/toast'
 import { useLang } from '@/core/i18n'
 import { apiErrorText } from '@/core/i18n/errors'
 import { ConfirmDialog } from '@/core/components/ui/ConfirmDialog'
-import {
-  createTask,
-  DEFAULT_REMIND,
-  deleteTask,
-  REMIND_OPTIONS,
-  tasksKeys,
-  updateTask,
-  type RepeatMode,
-  type RepeatUnit,
-  type Task,
-  type TaskInput,
-} from '@/modules/tasks/api/tasks'
+import { fetchUnits, createTask, DEFAULT_REMIND, deleteTask, REMIND_OPTIONS, tasksKeys, updateTask, type RepeatMode, type RepeatUnit, type Task, type TaskInput } from '@/modules/tasks/api/tasks'
 import { fetchGroups } from '@/modules/tasks/api/groups'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { habitDraft, habitInput } from '@/modules/tasks/lib/habit'
@@ -59,6 +48,11 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
   const [weekdays, setWeekdays] = useState<number[]>(task?.repeatWeekdays ?? [])
   const [habit, setHabit] = useState(() => habitDraft(task))
   const [groupId, setGroupId] = useState<string | null>(task?.groupId ?? null)
+  // Measured: what in (free text, suggested from those in use) and the red line.
+  const [measure, setMeasure] = useState(task?.unit ?? '')
+  const [line, setLine] = useState(task?.target != null ? String(task.target) : '')
+  const { data: units } = useQuery({ queryKey: tasksKeys.units, queryFn: fetchUnits })
+  const lineN = parseFloat(line.replace(',', '.'))
   const { data: groups } = useQuery({ queryKey: tasksKeys.groups, queryFn: fetchGroups })
 
   const weekly = mode === 'schedule' && unit === 'week'
@@ -66,7 +60,8 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
   const valid =
     title.trim().length > 0 &&
     (mode === 'none' || (Number.isInteger(everyN) && everyN >= 1 && everyN <= 365)) &&
-    (!weekly || weekdays.length > 0)
+    (!weekly || weekdays.length > 0) &&
+    (line.trim() === '' || (lineN > 0 && lineN <= 1_000_000))
 
   const save = useMutation({
     mutationFn: () => {
@@ -85,6 +80,8 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
         // A group deleted meanwhile is sent as none rather than refused (400);
         // before the list arrives the task's own group is kept as it is.
         groupId: groups && groupId && !groups.some((g) => g.id === groupId) ? null : groupId,
+        unit: measure.trim() || null,
+        target: line.trim() === '' ? null : Math.round(lineN * 100) / 100,
       }
       return task ? updateTask(task.id, input) : createTask(input)
     },
@@ -274,6 +271,38 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
           aria-label={t.form.note}
         />
       </label>
+
+      {/* Measured (optional): the unit, and the red line, a reference a day. */}
+      <div className={s.row}>
+        <label className={s.field}>
+          <span className={s.label}>{t.form.measureUnit}</span>
+          <input
+            className={s.input}
+            value={measure}
+            onChange={(e) => setMeasure(e.target.value)}
+            maxLength={30}
+            list="task-units"
+            placeholder={t.form.measureUnitPlaceholder}
+            aria-label={t.form.measureUnit}
+          />
+          <datalist id="task-units">
+            {(units ?? []).map((u) => (
+              <option key={u} value={u} />
+            ))}
+          </datalist>
+        </label>
+        <label className={s.field}>
+          <span className={s.label}>{t.form.measureLine}</span>
+          <input
+            className={s.input}
+            inputMode="decimal"
+            value={line}
+            onChange={(e) => setLine(e.target.value.replace(/[^\d.,]/g, ''))}
+            placeholder={t.form.measureLinePlaceholder}
+            aria-label={t.form.measureLine}
+          />
+        </label>
+      </div>
 
       {/* Optional, none by default: tap a chip to choose it, tap it again to clear. */}
       {groups && groups.length > 0 ? (

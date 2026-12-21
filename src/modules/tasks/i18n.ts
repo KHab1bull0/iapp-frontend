@@ -52,6 +52,10 @@ export const tasksMessages = defineMessages(
     form: {
       title: 'Nomi',
       titlePlaceholder: 'Nima qilish kerak?',
+      measureUnit: "O'lchov",
+      measureUnitPlaceholder: 'varaq, km, daqiqa…',
+      measureLine: 'Qizil chiziq',
+      measureLinePlaceholder: 'kuniga, ixtiyoriy',
       date: 'Sana',
       nextDate: 'Keyingi sana',
       time: 'Vaqt',
@@ -234,6 +238,10 @@ export const tasksMessages = defineMessages(
     form: {
       title: 'Title',
       titlePlaceholder: 'What needs doing?',
+      measureUnit: 'Measured in',
+      measureUnitPlaceholder: 'pages, km, minutes…',
+      measureLine: 'Red line',
+      measureLinePlaceholder: 'a day, optional',
       date: 'Date',
       nextDate: 'Next date',
       time: 'Time',
