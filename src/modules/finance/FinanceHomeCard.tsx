@@ -41,7 +41,7 @@ export function FinanceHomeCard() {
           <div>
             <div className={s.labelRow}>
               <div className={s.label}>{t.home.balance}</div>
-              <MoneyEye hidden={hidden} onToggle={toggleHidden} />
+              <MoneyEye hidden={hidden} onToggle={toggleHidden} size={20} />
             </div>
             <div className={s.headline}>
               {data ? (
