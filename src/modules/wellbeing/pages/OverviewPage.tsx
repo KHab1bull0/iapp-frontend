@@ -5,9 +5,9 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 import { DateField } from '@/core/components/ui/DateField'
 import { useToday } from '@/core/hooks/useToday'
 import { useLang } from '@/core/i18n'
-import { formatShortDay } from '@/core/lib/format'
 import { fetchOverview, wellbeingKeys } from '../api/wellbeing'
 import { bySleep, dayTick, nextNight } from '../lib/insights'
+import { OverviewTip, type OverviewRow } from '../components/OverviewTip'
 import { addDays, formatMinutes } from '../lib/sleep'
 import { useWellbeingT } from '../i18n'
 import s from './OverviewPage.module.scss'
@@ -43,9 +43,10 @@ export function OverviewPage() {
     queryFn: () => fetchOverview(from, to),
   })
 
-  const chart = data.map((d) => ({
+  const chart: OverviewRow[] = data.map((d) => ({
     day: d.day,
     sleep: d.sleepMinutes > 0 ? Math.round((d.sleepMinutes / 60) * 10) / 10 : null,
+    sleepMinutes: d.sleepMinutes,
     mood: d.mood,
     tasks: d.tasksDone,
     line: d.linePercent,
@@ -148,7 +149,7 @@ export function OverviewPage() {
                 <YAxis yAxisId="mood" hide domain={[0, 10]} />
                 <YAxis yAxisId="tasks" hide domain={[0, 'dataMax + 2']} />
                 <YAxis yAxisId="pct" hide domain={[0, 200]} />
-                <Tooltip labelFormatter={(d) => formatShortDay(String(d))} />
+                <Tooltip content={<OverviewTip />} cursor={{ stroke: 'var(--border-strong)', strokeWidth: 1 }} />
                 {shown.sleep && (
                   <Bar
                     yAxisId="h"

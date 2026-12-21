@@ -1,0 +1,45 @@
+// The app's chart tooltip (as on Finance's charts): an elevated card, the day on top.
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  min-width: 170px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
+
+  p { margin: 0; }
+}
+
+.title {
+  font-weight: 600;
+  color: var(--fg-strong);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.name {
+  flex: 1;
+  color: var(--fg-muted);
+}
+
+.value {
+  color: var(--fg-strong);
+  font-weight: 600;
+}
