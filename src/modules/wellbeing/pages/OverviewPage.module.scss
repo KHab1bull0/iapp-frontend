@@ -1,0 +1,135 @@
+@use '@/core/styles/variables' as *;
+@use '@/core/styles/mixins' as *;
+
+.page { @include page; }
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title { @include card-title; }
+
+.sub {
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  color: var(--fg-muted);
+}
+
+.card {
+  @include card;
+  gap: 10px;
+}
+
+.h2 {
+  @include section-label;
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+// The period: a segmented switch.
+.switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: $radius-pill;
+  background: var(--row-hover);
+}
+
+.option {
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.on {
+  background: var(--bg-elev);
+  color: var(--fg-strong);
+}
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// A series to show or hide; faded while hidden.
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: $radius-pill;
+  background: var(--bg-elev);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.chipOn {
+  color: var(--fg-strong);
+  opacity: 1;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: $radius-pill;
+}
+
+.chart {
+  height: 240px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+
+  &:last-child { border-bottom: none; }
+
+  dt { color: var(--fg-muted); }
+  dd {
+    margin: 0;
+    color: var(--fg-strong);
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.line {
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--fg);
+}

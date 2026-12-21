@@ -24,6 +24,16 @@ export interface Day {
   mood: Mood | null
 }
 
+/** A day of the overview: its sleep, mood and what got done. */
+export interface OverviewDay {
+  day: string
+  sleepMinutes: number
+  mood: number | null
+  tasksDone: number
+  /** Measured tasks: the mean share of their red line, in %; null with none. */
+  linePercent: number | null
+}
+
 export interface SleepInput {
   start: string
   end: string
@@ -34,11 +44,18 @@ export interface SleepInput {
 export const wellbeingKeys = {
   all: ['wellbeing'] as const,
   days: (from: string, to: string) => ['wellbeing', 'days', from, to] as const,
+  overview: (from: string, to: string) => ['wellbeing', 'overview', from, to] as const,
 }
 
 /** Every day from..to (inclusive), oldest first. */
 export async function fetchDays(from: string, to: string): Promise<Day[]> {
   const { data } = await api.get<Day[]>('/wellbeing/days', { params: { from, to } })
+  return data
+}
+
+/** Every day from..to: sleep, mood, tasks done, the line share. */
+export async function fetchOverview(from: string, to: string): Promise<OverviewDay[]> {
+  const { data } = await api.get<OverviewDay[]>('/wellbeing/overview', { params: { from, to } })
   return data
 }
 

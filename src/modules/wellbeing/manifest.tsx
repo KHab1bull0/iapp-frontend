@@ -1,6 +1,6 @@
-import { Moon } from 'lucide-react'
+import { ChartLine, Moon } from 'lucide-react'
 import type { ModuleManifest } from '@/core/modules/types'
-import { WellbeingPage } from './pages/lazy'
+import { OverviewPage, WellbeingPage } from './pages/lazy'
 import { WellbeingHomeCard } from './WellbeingHomeCard'
 
 /** Holat: the day's sleeps and its mood. */
@@ -9,7 +9,14 @@ export const wellbeing: ModuleManifest = {
   name: { uz: 'Holat', en: 'Wellbeing' },
   icon: Moon,
   basePath: '/wellbeing',
-  pages: [{ label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true }],
-  routes: [{ index: true, element: <WellbeingPage /> }],
+  pages: [
+    { label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true },
+    // Sleep, mood and tasks done on one chart.
+    { label: { uz: 'Umumiy', en: 'Overview' }, path: '/wellbeing/overview', icon: ChartLine },
+  ],
+  routes: [
+    { index: true, element: <WellbeingPage /> },
+    { path: 'overview', element: <OverviewPage /> },
+  ],
   homeCard: WellbeingHomeCard,
 }
