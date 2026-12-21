@@ -32,19 +32,7 @@
   &:hover { border-color: var(--border-strong); }
 }
 
-// The name and the note: small and plain, a card of its own at the top.
-.head {
-  @include card;
-  gap: 4px;
-
-  .note {
-    font-size: var(--fs-meta);
-    line-height: var(--lh-meta);
-    color: var(--fg-muted);
-  }
-}
-
-// The rest of the details (unchanged look), last.
+// The details, first on the page: the name and note, the facts, the draft.
 .info {
   @include card;
 
@@ -52,22 +40,29 @@
   > .facts:first-child { border-top: none; }
 }
 
-.title {
+// The name and the note at the top of the details: plain text, the size of
+// the facts under them, nothing set apart.
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
   margin: 0;
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
-  font-weight: 600;
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  font-weight: 500;
   color: var(--fg-strong);
-  // The title's own line breaks, as typed.
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.note {
+.aboutNote {
   margin: 0;
-  font-size: var(--fs-ui);
-  line-height: var(--lh-ui);
-  color: var(--fg);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  color: var(--fg-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

@@ -104,17 +104,13 @@ export function TaskDetailPage() {
           <div className={shell.state}>{t.notFound}</div>
         ) : (
           <>
-            {/* What it is: the name and the note, plainly. */}
-            <section className={s.head} aria-label={t.detail.title}>
-              <h2 className={s.title}>{task.title}</h2>
-              {task.note && <p className={s.note}>{task.note}</p>}
-            </section>
-            {/* Then its activity, then the calendar to mark days. */}
-            <TaskStatsCard taskId={task.id} task={task} />
-            {/* Always open: tap a day to mark it done or not done. */}
-            <DoneDays task={task} />
-            {/* The rest of its details, as before, and the draft. */}
+            {/* First, what it is: the name and the note in plain text, then its
+                details and the draft; then its record, then the calendar. */}
             <section className={s.info} aria-label={t.detail.details}>
+              <div className={s.about}>
+                <h2 className={s.name}>{task.title}</h2>
+                {task.note && <p className={s.aboutNote}>{task.note}</p>}
+              </div>
               {task.pausedAt && (
                 <p className={s.draftNote}>
                   <Archive size={14} aria-hidden /> <strong>{t.draft.paused}</strong> · {t.draft.pausedHint}
@@ -142,6 +138,9 @@ export function TaskDetailPage() {
                 </button>
               )}
             </section>
+            <TaskStatsCard taskId={task.id} task={task} />
+            {/* Always open: tap a day to mark it done or not done. */}
+            <DoneDays task={task} />
           </>
         )}
       </div>
