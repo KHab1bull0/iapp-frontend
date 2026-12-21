@@ -17,7 +17,7 @@ import { useTasksT } from './i18n'
 import s from './TasksHomeCard.module.scss'
 import { skeletonClass } from '@/core/lib/skeletons'
 
-const PREVIEW = 5
+const PREVIEW = 3
 
 /** Home: today's tasks, ticked off right here, with how far through the day you are. */
 export function TasksHomeCard() {

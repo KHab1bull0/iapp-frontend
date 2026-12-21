@@ -54,4 +54,22 @@ describe('TasksHomeCard', () => {
     expect(screen.queryByRole('button', { name: /^Complete / })).toBeNull()
     expect(screen.queryByText('Nothing due today')).toBeNull()
   })
+
+  test('shows three at most, and a link to the rest', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
+    qc.setQueryData(tasksKeys.today(todayYmd()), {
+      overdue: [],
+      today: ['a', 'b', 'c', 'd', 'e'].map((id) => t(id, id.toUpperCase())),
+      doneToday: [],
+    })
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <TasksHomeCard />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(screen.getAllByRole('button', { name: /^Complete / })).toHaveLength(3)
+    expect(screen.getByRole('link', { name: '2 more' })).toBeTruthy()
+  })
 })
