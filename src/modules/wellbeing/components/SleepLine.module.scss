@@ -1,0 +1,27 @@
+@use '@/core/styles/variables' as *;
+
+// The track: the day's 24-odd hours; a bar per sleep; a hairline at midnight.
+.line {
+  position: relative;
+  height: 14px;
+  border-radius: $radius-pill;
+  background: var(--row-hover);
+  overflow: hidden;
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  border-radius: $radius-pill;
+  background: var(--primary);
+}
+
+.midnight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
