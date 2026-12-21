@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { NavLink, useLocation } from 'react-router-dom'
+import { usePagePrefetcher } from '@/core/modules/prefetch'
 import { addHere } from '@/core/modules/registry-utils'
 import { ChevronRight, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Plus, Search, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/core/contexts/AuthContext'
@@ -24,6 +25,7 @@ interface NavItemProps {
   end?: boolean
   collapsed: boolean
   useBadge?: () => number | null
+  onIntent?: () => void
 }
 
 /** What's waiting on a page; nothing when there's nothing. */
@@ -33,11 +35,14 @@ function Badge({ useBadge, collapsed }: { useBadge: () => number | null; collaps
   return <span className={collapsed ? s.badgeDot : s.badge}>{collapsed ? '' : n > 99 ? '99+' : n}</span>
 }
 
-function NavItem({ to, icon: Icon, label, end, collapsed, useBadge }: NavItemProps) {
+function NavItem({ to, icon: Icon, label, end, collapsed, useBadge, onIntent }: NavItemProps) {
   return (
     <NavLink
       to={to}
       end={end}
+      // A pointer on the link: its page's code and data start now.
+      onPointerEnter={onIntent}
+      onFocus={onIntent}
       viewTransition
       className={({ isActive }) => clsx(s.navItem, isActive && s.active)}
       title={collapsed ? label : undefined}
@@ -51,6 +56,7 @@ function NavItem({ to, icon: Icon, label, end, collapsed, useBadge }: NavItemPro
 }
 
 export function Sidebar({ modules, collapsed, onToggle, onSearch }: SidebarProps) {
+  const prefetch = usePagePrefetcher()
   const quickAdd = useQuickAdd()
   const canAdd = addHere(modules, useLocation().pathname).global
   const { user } = useAuth()
@@ -113,6 +119,7 @@ export function Sidebar({ modules, collapsed, onToggle, onSearch }: SidebarProps
                 label={text(p.label)}
                 collapsed={collapsed}
                 useBadge={p.useBadge}
+                onIntent={() => prefetch(p)}
               />
             ))}
           </div>

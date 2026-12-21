@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import type { QueryClient } from '@tanstack/react-query'
 import type { LucideIcon } from 'lucide-react'
 import type { RouteObject } from 'react-router-dom'
 import type { Text } from '@/core/i18n'
@@ -18,6 +19,18 @@ export interface ModulePage {
   useBadge?: () => number | null
   /** "+" shows on this page (and its sub-pages), adding the module's first quick-add thing. */
   adds?: boolean
+  /**
+   * Fetches the page's code and its first data ahead (into the query cache),
+   * so a first visit opens whole instead of empty and then jumping. Run once
+   * the app is idle, and again when a pointer comes to the page's link.
+   */
+  prefetch?: (ctx: PrefetchContext) => void
+}
+
+/** What a page's prefetch gets: the app's query cache and the user's day. */
+export interface PrefetchContext {
+  qc: QueryClient
+  today: string
 }
 
 /**

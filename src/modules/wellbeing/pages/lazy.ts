@@ -1,4 +1,7 @@
 import { lazy } from 'react'
 
-export const WellbeingPage = lazy(() => import('./WellbeingPage').then((m) => ({ default: m.WellbeingPage })))
-export const OverviewPage = lazy(() => import('./OverviewPage').then((m) => ({ default: m.OverviewPage })))
+export const loadWellbeing = () => import('./WellbeingPage')
+export const loadOverview = () => import('./OverviewPage')
+
+export const WellbeingPage = lazy(() => loadWellbeing().then((m) => ({ default: m.WellbeingPage })))
+export const OverviewPage = lazy(() => loadOverview().then((m) => ({ default: m.OverviewPage })))

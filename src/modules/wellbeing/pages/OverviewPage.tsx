@@ -10,6 +10,7 @@ import { bySleep, dayTick, nextNight } from '../lib/insights'
 import { OverviewTip, type OverviewRow } from '../components/OverviewTip'
 import { addDays, formatMinutes } from '../lib/sleep'
 import { useWellbeingT } from '../i18n'
+import { OVERVIEW_DAYS } from '../lib/ranges'
 import s from './OverviewPage.module.scss'
 
 const PERIODS = [14, 30, 90] as const
@@ -33,7 +34,7 @@ export function OverviewPage() {
   const { lang } = useLang()
   const today = useToday()
   // A set number of days, or a range of one's own (the last week to start with).
-  const [period, setPeriod] = useState<Period>(30)
+  const [period, setPeriod] = useState<Period>(OVERVIEW_DAYS)
   const [range, setRange] = useState(() => ({ from: addDays(today, -6), to: today }))
   const [shown, setShown] = useState<Record<Series, boolean>>({ sleep: true, mood: true, tasks: true, line: true })
   const from = period === 'custom' ? range.from : addDays(today, -(period - 1))

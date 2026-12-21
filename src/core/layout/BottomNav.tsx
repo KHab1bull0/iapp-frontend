@@ -1,7 +1,8 @@
 import clsx from 'clsx'
 import { matchPath, NavLink, useLocation } from 'react-router-dom'
+import { usePagePrefetcher } from '@/core/modules/prefetch'
 import { House, Menu, Plus, Settings, type LucideIcon } from 'lucide-react'
-import type { BottomNavItem, ModuleManifest } from '@/core/modules/types'
+import type { BottomNavItem, ModuleManifest, ModulePage } from '@/core/modules/types'
 import { addHere, bottomNavItems, quickAddActions } from '@/core/modules/registry-utils'
 import { useQuickAdd } from '@/core/quickAdd/context'
 import { useText } from '@/core/i18n'
@@ -14,6 +15,8 @@ type Link = {
   label: string
   end: boolean
   useBadge?: () => number | null
+  /** The page it opens, to fetch ahead when a finger lands on it. */
+  page?: ModulePage
 }
 
 /** What's waiting on a page; nothing when there's nothing. */
@@ -40,16 +43,23 @@ export function BottomNav({
   const t = useCoreT()
   const text = useText()
   const quickAdd = useQuickAdd()
+  const prefetch = usePagePrefetcher()
 
   const toLink = (item: BottomNavItem): Link => {
     switch (item.kind) {
       case 'home': return { to: '/', icon: House, label: t.nav.overview, end: true }
       case 'menu': return { to: '/menu', icon: Menu, label: t.nav.more, end: true }
       // Not `end`: the module stays highlighted on all of its pages.
-      case 'module': return { to: item.module.basePath, icon: item.module.icon, label: text(item.module.name), end: false }
+      case 'module': return {
+        to: item.module.basePath,
+        icon: item.module.icon,
+        label: text(item.module.name),
+        end: false,
+        page: item.module.pages.find((pg) => pg.path === item.module.basePath),
+      }
       case 'page': {
         const { path, icon, label, end = false, useBadge } = item.page
-        return { to: path, icon, label: text(label), end, useBadge }
+        return { to: path, icon, label: text(label), end, useBadge, page: item.page }
       }
       case 'settings': return { to: item.path, icon: Settings, label: t.nav.settings, end: false }
     }
@@ -83,9 +93,17 @@ export function BottomNav({
             }}
           />
         )}
-        {links.map(({ to, icon: Icon, label, end, useBadge }) => {
+        {links.map(({ to, icon: Icon, label, end, useBadge, page }) => {
           return (
-            <NavLink key={to} to={to} end={end} viewTransition className={({ isActive }) => clsx(s.bnavItem, isActive && s.active)}>
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              viewTransition
+              className={({ isActive }) => clsx(s.bnavItem, isActive && s.active)}
+              // A finger on the link: its page's code and data start now.
+              onPointerDown={() => prefetch(page)}
+            >
               <span className={s.iconWrap}>
                 <Icon size={22} aria-hidden />
                 {useBadge && <Badge useBadge={useBadge} />}

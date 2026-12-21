@@ -5,6 +5,7 @@ import { TasksHomeCard } from './TasksHomeCard'
 import { useDueCount } from './useDueCount'
 import { AllTasksPage, ReviewPage, TaskDetailPage, TaskFormPage, TaskSettingsPage, TodayPage } from './pages/lazy'
 import { TaskDialog } from './components/TaskDialog'
+import { prefetchAll, prefetchToday } from './prefetch'
 
 export const tasks: ModuleManifest = {
   id: 'tasks',
@@ -15,8 +16,8 @@ export const tasks: ModuleManifest = {
     // Home · Today · Tasks · gear on the phone's bottom bar; Today is the
     // page the module opens on (its index route). The Stats page went: it
     // wasn't used.
-    { label: { uz: 'Bugun', en: 'Today' }, path: '/tasks', icon: CalendarCheck, end: true, useBadge: useDueCount },
-    { label: { uz: 'Vazifalar', en: 'Tasks' }, path: '/tasks/all', icon: ListTodo, adds: true },
+    { label: { uz: 'Bugun', en: 'Today' }, path: '/tasks', icon: CalendarCheck, end: true, useBadge: useDueCount, prefetch: prefetchToday },
+    { label: { uz: 'Vazifalar', en: 'Tasks' }, path: '/tasks/all', icon: ListTodo, adds: true, prefetch: prefetchAll },
   ],
   routes: [
     { index: true, element: <TodayPage /> },

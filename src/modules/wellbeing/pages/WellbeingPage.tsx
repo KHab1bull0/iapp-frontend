@@ -11,10 +11,9 @@ import { SleepSheet } from '../components/SleepSheet'
 import { MoodSheet } from '../components/MoodSheet'
 import { addDays, clockOf, formatMinutes } from '../lib/sleep'
 import { useWellbeingT } from '../i18n'
+import { HOLAT_DAYS as DAYS } from '../lib/ranges'
 import s from './WellbeingPage.module.scss'
 
-/** How many days back the page shows. */
-const DAYS = 14
 
 /**
  * Holat: the last two weeks, newest first. Each day its sleeps on a time

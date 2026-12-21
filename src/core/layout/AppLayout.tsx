@@ -8,6 +8,7 @@ import { CommandPalette } from './CommandPalette'
 import { DesktopTopBar } from './DesktopTopBar'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { RouteSuspense } from '@/core/components/RouteSuspense'
+import { usePrefetchPages } from '@/core/modules/prefetch'
 import { activeModule, isModulePage } from '@/core/modules/registry-utils'
 import type { ModuleManifest } from '@/core/modules/types'
 import { QuickAddProvider } from '@/core/quickAdd/QuickAddProvider'
@@ -30,6 +31,8 @@ export function AppLayout({ modules }: AppLayoutProps) {
   }, [sidebarCollapsed])
   const [paletteOpen, setPaletteOpen] = useState(false)
   usePushBridge()
+  // Every page's code and first data, once the app is idle: first visits open whole.
+  usePrefetchPages(modules)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const { pathname } = useLocation()
   const active = activeModule(modules, pathname)

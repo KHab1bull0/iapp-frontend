@@ -2,12 +2,11 @@ import { lazy } from 'react'
 
 // Pages load on demand, so each module adds its own chunk instead of growing
 // the bundle every installed PWA downloads first.
-export const DashboardPage = lazy(() =>
-  import('./statistics').then((m) => ({ default: m.DashboardPage })),
-)
-export const TransactionsPage = lazy(() =>
-  import('./transactions').then((m) => ({ default: m.TransactionsPage })),
-)
+export const loadStatistics = () => import('./statistics')
+export const loadTransactions = () => import('./transactions')
+
+export const DashboardPage = lazy(() => loadStatistics().then((m) => ({ default: m.DashboardPage })))
+export const TransactionsPage = lazy(() => loadTransactions().then((m) => ({ default: m.TransactionsPage })))
 export const TransactionFormPage = lazy(() =>
   import('./transactions').then((m) => ({ default: m.TransactionFormPage })),
 )

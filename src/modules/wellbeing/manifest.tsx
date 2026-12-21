@@ -2,6 +2,7 @@ import { ChartLine, Moon } from 'lucide-react'
 import type { ModuleManifest } from '@/core/modules/types'
 import { OverviewPage, WellbeingPage } from './pages/lazy'
 import { WellbeingHomeCard } from './WellbeingHomeCard'
+import { prefetchOverview, prefetchWellbeing } from './prefetch'
 
 /** Holat: the day's sleeps and its mood. */
 export const wellbeing: ModuleManifest = {
@@ -10,9 +11,9 @@ export const wellbeing: ModuleManifest = {
   icon: Moon,
   basePath: '/wellbeing',
   pages: [
-    { label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true },
+    { label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true, prefetch: prefetchWellbeing },
     // Sleep, mood and tasks done on one chart.
-    { label: { uz: 'Tahlil', en: 'Insights' }, path: '/wellbeing/overview', icon: ChartLine },
+    { label: { uz: 'Tahlil', en: 'Insights' }, path: '/wellbeing/overview', icon: ChartLine, prefetch: prefetchOverview },
   ],
   routes: [
     { index: true, element: <WellbeingPage /> },

@@ -14,6 +14,7 @@ import {
   TransactionFormPage,
   TransactionsPage,
 } from './pages/lazy'
+import { prefetchStatistics, prefetchTransactions } from './prefetch'
 
 export const finance: ModuleManifest = {
   id: 'finance',
@@ -21,8 +22,8 @@ export const finance: ModuleManifest = {
   icon: Wallet,
   basePath: '/finance',
   pages: [
-    { label: { uz: 'Tahlil', en: 'Stats' }, path: '/finance', icon: ChartColumn, end: true },
-    { label: { uz: 'Tranzaksiyalar', en: 'Transactions' }, path: '/finance/transactions', icon: ArrowLeftRight, adds: true },
+    { label: { uz: 'Tahlil', en: 'Stats' }, path: '/finance', icon: ChartColumn, end: true, prefetch: prefetchStatistics },
+    { label: { uz: 'Tranzaksiyalar', en: 'Transactions' }, path: '/finance/transactions', icon: ArrowLeftRight, adds: true, prefetch: prefetchTransactions },
   ],
   routes: [
     { index: true, element: <DashboardPage /> },
