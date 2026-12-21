@@ -158,6 +158,7 @@ export function TaskUnfold({
       {task.note && <p className={s.note}>{task.note}</p>}
       <TaskStatsCard
         taskId={task.id}
+        task={task}
         flat
         actions={
           <div className={s.actions}>

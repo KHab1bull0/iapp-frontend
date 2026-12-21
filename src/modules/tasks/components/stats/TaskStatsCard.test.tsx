@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Task, TaskStats } from '@/modules/tasks/api/tasks'
 import { habit } from '@/modules/tasks/test-data'
@@ -72,5 +72,33 @@ describe('TaskStatsCard: a habit', () => {
     expect(card.getAttribute('aria-busy')).toBe('true')
     expect(within(card).getByText('Loading…')).toBeTruthy()
     expect(within(card).queryByText('12 days in all')).toBeNull()
+  })
+})
+
+describe('TaskStatsCard: a measured task', () => {
+  test('offers a third kind, Amount: the bars of each day with its red line', async () => {
+    localStorage.removeItem('iapp-task-stat-view')
+    api.fetchTaskStats.mockResolvedValue({
+      ...STATS,
+      daily: [
+        { day: '2026-11-05', count: 1, amount: 3, target: 5 },
+        { day: '2026-11-06', count: 1, amount: 8, target: 10 },
+      ],
+    })
+    renderCard({ ...habit('read'), unit: 'varaq', target: 10 })
+    const kinds = await screen.findByRole('group', { name: 'Kind of record' })
+    fireEvent.click(within(kinds).getByRole('button', { name: 'Amount' }))
+    expect(screen.getByRole('img', { name: 'Amount, varaq' })).toBeTruthy()
+    localStorage.removeItem('iapp-task-stat-view')
+  })
+
+  test('a task without a unit has two kinds only, even if Amount was picked before', async () => {
+    localStorage.setItem('iapp-task-stat-view', '"amount"')
+    api.fetchTaskStats.mockResolvedValue(STATS)
+    renderCard(habit('read'))
+    const kinds = await screen.findByRole('group', { name: 'Kind of record' })
+    expect(within(kinds).getAllByRole('button')).toHaveLength(2)
+    expect(screen.getByRole('img', { name: /active days/ })).toBeTruthy()
+    localStorage.removeItem('iapp-task-stat-view')
   })
 })

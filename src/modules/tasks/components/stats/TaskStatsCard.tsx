@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, TrendingUp } from 'lucide-react'
+import { BarChart3, CalendarDays, TrendingUp } from 'lucide-react'
 import { useToday } from '@/core/hooks/useToday'
 import { fetchTaskStats, fetchTaskTrend, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
 import { useTasksT } from '@/modules/tasks/i18n'
@@ -9,6 +9,7 @@ import { Skeleton } from '@/core/components/ui/Skeleton'
 import { HeatmapSkeleton, LoadingLabel } from '@/modules/tasks/components/skeletons'
 import { Heatmap } from './Heatmap'
 import { TrendChart } from './TrendChart'
+import { AmountChart } from './AmountChart'
 import sw from '../ViewSwitch.module.scss'
 import s from './TaskStats.module.scss'
 import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
@@ -38,12 +39,13 @@ export function TaskStatsSkeleton() {
  * was done across from the heading. While the numbers load, the same card
  * in outline.
  */
-type StatKind = 'calendar' | 'trend'
+type StatKind = 'calendar' | 'trend' | 'amount'
 const KIND_KEY = 'iapp-task-stat-view'
 
 function loadKind(): StatKind {
   try {
-    return JSON.parse(localStorage.getItem(KIND_KEY) ?? '"calendar"') === 'trend' ? 'trend' : 'calendar'
+    const v: unknown = JSON.parse(localStorage.getItem(KIND_KEY) ?? '"calendar"')
+    return v === 'trend' || v === 'amount' ? v : 'calendar'
   } catch {
     return 'calendar'
   }
@@ -62,12 +64,13 @@ function saveKind(kind: StatKind) {
  * this device): the calendar heatmap with the days done, or the trend, its
  * running score as a line, with the score now.
  */
-// `task` is kept for callers; the card needs only the id. `flat`: no card
+// `task`: its unit offers the Amount kind (a measured task). `flat`: no card
 // of its own, for inside an unfolded task (a list line or a card). `actions`:
 // put in the heading's place, across from the kind chip (the unfolded task's
 // Edit / Details; its days done are then among its facts).
 export function TaskStatsCard({
   taskId,
+  task,
   flat = false,
   actions,
 }: {
@@ -78,7 +81,10 @@ export function TaskStatsCard({
 }) {
   const t = useTasksT()
   const today = useToday()
-  const [kind, setKind] = useState<StatKind>(loadKind)
+  const [picked, setKind] = useState<StatKind>(loadKind)
+  // Amount only for a measured task; picked for one, the others fall back to the calendar.
+  const unit = task?.unit ?? null
+  const kind: StatKind = picked === 'amount' && !unit ? 'calendar' : picked
   const pick = (k: StatKind) => {
     setKind(k)
     saveKind(k)
@@ -105,6 +111,7 @@ export function TaskStatsCard({
   const kinds = [
     { k: 'calendar' as const, icon: CalendarDays, label: t.stats.kindCalendar },
     { k: 'trend' as const, icon: TrendingUp, label: t.stats.kindTrend },
+    ...(unit ? [{ k: 'amount' as const, icon: BarChart3, label: t.stats.kindAmount }] : []),
   ]
 
   return (
@@ -140,7 +147,9 @@ export function TaskStatsCard({
                 ))}
             </div>
           </div>
-          {kind === 'trend' ? (
+          {kind === 'amount' && unit ? (
+            <AmountChart days={data.daily} unit={unit} />
+          ) : kind === 'trend' ? (
             trend ? (
               <TrendChart points={trend.points} />
             ) : (
