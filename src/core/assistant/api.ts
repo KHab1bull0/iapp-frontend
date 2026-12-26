@@ -1,0 +1,36 @@
+import api from '@/core/api/axios'
+
+/** The models a user can pick; the server keeps the same list. */
+export const ASSISTANT_MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'] as const
+export type AssistantModel = (typeof ASSISTANT_MODELS)[number]
+
+/** set: the user's own Anthropic key is kept (sealed); only its last four are ever shown. */
+export interface AssistantKey {
+  set: boolean
+  last4: string | null
+  model: AssistantModel
+}
+
+export const assistantKeys = {
+  key: ['assistant', 'key'] as const,
+}
+
+export async function fetchAssistantKey(): Promise<AssistantKey> {
+  const { data } = await api.get<AssistantKey>('/assistant/key')
+  return data
+}
+
+/** Checked with Anthropic first (400 errors.ai_key_invalid, 503 errors.ai_unreachable). */
+export async function setAssistantKey(key: string, model: AssistantModel): Promise<AssistantKey> {
+  const { data } = await api.put<AssistantKey>('/assistant/key', { key, model })
+  return data
+}
+
+export async function setAssistantModel(model: AssistantModel): Promise<AssistantKey> {
+  const { data } = await api.patch<AssistantKey>('/assistant/key', { model })
+  return data
+}
+
+export async function removeAssistantKey(): Promise<void> {
+  await api.delete('/assistant/key')
+}

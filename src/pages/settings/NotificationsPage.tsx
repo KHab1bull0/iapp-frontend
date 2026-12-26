@@ -34,7 +34,6 @@ import {
 import { deviceName } from '@/core/notifications/device'
 import { usePushState } from '@/core/notifications/usePushState'
 import { ListGroup, ListRow, ListSkeleton } from '@/core/components/ui/List'
-import { Skeleton, SkeletonGroup } from '@/core/components/ui/Skeleton'
 import { Switch } from '@/core/components/ui/Switch'
 import { toast } from '@/core/components/ui/toast'
 import { useDayLabel } from '@/core/hooks/useDayLabel'
@@ -43,61 +42,8 @@ import { useLang } from '@/core/i18n'
 import { apiErrorText } from '@/core/i18n/errors'
 import { ymd } from '@/core/lib/format'
 import { SettingsSubpage } from './SettingsSubpage'
+import { StatusCard, StatusSkeleton } from './StatusCard'
 import s from './settings.module.scss'
-
-type Tone = 'on' | 'muted' | 'danger'
-
-interface StatusProps {
-  icon: LucideIcon
-  tone: Tone
-  title: string
-  hint?: string
-  steps?: string[]
-  children?: ReactNode
-}
-
-/** Where push stands on this device, what (if anything) can be done, and the button to do it. */
-function StatusCard({ icon: Icon, tone, title, hint, steps, children }: StatusProps) {
-  return (
-    <section className={clsx(s.card, s.settingsCard)} aria-label={title}>
-      <div className={s.pushStatus}>
-        <span className={clsx(s.pushIcon, s[`pushIcon_${tone}`])} aria-hidden>
-          <Icon size={20} />
-        </span>
-        <div className={s.rowText}>
-          <h2 className={s.h3}>{title}</h2>
-          {hint && <div className={s.rowSub}>{hint}</div>}
-        </div>
-      </div>
-      {steps && (
-        <ol className={s.pushSteps}>
-          {steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      )}
-      {children && <div className={s.pushActions}>{children}</div>}
-    </section>
-  )
-}
-
-/** A StatusCard while this device's push state is worked out: icon, two lines, a button. */
-function StatusSkeleton() {
-  return (
-    <SkeletonGroup className={clsx(s.card, s.settingsCard)}>
-      <div className={s.pushStatus}>
-        <Skeleton width="var(--tile-lg)" height="var(--tile-lg)" radius="var(--radius-sm)" />
-        <div className={s.statusSkeletonText}>
-          <Skeleton width="50%" height="var(--lh-title)" />
-          <Skeleton width="80%" height="var(--lh-meta)" />
-        </div>
-      </div>
-      <div className={s.pushActions}>
-        <Skeleton width={160} height="var(--control-md)" radius="var(--radius-md)" />
-      </div>
-    </SkeletonGroup>
-  )
-}
 
 /**
  * Saves a short while after the last change rather than on every one: on a

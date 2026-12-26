@@ -18,6 +18,7 @@ describe('settingsNav', () => {
           'Preferences /settings/preferences',
           'Notes to self /settings/inspirations',
           'Notifications /settings/notifications',
+          'AI assistant /settings/assistant',
           'About /settings/about',
         ],
       },

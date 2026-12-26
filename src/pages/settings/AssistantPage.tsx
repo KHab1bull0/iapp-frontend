@@ -1,0 +1,173 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bot, MessageCircle } from 'lucide-react'
+import {
+  ASSISTANT_MODELS,
+  assistantKeys,
+  fetchAssistantKey,
+  removeAssistantKey,
+  setAssistantKey,
+  setAssistantModel,
+  type AssistantKey,
+  type AssistantModel,
+} from '@/core/assistant/api'
+import { fetchTelegram, notificationKeys } from '@/core/notifications/api'
+import { SegmentedControl } from '@/core/components/ui/SegmentedControl'
+import { toast } from '@/core/components/ui/toast'
+import { useCoreT } from '@/core/i18n/useCoreT'
+import { useLang } from '@/core/i18n'
+import { apiErrorText } from '@/core/i18n/errors'
+import { SettingsSubpage } from './SettingsSubpage'
+import { StatusCard, StatusSkeleton } from './StatusCard'
+import s from './settings.module.scss'
+
+function ModelPicker({ value, onChange }: { value: AssistantModel; onChange: (m: AssistantModel) => void }) {
+  const t = useCoreT().assistant
+  return (
+    <SegmentedControl
+      label={t.model}
+      value={value}
+      onChange={onChange}
+      stretch
+      size="sm"
+      options={ASSISTANT_MODELS.map((m) => ({ value: m, label: t.models[m] }))}
+    />
+  )
+}
+
+/** The key and the model; the server checks the key with Anthropic before keeping it. */
+function KeyForm({ model: initial, onCancel }: { model: AssistantModel; onCancel?: () => void }) {
+  const t = useCoreT().assistant
+  const { lang } = useLang()
+  const qc = useQueryClient()
+  const [key, setKey] = useState('')
+  const [model, setModel] = useState<AssistantModel>(initial)
+  const [error, setError] = useState('')
+  const save = useMutation({
+    mutationFn: () => setAssistantKey(key.trim(), model),
+    onSuccess: (status) => {
+      setKey('')
+      qc.setQueryData(assistantKeys.key, status)
+      onCancel?.()
+    },
+    onError: (err) => setError(apiErrorText(err, lang)),
+  })
+
+  return (
+    <form
+      className={s.telegramForm}
+      onSubmit={(e) => {
+        e.preventDefault()
+        setError('')
+        save.mutate()
+      }}
+    >
+      <div className={s.inputWrap}>
+        <input
+          className={s.input}
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="sk-ant-…"
+          aria-label={t.keyLabel}
+          value={key}
+          onChange={(e) => {
+            setKey(e.target.value)
+            setError('')
+          }}
+          maxLength={320}
+        />
+      </div>
+      {error && (
+        <div className={s.formError} role="alert">
+          {error}
+        </div>
+      )}
+      <ModelPicker value={model} onChange={setModel} />
+      <div className={s.rowSub}>{t.keyNote}</div>
+      <button type="submit" className={s.pushPrimary} disabled={!key.trim() || save.isPending}>
+        {save.isPending ? t.saving : t.save}
+      </button>
+      {onCancel && (
+        <button type="button" className={s.pushSecondary} onClick={onCancel}>
+          {t.cancel}
+        </button>
+      )}
+    </form>
+  )
+}
+
+/**
+ * The assistant on the user's own Anthropic key (BYOK): with none yet, how to
+ * get one and the field for it; with one, its last four, the model, and
+ * whether Telegram (where it is talked to) is linked.
+ */
+function AssistantCard({ status, telegramLinked }: { status: AssistantKey; telegramLinked: boolean | null }) {
+  const t = useCoreT().assistant
+  const qc = useQueryClient()
+  const [replacing, setReplacing] = useState(false)
+  const model = useMutation({
+    mutationFn: (m: AssistantModel) => setAssistantModel(m),
+    onSuccess: (next) => {
+      qc.setQueryData(assistantKeys.key, next)
+      toast(t.modelSaved, 'success')
+    },
+    onError: () => toast(t.failed, 'error'),
+  })
+  const remove = useMutation({
+    mutationFn: () => removeAssistantKey(),
+    onSuccess: async () => {
+      setReplacing(false)
+      await qc.invalidateQueries({ queryKey: assistantKeys.key })
+      toast(t.removed, 'success')
+    },
+    onError: () => toast(t.failed, 'error'),
+  })
+
+  if (!status.set) {
+    return (
+      <StatusCard icon={Bot} tone="muted" title={t.title} hint={t.hint} steps={t.steps}>
+        <KeyForm model={status.model} />
+      </StatusCard>
+    )
+  }
+  if (replacing) {
+    return (
+      <StatusCard icon={Bot} tone="muted" title={t.replace}>
+        <KeyForm model={status.model} onCancel={() => setReplacing(false)} />
+      </StatusCard>
+    )
+  }
+  return (
+    <StatusCard icon={Bot} tone="on" title={t.on} hint={t.onHint(status.last4 ?? '')}>
+      <ModelPicker value={status.model} onChange={(m) => model.mutate(m)} />
+      {telegramLinked === false && (
+        <Link className={s.pushPrimary} to="/settings/notifications">
+          <MessageCircle size={16} aria-hidden /> {t.linkTelegram}
+        </Link>
+      )}
+      <button type="button" className={s.pushSecondary} onClick={() => setReplacing(true)}>
+        {t.replace}
+      </button>
+      <button type="button" className={s.pushSecondary} onClick={() => remove.mutate()} disabled={remove.isPending}>
+        {t.remove}
+      </button>
+    </StatusCard>
+  )
+}
+
+export function AssistantPage() {
+  const t = useCoreT().settings
+  const key = useQuery({ queryKey: assistantKeys.key, queryFn: fetchAssistantKey })
+  const telegram = useQuery({ queryKey: notificationKeys.telegram, queryFn: fetchTelegram })
+  return (
+    <SettingsSubpage title={t.assistant} description={t.assistantSub}>
+      {key.data ? (
+        <AssistantCard status={key.data} telegramLinked={telegram.data ? telegram.data.linked : null} />
+      ) : (
+        <StatusSkeleton />
+      )}
+    </SettingsSubpage>
+  )
+}

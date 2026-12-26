@@ -8,6 +8,7 @@ import { AuthPage } from '@/pages/auth'
 import { HomePage } from '@/pages/home'
 import {
   AboutPage,
+  AssistantPage,
   NotificationsPage,
   InspirationsPage,
   PreferencesPage,
@@ -52,6 +53,7 @@ export function buildRoutes(modules: ModuleManifest[]): RouteObject[] {
                 { path: 'preferences', element: <PreferencesPage /> },
                 { path: 'inspirations', element: <InspirationsPage /> },
                 { path: 'notifications', element: <NotificationsPage /> },
+                { path: 'assistant', element: <AssistantPage /> },
                 { path: 'about', element: <AboutPage /> },
               ],
             },

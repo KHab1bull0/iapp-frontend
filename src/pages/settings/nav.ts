@@ -1,4 +1,4 @@
-import { Bell, Info, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
+import { Bell, Bot, Info, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import type { ModuleManifest } from '@/core/modules/types'
 import { localize, type Lang } from '@/core/i18n'
 import { coreMessages } from '@/core/i18n/messages'
@@ -47,6 +47,7 @@ export function settingsNav(modules: ModuleManifest[], lang: Lang): SettingsNavG
         { label: t.preferences, description: t.preferencesDesc, to: '/settings/preferences', icon: SlidersHorizontal },
         { label: t.inspirations, description: t.inspirationsDesc, to: '/settings/inspirations', icon: Sparkles },
         { label: t.notifications, description: t.notificationsDesc, to: '/settings/notifications', icon: Bell },
+        { label: t.assistant, description: t.assistantDesc, to: '/settings/assistant', icon: Bot },
         { label: t.about, description: t.aboutDesc, to: '/settings/about', icon: Info },
       ],
     },
