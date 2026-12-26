@@ -26,6 +26,7 @@ import {
   removeTelegramBot,
   sendTest,
   setTelegramBot,
+  setTelegramEnabled,
   updateSettings,
   type NotificationSettings,
   type PushDevice,
@@ -235,6 +236,11 @@ function TelegramCard({ status }: { status: TelegramStatus }) {
     },
     onError: () => toast(t.telegramFailed, 'error'),
   })
+  const toggle = useMutation({
+    mutationFn: (enabled: boolean) => setTelegramEnabled(enabled),
+    onSuccess: (next) => qc.setQueryData(notificationKeys.telegram, next),
+    onError: () => toast(t.telegramFailed, 'error'),
+  })
   const test = useMutation({
     mutationFn: () => sendTest(),
     onSuccess: () => toast(t.telegramSent, 'success'),
@@ -295,10 +301,26 @@ function TelegramCard({ status }: { status: TelegramStatus }) {
   }
   if (status.linked) {
     return (
-      <StatusCard icon={MessageCircle} tone="on" title={t.telegramOn} hint={t.telegramOnHint(status.bot)}>
-        <button type="button" className={s.pushSecondary} onClick={() => test.mutate()} disabled={test.isPending}>
-          <Send size={16} aria-hidden /> {test.isPending ? t.testing : t.telegramTest}
-        </button>
+      <StatusCard
+        icon={MessageCircle}
+        tone={status.enabled ? 'on' : 'muted'}
+        title={status.enabled ? t.telegramOn : t.telegramPaused}
+        hint={status.enabled ? t.telegramOnHint(status.bot) : t.telegramPausedHint(status.bot)}
+      >
+        <div className={s.telegramToggle}>
+          <span>{t.telegramSend}</span>
+          <Switch
+            checked={status.enabled}
+            label={t.telegramSend}
+            disabled={toggle.isPending}
+            onChange={(next) => toggle.mutate(next)}
+          />
+        </div>
+        {status.enabled && (
+          <button type="button" className={s.pushSecondary} onClick={() => test.mutate()} disabled={test.isPending}>
+            <Send size={16} aria-hidden /> {test.isPending ? t.testing : t.telegramTest}
+          </button>
+        )}
         {removeBtn}
       </StatusCard>
     )

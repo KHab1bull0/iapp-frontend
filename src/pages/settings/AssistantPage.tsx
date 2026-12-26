@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, MessageCircle } from 'lucide-react'
@@ -13,7 +14,6 @@ import {
   type AssistantModel,
 } from '@/core/assistant/api'
 import { fetchTelegram, notificationKeys } from '@/core/notifications/api'
-import { SegmentedControl } from '@/core/components/ui/SegmentedControl'
 import { toast } from '@/core/components/ui/toast'
 import { useCoreT } from '@/core/i18n/useCoreT'
 import { useLang } from '@/core/i18n'
@@ -22,17 +22,24 @@ import { SettingsSubpage } from './SettingsSubpage'
 import { StatusCard, StatusSkeleton } from './StatusCard'
 import s from './settings.module.scss'
 
+/** A list that opens downwards: the names don't fit side by side on a phone. */
 function ModelPicker({ value, onChange }: { value: AssistantModel; onChange: (m: AssistantModel) => void }) {
   const t = useCoreT().assistant
   return (
-    <SegmentedControl
-      label={t.model}
-      value={value}
-      onChange={onChange}
-      stretch
-      size="sm"
-      options={ASSISTANT_MODELS.map((m) => ({ value: m, label: t.models[m] }))}
-    />
+    <div className={clsx(s.inputWrap, s.modelPick)}>
+      <select
+        className={s.input}
+        aria-label={t.model}
+        value={value}
+        onChange={(e) => onChange(e.target.value as AssistantModel)}
+      >
+        {ASSISTANT_MODELS.map((m) => (
+          <option key={m} value={m}>
+            {t.models[m]}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }
 

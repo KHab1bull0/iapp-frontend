@@ -49,7 +49,7 @@ describe('AssistantPage', () => {
     fireEvent.change(screen.getByLabelText('Anthropic API key'), {
       target: { value: ' sk-ant-api03-xyz ' },
     })
-    fireEvent.click(screen.getByRole('radio', { name: /Opus/ }))
+    fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'claude-opus-5-6' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.setAssistantKey).toHaveBeenCalledWith('sk-ant-api03-xyz', 'claude-opus-5-6'))
   })
@@ -75,7 +75,7 @@ describe('AssistantPage', () => {
     expect(await screen.findByText(/…AbCd/)).toBeTruthy()
     expect(screen.queryByLabelText('Anthropic API key')).toBeNull()
 
-    fireEvent.click(screen.getByRole('radio', { name: /Sonnet/ }))
+    fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'claude-sonnet-5-6' } })
     await waitFor(() => expect(api.setAssistantModel).toHaveBeenCalledWith('claude-sonnet-5-6'))
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove the key' }))

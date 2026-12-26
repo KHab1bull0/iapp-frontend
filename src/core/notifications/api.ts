@@ -40,10 +40,14 @@ export const notificationKeys = {
   telegramLink: ['notifications', 'telegram', 'link'] as const,
 }
 
-/** bot: the user's own bot's @username (null: none yet); linked: their chat gets every notification. */
+/**
+ * bot: the user's own bot's @username (null: none yet); linked: their chat is
+ * connected; enabled: notifications go there (off keeps the bot and the chat).
+ */
 export interface TelegramStatus {
   bot: string | null
   linked: boolean
+  enabled: boolean
 }
 
 export async function fetchTelegram(): Promise<TelegramStatus> {
@@ -60,6 +64,12 @@ export async function createTelegramLink(): Promise<{ url: string }> {
 /** The user's bot, from its @BotFather token; the server checks it with Telegram (400 errors.telegram_token_invalid). */
 export async function setTelegramBot(token: string): Promise<TelegramStatus> {
   const { data } = await api.put<TelegramStatus>('/notifications/telegram', { token })
+  return data
+}
+
+/** Notifications to Telegram on or off; the bot and the chat stay. */
+export async function setTelegramEnabled(enabled: boolean): Promise<TelegramStatus> {
+  const { data } = await api.patch<TelegramStatus>('/notifications/telegram', { enabled })
   return data
 }
 

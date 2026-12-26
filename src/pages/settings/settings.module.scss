@@ -524,6 +524,18 @@ a.pushPrimary { text-decoration: none; }
 
 .linkDisabled { opacity: 0.5; pointer-events: none; }
 
+// Sending to Telegram on/off: the words, the switch at the end, across the card.
+.telegramToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+// The assistant's model: a list across the card, on its own line.
+.modelPick { width: 100%; }
+
 // The bot token: the field across the card, the error, then Save.
 .telegramForm {
   display: flex;
