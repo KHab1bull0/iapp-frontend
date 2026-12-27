@@ -14,7 +14,7 @@ export interface AssistantKey {
 export const assistantKeys = {
   key: ['assistant', 'key'] as const,
   voiceKey: ['assistant', 'voice-key'] as const,
-  instructions: ['assistant', 'instructions'] as const,
+  settings: ['assistant', 'settings'] as const,
 }
 
 /** How long the user's own instructions may be; the server keeps the same. */
@@ -61,14 +61,23 @@ export async function removeVoiceKey(): Promise<void> {
   await api.delete('/assistant/voice-key')
 }
 
-/** The user's own instructions to the assistant ('' when none). */
-export async function fetchInstructions(): Promise<string> {
-  const { data } = await api.get<{ text: string }>('/assistant/instructions')
-  return data.text
+/**
+ * The assistant on/off (the keys stay), voice notes on/off (none sent to
+ * VoiceLab, none paid for), and the user's own instructions.
+ */
+export interface AssistantSettings {
+  enabled: boolean
+  voiceEnabled: boolean
+  instructions: string
 }
 
-/** Empty text removes them. */
-export async function saveInstructions(text: string): Promise<string> {
-  const { data } = await api.put<{ text: string }>('/assistant/instructions', { text })
-  return data.text
+export async function fetchAssistantSettings(): Promise<AssistantSettings> {
+  const { data } = await api.get<AssistantSettings>('/assistant/settings')
+  return data
+}
+
+/** What is left out stays; empty instructions remove them. */
+export async function updateAssistantSettings(patch: Partial<AssistantSettings>): Promise<AssistantSettings> {
+  const { data } = await api.patch<AssistantSettings>('/assistant/settings', patch)
+  return data
 }

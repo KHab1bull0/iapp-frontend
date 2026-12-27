@@ -577,6 +577,28 @@ a.pushPrimary { text-decoration: none; }
   font-size: var(--fs-meta);
 }
 
+// The assistant's settings sheet: a section each (key, instructions), buttons in a row.
+.sheetSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  // No icon column here: the steps start at the edge.
+  .pushSteps { padding-left: 20px; }
+
+  & + & {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 // The assistant's model: a list across the card, on its own line.
 .modelPick { width: 100%; }
 
