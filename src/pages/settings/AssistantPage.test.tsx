@@ -7,10 +7,17 @@ import { AssistantPage } from './AssistantPage'
 
 const api = vi.hoisted(() => ({
   ASSISTANT_MODELS: ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'],
-  assistantKeys: { key: ['assistant', 'key'], voiceKey: ['assistant', 'voice-key'] },
+  assistantKeys: {
+    key: ['assistant', 'key'],
+    voiceKey: ['assistant', 'voice-key'],
+    instructions: ['assistant', 'instructions'],
+  },
   fetchVoiceKey: vi.fn(),
   setVoiceKey: vi.fn(),
   removeVoiceKey: vi.fn(),
+  INSTRUCTIONS_MAX: 2000,
+  fetchInstructions: vi.fn(),
+  saveInstructions: vi.fn(),
   fetchAssistantKey: vi.fn(),
   setAssistantKey: vi.fn(),
   setAssistantModel: vi.fn(),
@@ -43,6 +50,7 @@ describe('AssistantPage', () => {
     vi.clearAllMocks()
     api.fetchAssistantKey.mockResolvedValue(NONE)
     api.fetchVoiceKey.mockResolvedValue({ set: false, last4: null })
+    api.fetchInstructions.mockResolvedValue('')
     notifications.fetchTelegram.mockResolvedValue({ bot: 'my_bot', linked: true })
   })
 
@@ -116,5 +124,28 @@ describe('AssistantPage', () => {
     fireEvent.change(await screen.findByLabelText('VoiceLab API key'), { target: { value: 'vlk_bad' } })
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!)
     expect((await screen.findByRole('alert')).textContent).toBe("VoiceLab didn't accept this key")
+  })
+
+  test('my instructions: an example adds its line, and Save keeps the text', async () => {
+    api.fetchAssistantKey.mockResolvedValue(SET)
+    api.fetchInstructions.mockResolvedValue('Menga qisqa yoz')
+    api.saveInstructions.mockImplementation(async (text: string) => text)
+    renderPage()
+    const area = (await screen.findByLabelText('Instructions for the agent')) as HTMLTextAreaElement
+    await waitFor(() => expect(area.value).toBe('Menga qisqa yoz'))
+    fireEvent.click(screen.getByRole('button', { name: /Taxis and buses/ }))
+    expect(area.value).toBe('Menga qisqa yoz\nTaxis and buses always go to Transport')
+    expect(screen.getByText(/\/ 2000/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Save instructions' }))
+    await waitFor(() =>
+      expect(api.saveInstructions).toHaveBeenCalledWith('Menga qisqa yoz\nTaxis and buses always go to Transport'),
+    )
+    expect(await screen.findByText('Instructions saved')).toBeTruthy()
+  })
+
+  test('no key yet: no instructions card', async () => {
+    renderPage()
+    await screen.findByLabelText('Anthropic API key')
+    expect(screen.queryByLabelText('Instructions for the agent')).toBeNull()
   })
 })

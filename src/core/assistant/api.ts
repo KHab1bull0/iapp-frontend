@@ -14,7 +14,11 @@ export interface AssistantKey {
 export const assistantKeys = {
   key: ['assistant', 'key'] as const,
   voiceKey: ['assistant', 'voice-key'] as const,
+  instructions: ['assistant', 'instructions'] as const,
 }
+
+/** How long the user's own instructions may be; the server keeps the same. */
+export const INSTRUCTIONS_MAX = 2000
 
 /** The user's own VoiceLab key, for voice notes to the bot; only its last four are shown. */
 export interface VoiceKey {
@@ -55,4 +59,16 @@ export async function setVoiceKey(key: string): Promise<VoiceKey> {
 
 export async function removeVoiceKey(): Promise<void> {
   await api.delete('/assistant/voice-key')
+}
+
+/** The user's own instructions to the assistant ('' when none). */
+export async function fetchInstructions(): Promise<string> {
+  const { data } = await api.get<{ text: string }>('/assistant/instructions')
+  return data.text
+}
+
+/** Empty text removes them. */
+export async function saveInstructions(text: string): Promise<string> {
+  const { data } = await api.put<{ text: string }>('/assistant/instructions', { text })
+  return data.text
 }

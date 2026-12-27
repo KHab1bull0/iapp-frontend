@@ -533,6 +533,50 @@ a.pushPrimary { text-decoration: none; }
   width: 100%;
 }
 
+// The agent's own instructions: a tall field, examples that add a line, the count.
+.instructionsArea {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg-strong);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  resize: vertical;
+
+  &:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.example {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { border-color: var(--border-strong); color: var(--fg-strong); }
+}
+
+.counter {
+  align-self: flex-end;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+}
+
 // The assistant's model: a list across the card, on its own line.
 .modelPick { width: 100%; }
 

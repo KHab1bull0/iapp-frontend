@@ -2,10 +2,13 @@ import { useState } from 'react'
 import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, MessageCircle, Mic } from 'lucide-react'
+import { Bot, MessageCircle, Mic, NotebookPen } from 'lucide-react'
 import {
   ASSISTANT_MODELS,
+  INSTRUCTIONS_MAX,
   assistantKeys,
+  fetchInstructions,
+  saveInstructions,
   fetchAssistantKey,
   fetchVoiceKey,
   removeAssistantKey,
@@ -244,17 +247,82 @@ function VoiceCard({ status }: { status: VoiceKey }) {
   )
 }
 
+/**
+ * The user's own instructions to their agent: free text under the app's
+ * rules, with a few examples that add their line on a tap.
+ */
+function InstructionsCard({ saved }: { saved: string }) {
+  const t = useCoreT().assistant
+  const qc = useQueryClient()
+  // Mounted once the saved text is loaded (see AssistantPage), so it starts from it.
+  const [text, setText] = useState(saved)
+  const save = useMutation({
+    mutationFn: () => saveInstructions(text.trim()),
+    onSuccess: (next) => {
+      qc.setQueryData(assistantKeys.instructions, next)
+      toast(t.instructionsSaved, 'success')
+    },
+    onError: () => toast(t.failed, 'error'),
+  })
+  const add = (line: string) =>
+    setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n${line}` : line).slice(0, INSTRUCTIONS_MAX))
+
+  return (
+    <StatusCard icon={NotebookPen} tone="muted" title={t.instructions} hint={t.instructionsHint}>
+      <form
+        className={s.telegramForm}
+        onSubmit={(e) => {
+          e.preventDefault()
+          save.mutate()
+        }}
+      >
+        <textarea
+          className={s.instructionsArea}
+          aria-label={t.instructionsLabel}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={INSTRUCTIONS_MAX}
+          rows={5}
+        />
+        <div className={s.examples}>
+          {t.instructionsExamples.map((ex) => (
+            <button key={ex} type="button" className={s.example} onClick={() => add(ex)}>
+              + {ex}
+            </button>
+          ))}
+        </div>
+        <div className={s.counter}>
+          {text.length} / {INSTRUCTIONS_MAX}
+        </div>
+        <button
+          type="submit"
+          className={s.pushPrimary}
+          disabled={save.isPending || text.trim() === saved.trim()}
+        >
+          {t.instructionsSave}
+        </button>
+      </form>
+    </StatusCard>
+  )
+}
+
 export function AssistantPage() {
   const t = useCoreT().settings
   const key = useQuery({ queryKey: assistantKeys.key, queryFn: fetchAssistantKey })
   const telegram = useQuery({ queryKey: notificationKeys.telegram, queryFn: fetchTelegram })
   // Voice notes go to the assistant, so they matter once it is on.
   const voice = useQuery({ queryKey: assistantKeys.voiceKey, queryFn: fetchVoiceKey, enabled: !!key.data?.set })
+  const instructions = useQuery({
+    queryKey: assistantKeys.instructions,
+    queryFn: fetchInstructions,
+    enabled: !!key.data?.set,
+  })
   return (
     <SettingsSubpage title={t.assistant} description={t.assistantSub}>
       {key.data ? (
         <>
           <AssistantCard status={key.data} telegramLinked={telegram.data ? telegram.data.linked : null} />
+          {key.data.set && instructions.data !== undefined && <InstructionsCard saved={instructions.data} />}
           {key.data.set && voice.data && <VoiceCard status={voice.data} />}
         </>
       ) : (
