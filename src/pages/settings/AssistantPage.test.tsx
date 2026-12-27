@@ -7,7 +7,10 @@ import { AssistantPage } from './AssistantPage'
 
 const api = vi.hoisted(() => ({
   ASSISTANT_MODELS: ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'],
-  assistantKeys: { key: ['assistant', 'key'] },
+  assistantKeys: { key: ['assistant', 'key'], voiceKey: ['assistant', 'voice-key'] },
+  fetchVoiceKey: vi.fn(),
+  setVoiceKey: vi.fn(),
+  removeVoiceKey: vi.fn(),
   fetchAssistantKey: vi.fn(),
   setAssistantKey: vi.fn(),
   setAssistantModel: vi.fn(),
@@ -39,6 +42,7 @@ describe('AssistantPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     api.fetchAssistantKey.mockResolvedValue(NONE)
+    api.fetchVoiceKey.mockResolvedValue({ set: false, last4: null })
     notifications.fetchTelegram.mockResolvedValue({ bot: 'my_bot', linked: true })
   })
 
@@ -88,5 +92,29 @@ describe('AssistantPage', () => {
     renderPage()
     const link = await screen.findByRole('link', { name: /Link Telegram/ })
     expect(link.getAttribute('href')).toBe('/settings/notifications')
+  })
+
+  test('voice notes: the VoiceLab key is saved, then only its last four show and it can be removed', async () => {
+    api.fetchAssistantKey.mockResolvedValue(SET)
+    api.setVoiceKey.mockResolvedValue({ set: true, last4: 'WxYz' })
+    api.removeVoiceKey.mockResolvedValue(undefined)
+    renderPage()
+    expect(await screen.findByText(/voicelab\.uz/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('VoiceLab API key'), { target: { value: ' vlk_live_abc ' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!)
+    await waitFor(() => expect(api.setVoiceKey).toHaveBeenCalledWith('vlk_live_abc'))
+    expect(await screen.findByText(/…WxYz/)).toBeTruthy()
+    expect(screen.queryByLabelText('VoiceLab API key')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the VoiceLab key' }))
+    await waitFor(() => expect(api.removeVoiceKey).toHaveBeenCalled())
+  })
+
+  test('a VoiceLab key it refuses says so', async () => {
+    api.fetchAssistantKey.mockResolvedValue(SET)
+    api.setVoiceKey.mockRejectedValue({ response: { status: 400, data: { message: 'errors.voice_key_invalid' } } })
+    renderPage()
+    fireEvent.change(await screen.findByLabelText('VoiceLab API key'), { target: { value: 'vlk_bad' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!)
+    expect((await screen.findByRole('alert')).textContent).toBe("VoiceLab didn't accept this key")
   })
 })

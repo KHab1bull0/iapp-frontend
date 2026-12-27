@@ -2,15 +2,19 @@ import { useState } from 'react'
 import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, MessageCircle } from 'lucide-react'
+import { Bot, MessageCircle, Mic } from 'lucide-react'
 import {
   ASSISTANT_MODELS,
   assistantKeys,
   fetchAssistantKey,
+  fetchVoiceKey,
   removeAssistantKey,
+  removeVoiceKey,
   setAssistantKey,
   setAssistantModel,
+  setVoiceKey,
   type AssistantKey,
+  type VoiceKey,
   type AssistantModel,
 } from '@/core/assistant/api'
 import { fetchTelegram, notificationKeys } from '@/core/notifications/api'
@@ -164,14 +168,95 @@ function AssistantCard({ status, telegramLinked }: { status: AssistantKey; teleg
   )
 }
 
+/**
+ * Voice notes to the bot, heard by VoiceLab on the user's own key (BYOK):
+ * with none yet, how to get one and its field; with one, its last four.
+ */
+function VoiceCard({ status }: { status: VoiceKey }) {
+  const t = useCoreT().assistant
+  const { lang } = useLang()
+  const qc = useQueryClient()
+  const [key, setKey] = useState('')
+  const [error, setError] = useState('')
+  const save = useMutation({
+    mutationFn: () => setVoiceKey(key.trim()),
+    onSuccess: (next) => {
+      setKey('')
+      qc.setQueryData(assistantKeys.voiceKey, next)
+    },
+    onError: (err) => setError(apiErrorText(err, lang)),
+  })
+  const remove = useMutation({
+    mutationFn: () => removeVoiceKey(),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: assistantKeys.voiceKey })
+      toast(t.removed, 'success')
+    },
+    onError: () => toast(t.failed, 'error'),
+  })
+
+  if (status.set) {
+    return (
+      <StatusCard icon={Mic} tone="on" title={t.voiceOn} hint={t.voiceOnHint(status.last4 ?? '')}>
+        <button type="button" className={s.pushSecondary} onClick={() => remove.mutate()} disabled={remove.isPending}>
+          {t.voiceRemove}
+        </button>
+      </StatusCard>
+    )
+  }
+  return (
+    <StatusCard icon={Mic} tone="muted" title={t.voice} hint={t.voiceHint} steps={t.voiceSteps}>
+      <form
+        className={s.telegramForm}
+        onSubmit={(e) => {
+          e.preventDefault()
+          setError('')
+          save.mutate()
+        }}
+      >
+        <div className={s.inputWrap}>
+          <input
+            className={s.input}
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="vlk_live_…"
+            aria-label={t.voiceKeyLabel}
+            value={key}
+            onChange={(e) => {
+              setKey(e.target.value)
+              setError('')
+            }}
+            maxLength={240}
+          />
+        </div>
+        {error && (
+          <div className={s.formError} role="alert">
+            {error}
+          </div>
+        )}
+        <div className={s.rowSub}>{t.keyNote}</div>
+        <button type="submit" className={s.pushPrimary} disabled={!key.trim() || save.isPending}>
+          {save.isPending ? t.saving : t.save}
+        </button>
+      </form>
+    </StatusCard>
+  )
+}
+
 export function AssistantPage() {
   const t = useCoreT().settings
   const key = useQuery({ queryKey: assistantKeys.key, queryFn: fetchAssistantKey })
   const telegram = useQuery({ queryKey: notificationKeys.telegram, queryFn: fetchTelegram })
+  // Voice notes go to the assistant, so they matter once it is on.
+  const voice = useQuery({ queryKey: assistantKeys.voiceKey, queryFn: fetchVoiceKey, enabled: !!key.data?.set })
   return (
     <SettingsSubpage title={t.assistant} description={t.assistantSub}>
       {key.data ? (
-        <AssistantCard status={key.data} telegramLinked={telegram.data ? telegram.data.linked : null} />
+        <>
+          <AssistantCard status={key.data} telegramLinked={telegram.data ? telegram.data.linked : null} />
+          {key.data.set && voice.data && <VoiceCard status={voice.data} />}
+        </>
       ) : (
         <StatusSkeleton />
       )}

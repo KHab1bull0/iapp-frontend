@@ -13,6 +13,13 @@ export interface AssistantKey {
 
 export const assistantKeys = {
   key: ['assistant', 'key'] as const,
+  voiceKey: ['assistant', 'voice-key'] as const,
+}
+
+/** The user's own VoiceLab key, for voice notes to the bot; only its last four are shown. */
+export interface VoiceKey {
+  set: boolean
+  last4: string | null
 }
 
 export async function fetchAssistantKey(): Promise<AssistantKey> {
@@ -33,4 +40,19 @@ export async function setAssistantModel(model: AssistantModel): Promise<Assistan
 
 export async function removeAssistantKey(): Promise<void> {
   await api.delete('/assistant/key')
+}
+
+export async function fetchVoiceKey(): Promise<VoiceKey> {
+  const { data } = await api.get<VoiceKey>('/assistant/voice-key')
+  return data
+}
+
+/** Checked with VoiceLab first (400 errors.voice_key_invalid, 503 errors.voice_unreachable). */
+export async function setVoiceKey(key: string): Promise<VoiceKey> {
+  const { data } = await api.put<VoiceKey>('/assistant/voice-key', { key })
+  return data
+}
+
+export async function removeVoiceKey(): Promise<void> {
+  await api.delete('/assistant/voice-key')
 }
