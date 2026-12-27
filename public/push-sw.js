@@ -30,7 +30,7 @@ self.addEventListener('push', (event) => {
   // Always show something. A push the worker swallows without a notification
   // counts against the site, and Safari revokes the subscription for it.
   event.waitUntil(
-    self.registration.showNotification(data.title || 'IAPP', {
+    self.registration.showNotification(data.title || 'Eslatma', {
       body: data.body || '',
       tag: data.tag || undefined,
       // The same tag replaces the earlier notification; renotify still buzzes,
