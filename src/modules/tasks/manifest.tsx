@@ -1,7 +1,7 @@
 import { CalendarCheck, CircleCheck, ListChecks, ListTodo } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import type { ModuleManifest } from '@/core/modules/types'
-import { TasksHomeCard } from './TasksHomeCard'
+import { TasksHomeCards } from './TasksHomeCards'
 import { useDueCount } from './useDueCount'
 import { AllTasksPage, PrayersPage, ReviewPage, TaskDetailPage, TaskFormPage, TaskSettingsPage, TodayPage } from './pages/lazy'
 import { TaskDialog } from './components/TaskDialog'
@@ -40,7 +40,7 @@ export const tasks: ModuleManifest = {
     // One task in full (opened from a row): its details and its record.
     { path: ':id', element: <TaskDetailPage /> },
   ],
-  homeCard: TasksHomeCard,
+  homeCard: TasksHomeCards,
   settingsPath: '/tasks/settings',
   quickAdd: [{ id: 'tasks.task', label: { uz: 'Vazifa', en: 'Task' }, icon: CircleCheck, to: '/tasks/new', Editor: TaskDialog }],
 }

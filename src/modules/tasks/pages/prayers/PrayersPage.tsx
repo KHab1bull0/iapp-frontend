@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Moon, RefreshCw } from 'lucide-react'
+import { RefreshCw, Sunrise } from 'lucide-react'
 import { BackButton } from '@/core/components/BackButton'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { SegmentedControl } from '@/core/components/ui/SegmentedControl'
@@ -118,7 +118,7 @@ export function PrayersPage() {
   } else if (settings.data && !on) {
     body = (
       <EmptyState
-        icon={Moon}
+        icon={Sunrise}
         title={m.off}
         description={m.offSub}
         action={{ label: m.turnOn, onClick: () => turnOn.mutate() }}

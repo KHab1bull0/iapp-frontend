@@ -243,6 +243,11 @@ export const tasksMessages = defineMessages(
         trackSub: "Bugun sahifasida besh mahal namozni belgilash va statistikasi",
         open: "Statistikani ochish",
       },
+      home: {
+        open: 'Namozni ochish',
+        progress: (n: number, all: number) => `Bugun ${all} tadan ${n} tasi o'qildi`,
+        week: (prayed: number, missed: number) => `7 kun: ${prayed} o'qildi · ${missed} o'qilmadi`,
+      },
     },
   },
   {
@@ -478,6 +483,11 @@ export const tasksMessages = defineMessages(
         track: 'Track prayers',
         trackSub: 'Mark the five daily prayers on Today, with their statistics',
         open: 'Open statistics',
+      },
+      home: {
+        open: 'Open prayers',
+        progress: (n: number, all: number) => `${n} of ${all} prayed today`,
+        week: (prayed: number, missed: number) => `Last 7 days: ${prayed} prayed · ${missed} missed`,
       },
     },
   },

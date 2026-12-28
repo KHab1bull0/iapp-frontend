@@ -235,3 +235,13 @@
 
   &:hover { background: var(--row-hover); }
 }
+
+// The report's card.
+.ringText { font-size: var(--fs-caption); }
+
+.weekLine {
+  margin-top: 10px;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+}
