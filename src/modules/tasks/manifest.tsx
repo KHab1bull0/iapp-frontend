@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom'
 import type { ModuleManifest } from '@/core/modules/types'
 import { TasksHomeCard } from './TasksHomeCard'
 import { useDueCount } from './useDueCount'
-import { AllTasksPage, ReviewPage, TaskDetailPage, TaskFormPage, TaskSettingsPage, TodayPage } from './pages/lazy'
+import { AllTasksPage, PrayersPage, ReviewPage, TaskDetailPage, TaskFormPage, TaskSettingsPage, TodayPage } from './pages/lazy'
 import { TaskDialog } from './components/TaskDialog'
 import { prefetchAll, prefetchToday } from './prefetch'
 
@@ -28,6 +28,8 @@ export const tasks: ModuleManifest = {
     { path: 'all', element: <AllTasksPage /> },
     // Opened from Stats' entry card and the Sunday notification; not a tab of its own.
     { path: 'review', element: <ReviewPage /> },
+    // The five daily prayers' counts and days: from Today's prayers card and Tasks settings.
+    { path: 'prayers', element: <PrayersPage /> },
     // The gear in the bottom nav and Settings → Modules: the groups, for now.
     { path: 'settings', element: <TaskSettingsPage /> },
   ],

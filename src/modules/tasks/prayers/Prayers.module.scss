@@ -1,0 +1,237 @@
+@use '@/core/styles/variables' as *;
+@use '@/core/styles/mixins' as *;
+
+.card {
+  @include card;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title { @include card-title; }
+
+.count {
+  margin-right: auto;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  text-decoration: none;
+
+  &:hover { color: var(--fg-strong); }
+}
+
+// Five across, each the same width, on every screen.
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.prayer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color $t-fast, background $t-fast;
+
+  &:hover { border-color: var(--border-strong); }
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.prayed {
+  border-color: var(--success-fill);
+  background: var(--success-soft);
+
+  .time { color: var(--success); font-weight: 600; }
+}
+
+.missed .time { color: var(--danger); }
+
+.compact {
+  gap: 4px;
+
+  .prayer { padding: 6px 2px; }
+}
+
+// The time sheet.
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeInput {
+  @include field-base;
+  font-size: var(--fs-title);
+  font-variant-numeric: tabular-nums;
+
+  &:focus { @include field-focus; }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+
+  > * { flex: 1; }
+}
+
+.primary { @include btn-action-primary; }
+.secondary { @include btn-action-secondary; }
+
+// The Prayers page.
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.since {
+  margin-top: -8px;
+  padding: 0 4px;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+}
+
+.rows,
+.days {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows { gap: 10px; }
+
+.row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.rowName {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--danger-soft);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success-fill);
+}
+
+.rowNums {
+  display: inline-flex;
+  gap: 10px;
+  min-width: 56px;
+  justify-content: flex-end;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.good { color: var(--success); font-weight: 600; }
+.bad { color: var(--danger); font-weight: 600; }
+
+.days { gap: 12px; }
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  & + & {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.dayName {
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+}
+
+// Tasks settings → Prayers.
+.settingRow,
+.settingLink {
+  @include row;
+
+  & + & { border-top: 1px solid var(--border); }
+}
+
+.settingRow {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settingText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settingTitle {
+  color: var(--fg-strong);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+
+.settingSub {
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+}
+
+.settingLink {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  color: var(--fg);
+  font-size: var(--fs-ui);
+  text-decoration: none;
+
+  &:hover { background: var(--row-hover); }
+}

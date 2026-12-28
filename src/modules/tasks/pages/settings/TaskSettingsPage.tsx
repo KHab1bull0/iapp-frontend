@@ -18,6 +18,7 @@ import {
 import { tasksKeys } from '@/modules/tasks/api/tasks'
 import { LoadingLabel } from '@/modules/tasks/components/skeletons'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { PrayerSettingsSection } from '@/modules/tasks/prayers/PrayerSettings'
 import shell from '@/pages/settings/settings.module.scss'
 import p from '../TasksPages.module.scss'
 import s from './TaskSettingsPage.module.scss'
@@ -286,6 +287,8 @@ export function TaskSettingsPage() {
           <AddGroupRow groups={groups} />
         </div>
       </section>
+
+      <PrayerSettingsSection />
     </div>
   )
 }

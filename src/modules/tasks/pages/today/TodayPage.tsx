@@ -31,6 +31,7 @@ import { useCompleteTask } from '@/modules/tasks/useCompleteTask'
 import { AmountSheet } from '@/modules/tasks/components/AmountSheet'
 import { amountLabel, lineLabel } from '@/modules/tasks/lib/amount'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { PrayerCard } from '@/modules/tasks/prayers/PrayerCard'
 import s from '../TasksPages.module.scss'
 import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
 
@@ -222,6 +223,7 @@ export function TodayPage() {
           </aside>
 
           <div className={s.main}>
+          <PrayerCard today={today} />
 
           {view === 'list' && all > 0 && (
             // To do, then done: each in group order, one box to tick per line.
