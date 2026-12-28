@@ -329,11 +329,14 @@ function VoiceSheet({
 /** A switch with its words, across the card. */
 function Toggle({
   label,
+  text,
   checked,
   disabled,
   onChange,
 }: {
   label: string
+  /** The words beside it; "On" when left out. */
+  text?: string
   checked: boolean
   disabled: boolean
   onChange: (next: boolean) => void
@@ -341,7 +344,7 @@ function Toggle({
   const t = useCoreT().assistant
   return (
     <div className={s.telegramToggle}>
-      <span>{t.onLabel}</span>
+      <span>{text ?? t.onLabel}</span>
       <Switch checked={checked} label={label} disabled={disabled} onChange={onChange} />
     </div>
   )
@@ -431,6 +434,14 @@ export function AssistantPage() {
           disabled={!voiceReady || toggle.isPending}
           onChange={(voiceEnabled) => toggle.mutate({ voiceEnabled })}
         />
+        <Toggle
+          label={t.voiceRepliesLabel}
+          text={t.voiceRepliesLabel}
+          checked={voiceOn && prefs.voiceReplies}
+          disabled={!voiceOn || toggle.isPending}
+          onChange={(voiceReplies) => toggle.mutate({ voiceReplies })}
+        />
+        <div className={clsx(s.rowSub, s.toggleHint)}>{t.voiceRepliesHint}</div>
         <ConfigureButton label={t.configureVoice} onClick={() => setSheet('voice')} disabled={!ai.set} />
       </StatusCard>
 

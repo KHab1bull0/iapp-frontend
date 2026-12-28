@@ -68,6 +68,8 @@ export async function removeVoiceKey(): Promise<void> {
 export interface AssistantSettings {
   enabled: boolean
   voiceEnabled: boolean
+  /** A voice note is also answered by voice (VoiceLab bills each letter). */
+  voiceReplies: boolean
   instructions: string
 }
 

@@ -577,6 +577,9 @@ a.pushPrimary { text-decoration: none; }
   font-size: var(--fs-meta);
 }
 
+// What a switch above it does, under it and across the card.
+.toggleHint { width: 100%; margin-top: -4px; }
+
 // The assistant's settings sheet: a section each (key, instructions), buttons in a row.
 .sheetSection {
   display: flex;

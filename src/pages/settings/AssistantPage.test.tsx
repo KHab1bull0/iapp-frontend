@@ -33,7 +33,7 @@ vi.mock('@/core/notifications/api', () => notifications)
 
 const NONE = { set: false, last4: null, model: 'claude-haiku-5-5' }
 const SET = { set: true, last4: 'AbCd', model: 'claude-haiku-5-5' }
-const ON = { enabled: true, voiceEnabled: true, instructions: '' }
+const ON = { enabled: true, voiceEnabled: true, voiceReplies: false, instructions: '' }
 
 function renderPage() {
   return render(
@@ -188,5 +188,24 @@ describe('AssistantPage', () => {
     await openVoice()
     fireEvent.click(await screen.findByRole('button', { name: 'Remove the VoiceLab key' }))
     await waitFor(() => expect(api.removeVoiceKey).toHaveBeenCalled())
+  })
+
+  test('spoken replies: off by default, switched on under voice notes once voice works', async () => {
+    api.fetchAssistantKey.mockResolvedValue(SET)
+    api.fetchVoiceKey.mockResolvedValue({ set: true, last4: 'WxYz' })
+    renderPage()
+    const toggle = await screen.findByRole('switch', { name: 'Spoken replies' })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByText(/bills each letter/)).toBeTruthy()
+    fireEvent.click(toggle)
+    await waitFor(() => expect(api.updateAssistantSettings).toHaveBeenCalledWith({ voiceReplies: true }))
+  })
+
+  test('spoken replies can not be switched on while voice notes are off', async () => {
+    api.fetchAssistantKey.mockResolvedValue(SET)
+    api.fetchVoiceKey.mockResolvedValue({ set: true, last4: 'WxYz' })
+    api.fetchAssistantSettings.mockResolvedValue({ ...ON, voiceEnabled: false })
+    renderPage()
+    expect((await screen.findByRole('switch', { name: 'Spoken replies' })).hasAttribute('disabled')).toBe(true)
   })
 })
