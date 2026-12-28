@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Skeleton } from '@/core/components/ui/Skeleton'
 import { Moon, Smile } from 'lucide-react'
 import { HomeCard } from '@/core/components/HomeCard'
 import { useToday } from '@/core/hooks/useToday'
@@ -35,6 +36,13 @@ export function WellbeingHomeCard() {
   return (
     <HomeCard icon={Moon} title={t.title} to="/wellbeing" linkLabel={t.card.open}>
       <div className={s.body}>
+        {!data && (
+          // The question and its button, as they usually come.
+          <div className={s.ask} aria-busy="true">
+            <Skeleton width="45%" height="var(--lh-ui)" />
+            <Skeleton width={150} height={52} radius="var(--radius-md)" />
+          </div>
+        )}
         {(hasSleep || day?.mood) && (
           <div className={s.summary}>
             {hasSleep && (

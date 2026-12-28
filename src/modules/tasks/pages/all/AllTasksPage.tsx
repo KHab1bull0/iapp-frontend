@@ -15,7 +15,7 @@ import { TaskSheet } from '@/modules/tasks/components/TaskSheet'
 import { ViewSwitch } from '@/modules/tasks/components/ViewSwitch'
 import { ALL_VIEW, loadView, saveView, type TaskViewMode } from '@/modules/tasks/lib/viewMode'
 import { TaskRow } from '@/modules/tasks/components/TaskRow'
-import { LoadingLabel, SectionSkeleton } from '@/modules/tasks/components/skeletons'
+import { LoadingLabel, SectionSkeleton, TopBarSkeleton } from '@/modules/tasks/components/skeletons'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
 import { useTasksT } from '@/modules/tasks/i18n'
 import s from '../TasksPages.module.scss'
@@ -104,8 +104,9 @@ export function AllTasksPage() {
         // Groups by when they're due, in outline; no ticks here, as on the real rows.
         <div className={s.skeletons} aria-busy="true">
           <LoadingLabel />
-          <SectionSkeleton rows={3} tick={false} />
-          <SectionSkeleton rows={2} tick={false} index={1} />
+          <TopBarSkeleton />
+          <SectionSkeleton rows={9} tick={false} fold />
+          <SectionSkeleton rows={9} tick={false} index={1} fold />
         </div>
       ) : groups.length === 0 ? (
         <EmptyState icon={ListTodo} title={t.noTasks} description={t.noTasksSub} />

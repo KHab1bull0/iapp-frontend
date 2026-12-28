@@ -55,7 +55,8 @@ export function RecentTransactionsSkeleton() {
         </Link>
       </div>
       <ListGroup>
-        {[60, 45, 52].map((w) => (
+        {/* As many as the dashboard shows (the latest five). */}
+        {[60, 45, 52, 40, 56].map((w) => (
           <ListRow
             key={w}
             title={<TextSkeleton width={`${w}%`} />}

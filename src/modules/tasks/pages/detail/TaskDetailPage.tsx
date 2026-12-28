@@ -7,7 +7,7 @@ import { useToday } from '@/core/hooks/useToday'
 import { formatDate } from '@/core/lib/format'
 import { fetchGroups } from '@/modules/tasks/api/groups'
 import { fetchTask, pauseTask, resumeTask, tasksKeys } from '@/modules/tasks/api/tasks'
-import { DoneDays } from '@/modules/tasks/components/DoneDays'
+import { DoneDays, DoneDaysSkeleton } from '@/modules/tasks/components/DoneDays'
 import { TaskStatsCard, TaskStatsSkeleton } from '@/modules/tasks/components/stats/TaskStatsCard'
 import { LoadingLabel } from '@/modules/tasks/components/skeletons'
 import { Skeleton } from '@/core/components/ui/Skeleton'
@@ -93,12 +93,24 @@ export function TaskDetailPage() {
         {isLoading ? (
           <>
             <LoadingLabel />
+            {/* As the page will be: the name, its facts row by row and the
+                draft button; the record; the calendar. */}
             <section className={s.info}>
-              <Skeleton height={28} width="60%" />
-              <Skeleton height={16} width="80%" />
-              <Skeleton height={64} radius={12} />
+              <div className={s.about}>
+                <Skeleton height="var(--lh-ui)" width="55%" />
+              </div>
+              <dl className={s.facts}>
+                {['28%', '22%', '34%', '26%'].map((w) => (
+                  <div key={w} className={s.fact}>
+                    <Skeleton height="var(--lh-meta)" width={w} />
+                    <Skeleton height="var(--lh-meta)" width="30%" />
+                  </div>
+                ))}
+              </dl>
+              <Skeleton height={40} width={170} radius="var(--radius-md)" />
             </section>
             <TaskStatsSkeleton />
+            <DoneDaysSkeleton />
           </>
         ) : isError || !task ? (
           <div className={shell.state}>{t.notFound}</div>

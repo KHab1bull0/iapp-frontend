@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { Skeleton } from '@/core/components/ui/Skeleton'
 import { useTasksT } from '@/modules/tasks/i18n'
 import p from '@/modules/tasks/pages/TasksPages.module.scss'
@@ -43,17 +44,64 @@ export function RowsSkeleton({ count, tick = true }: { count: number; tick?: boo
   )
 }
 
-/** A list section of the Today and All tasks pages: its label and count, then rows. */
-export function SectionSkeleton({ rows, tick = true, index = 0 }: { rows: number; tick?: boolean; index?: number }) {
+/**
+ * A list section of the Today and All tasks pages: its label and count, then
+ * rows. `fold`: All tasks' head, which is a fold button (taller).
+ */
+export function SectionSkeleton({
+  rows,
+  tick = true,
+  index = 0,
+  fold = false,
+}: {
+  rows: number
+  tick?: boolean
+  index?: number
+  fold?: boolean
+}) {
   if (!SKELETONS) return null
   return (
     <div className={p.section}>
-      <div className={s.sectionHead}>
+      <div className={clsx(s.sectionHead, fold && s.foldHead)}>
         <Skeleton height="var(--lh-caption)" width={index % 2 ? 64 : 88} />
         <Skeleton height="var(--lh-caption)" width={16} />
       </div>
       <div className={p.list}>
         <RowsSkeleton count={rows} tick={tick} />
+      </div>
+    </div>
+  )
+}
+
+/** The top row of Today and All tasks: the counts chip on the left, the view switch on the right. */
+export function TopBarSkeleton() {
+  if (!SKELETONS) return null
+  return (
+    <div className={p.topBar}>
+      <Skeleton width={196} height={36} radius="var(--radius-pill)" />
+      <Skeleton width={82} height={36} radius="var(--radius-md)" />
+    </div>
+  )
+}
+
+/** Today's section: its label and count, then a card per group (its header row, then its tasks). */
+export function GroupsSectionSkeleton({ groups }: { groups: number[] }) {
+  if (!SKELETONS) return null
+  return (
+    <div className={p.section}>
+      <div className={s.sectionHead}>
+        <Skeleton height="var(--lh-caption)" width={64} />
+        <Skeleton height="var(--lh-caption)" width={16} />
+      </div>
+      <div className={p.groupCards}>
+        {groups.map((rows, g) => (
+          <div key={g} className={p.list}>
+            <div className={s.groupHead}>
+              <Skeleton height="var(--lh-meta)" width={g % 2 ? 90 : 60} />
+            </div>
+            <RowsSkeleton count={rows} />
+          </div>
+        ))}
       </div>
     </div>
   )

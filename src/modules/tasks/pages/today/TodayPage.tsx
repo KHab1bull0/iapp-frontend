@@ -13,7 +13,12 @@ import { fetchGroups } from '@/modules/tasks/api/groups'
 import { Heatmap } from '@/modules/tasks/components/stats/Heatmap'
 import { useIsMobile } from '@/core/hooks/useMediaQuery'
 import { TaskRow } from '@/modules/tasks/components/TaskRow'
-import { HeatmapSkeleton, LoadingLabel, SectionSkeleton } from '@/modules/tasks/components/skeletons'
+import {
+  GroupsSectionSkeleton,
+  HeatmapSkeleton,
+  LoadingLabel,
+  TopBarSkeleton,
+} from '@/modules/tasks/components/skeletons'
 import { byTime } from '@/modules/tasks/lib/repeat'
 import { byGroup, clusterByGroup } from '@/modules/tasks/lib/byGroup'
 import { loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroups'
@@ -178,18 +183,10 @@ export function TodayPage() {
           {SKELETONS && (
           <>
           <aside className={s.rail}>
-            <div className={s.summary}>
-              <Skeleton width={56} height={56} radius="var(--radius-pill)" />
-              <div className={s.summaryText}>
-                <Skeleton height="var(--lh-title)" width="60%" />
-                <Skeleton height="var(--lh-meta)" width="40%" />
-              </div>
-            </div>
-            {!isMobile && <RailSkeleton />}
+            <TopBarSkeleton />
           </aside>
           <div className={s.main}>
-            <SectionSkeleton rows={2} />
-            <SectionSkeleton rows={3} index={1} />
+            <GroupsSectionSkeleton groups={[2, 3, 3]} />
           </div>
           </>
           )}

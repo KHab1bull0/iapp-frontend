@@ -6,6 +6,9 @@ import { useToday } from '@/core/hooks/useToday'
 import { useCoreT } from '@/core/i18n/useCoreT'
 import s from './HomePage.module.scss'
 
+/** What the slot looked like last time: while it loads, it holds that shape, so Home doesn't jump. */
+const SHAPE_KEY = 'iapp:inspiration-shape'
+
 /** At the top of Home: one of the user's own entries, the same all day; its kind first, quietly. */
 export function TodayInspiration() {
   const t = useCoreT().settings.inspiration
@@ -15,7 +18,18 @@ export function TodayInspiration() {
     queryFn: () => fetchTodayInspiration(today),
   })
 
-  if (isLoading) return <div className={s.inspiration} aria-busy="true" />
+  if (isLoading) {
+    if (localStorage.getItem(SHAPE_KEY) !== 'empty') {
+      return <div className={s.inspiration} aria-busy="true" />
+    }
+    // The empty link itself, unseen: exactly its height on any screen.
+    return (
+      <span className={s.inspirationEmpty} style={{ visibility: 'hidden' }} aria-busy="true">
+        <Feather size={16} aria-hidden /> {t.homeEmpty} <ChevronRight size={16} aria-hidden />
+      </span>
+    )
+  }
+  localStorage.setItem(SHAPE_KEY, entry ? 'filled' : 'empty')
   if (!entry) {
     return (
       <Link to="/settings/inspirations" className={s.inspirationEmpty}>

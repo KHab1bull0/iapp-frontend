@@ -93,6 +93,11 @@ export function BalanceHeroSkeleton({ accessory }: { accessory?: ReactNode }) {
       </div>
       <div className={s.amount}>
         <TextSkeleton width={180} />
+        {/* The currency's small text on the big figure's baseline makes the row
+            taller than either: held here, unseen, so the card keeps its height. */}
+        <span className={s.currency} style={{ visibility: 'hidden' }} aria-hidden>
+          so'm
+        </span>
       </div>
       <div className={s.flows}>
         <div className={s.flow}>

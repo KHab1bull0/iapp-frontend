@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, RefreshCw, Smile } from 'lucide-react'
 import { EmptyState } from '@/core/components/ui/EmptyState'
+import { Skeleton, SkeletonGroup } from '@/core/components/ui/Skeleton'
 import { useToday } from '@/core/hooks/useToday'
 import { useDayLabel } from '@/core/hooks/useDayLabel'
 import { useLang } from '@/core/i18n'
@@ -14,6 +15,30 @@ import { useWellbeingT } from '../i18n'
 import { HOLAT_DAYS as DAYS } from '../lib/ranges'
 import s from './WellbeingPage.module.scss'
 
+
+/** The days while they load: each a card of the same size, its label, a line and two chips. */
+function DaysSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonGroup label={label}>
+      {/* Shapes only: hidden from screen readers, which hear the group's "Loading…". */}
+      <ul className={s.days} aria-hidden>
+        {Array.from({ length: DAYS }, (_, i) => (
+          <li key={i} className={s.day}>
+            <div className={s.dayHead}>
+              <Skeleton width={i % 2 ? 72 : 96} height="var(--lh-ui)" />
+              <Skeleton width={i % 3 ? 64 : 0} height="var(--lh-ui)" />
+            </div>
+            <Skeleton width="45%" height="var(--lh-meta)" />
+            <div className={s.actions}>
+              <Skeleton width={110} height={28} radius="var(--radius-pill)" />
+              <Skeleton width={84} height={28} radius="var(--radius-pill)" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </SkeletonGroup>
+  )
+}
 
 /**
  * Holat: the last two weeks, newest first. Each day its sleeps on a time
@@ -42,7 +67,7 @@ export function WellbeingPage() {
       {isError ? (
         <EmptyState title={t.failed} action={{ label: t.retry, icon: RefreshCw, onClick: () => void refetch() }} />
       ) : !data ? (
-        <p className={s.muted}>{t.loading}</p>
+        <DaysSkeleton label={t.loading} />
       ) : (
         <ul className={s.days} aria-label={t.days}>
           {[...data].reverse().map((d) => (

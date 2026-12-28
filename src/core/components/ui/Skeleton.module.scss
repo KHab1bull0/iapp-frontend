@@ -1,26 +1,14 @@
 @use '@/core/styles/variables' as *;
 
+// Still, no shimmer: a page of moving gradients costs every frame, and the
+// shape alone says "loading".
 .skeleton {
   display: block;
   border-radius: $radius-sm;
-  background: linear-gradient(90deg, var(--border) 0%, var(--icon-btn-hover) 50%, var(--border) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-  opacity: 0.7;
+  background: var(--border);
+  opacity: 0.55;
 }
 
-@keyframes shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
-
-// Invisible for the first 180ms: a quick load never shows the grey at all.
-// Reduced motion keeps the delay (it is not motion) and drops the fade.
-.delayed {
-  animation: appear var(--t-fast) var(--ease-house) 180ms both;
-}
-
-@keyframes appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+// Kept for callers that ask for it; shown at once now (a late grey popping in
+// is a jump of its own).
+.delayed {}

@@ -60,11 +60,15 @@ export function TasksHomeCard() {
       {isError ? (
         <div className={s.sub}>{m.home.failed}</div>
       ) : !data ? (
-        // Today's first rows in outline, as the TaskRows will sit.
-        <div className={skeletonClass(s.list)} aria-busy="true">
-          <LoadingLabel />
-          <RowsSkeleton count={3} />
-        </div>
+        // Today's first rows in outline, as the TaskRows will sit, and the
+        // "and N more" link's line that usually follows.
+        <>
+          <div className={skeletonClass(s.list)} aria-busy="true">
+            <LoadingLabel />
+            <RowsSkeleton count={3} />
+          </div>
+          <Skeleton width={72} height={22} />
+        </>
       ) : due.length === 0 ? (
         <EmptyState
           compact

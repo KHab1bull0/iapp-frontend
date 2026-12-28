@@ -62,6 +62,8 @@ export function DashboardPage() {
   if (isLoading || !data) {
     return (
       <LoadingBlock label={t.stats.loading} className={s.page}>
+        {/* The rate's slot holds its height from the start, as on the page. */}
+        <RateBadge className={s.rate} />
         <BalanceHeroSkeleton accessory={heroStepper} />
         <SpendHeroSkeleton title={t.stats.spendTrend} />
         <div className={s.chartGrid}>

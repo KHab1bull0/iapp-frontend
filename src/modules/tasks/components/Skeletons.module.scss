@@ -30,6 +30,19 @@
   padding: 0 4px;
 }
 
+// All tasks' section head is a fold button: as tall as one.
+.foldHead { min-height: 32px; }
+
+// A group's header row on Today (as tall as the real one), hairline under it.
+.groupHead {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px var(--row-pad-x);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+}
+
 // A StatTile: label, the big value, its sub line.
 .tile {
   @include surface;

@@ -1,3 +1,4 @@
+import { Skeleton } from '@/core/components/ui/Skeleton'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Calendar } from '@/core/components/ui/Calendar'
@@ -62,6 +63,15 @@ export function DoneDays({ task, flat = false }: { task: Task; flat?: boolean })
         busy={new Set(going.keys())}
         onChange={(day) => flip.mutate({ day, done: !done.has(day) })}
       />
+    </section>
+  )
+}
+
+/** The calendar's card while its task loads: the month head and its six weeks, in one shape. */
+export function DoneDaysSkeleton() {
+  return (
+    <section className={s.card} aria-hidden>
+      <Skeleton height={232} radius="var(--radius-md)" />
     </section>
   )
 }

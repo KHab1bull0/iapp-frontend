@@ -71,24 +71,6 @@
   }
 }
 
-// A page coming in: its blocks (cards, lists) rise into place one after
-// another, quickly, instead of all being there at once. Blocks that mount
-// later (data replacing its skeleton) come in the same way. "backwards"
-// fill: nothing is left transformed after, so sticky and fixed parts behave.
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-
-// Only for those who haven't asked their device for less motion (the
-// global rule shortens animations but would keep the delays).
-@media (prefers-reduced-motion: no-preference) {
-  .pageEnter > * > * {
-    animation: page-in 560ms var(--ease-house) backwards;
-
-    @for $i from 2 through 6 {
-      &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 80}ms; }
-    }
-    &:nth-child(n + 7) { animation-delay: 480ms; }
-  }
-}
+// A page comes in as it is: no rise or fade. Its skeleton has the shape of
+// what loads, so nothing moves when the data replaces it.
+.pageEnter { min-width: 0; }

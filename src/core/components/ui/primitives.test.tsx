@@ -187,15 +187,14 @@ describe('Loading skeletons', () => {
   })
 })
 
-describe('skeletons switched off', () => {
-  test('a loading view is busy and read out as Loading…, with no shapes drawn', async () => {
+describe('skeletons', () => {
+  test('on: a loading view draws its shapes at once (no delay, no shimmer), read out as Loading…', async () => {
     const { SKELETONS } = await import('@/core/lib/skeletons')
-    expect(SKELETONS).toBe(false)
+    expect(SKELETONS).toBe(true)
     const { PageSkeleton } = await import('./PageSkeleton')
-    const { container } = render(<PageSkeleton delayed={false} />)
+    const { container } = render(<PageSkeleton />)
     const busy = container.querySelector('[aria-busy="true"]')!
-    expect(busy).toBeTruthy()
     expect(busy.textContent).toBe('Loading…')
-    expect(busy.children).toHaveLength(1)
+    expect(container.querySelectorAll('[aria-hidden]').length).toBeGreaterThan(1)
   })
 })
