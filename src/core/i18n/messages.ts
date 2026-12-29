@@ -33,6 +33,13 @@ export const coreMessages = defineMessages(
       loading: 'Yuklanmoqda…',
       deleteTitle: (name: string) => `“${name}” o'chirilsinmi?`,
     },
+    time: {
+      hours: 'Soat',
+      minutes: 'Daqiqa',
+      now: 'Hozir',
+      minusMinute: '1 daqiqa oldin',
+      plusMinute: '1 daqiqa keyin',
+    },
     date: {
       today: 'Bugun',
       tomorrow: 'Ertaga',
@@ -431,6 +438,13 @@ export const coreMessages = defineMessages(
       optional: 'Optional',
       loading: 'Loading…',
       deleteTitle: (name: string) => `Delete “${name}”?`,
+    },
+    time: {
+      hours: 'Hour',
+      minutes: 'Minute',
+      now: 'Now',
+      minusMinute: 'A minute earlier',
+      plusMinute: 'A minute later',
     },
     date: {
       today: 'Today',

@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Sheet } from '@/core/components/ui/Sheet'
+import { TimePicker } from '@/core/components/ui/TimePicker'
 import { formatDay } from '@/core/lib/format'
 import type { PrayerName } from '@/modules/tasks/api/prayers'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { nowTime } from './clock'
 import s from './Prayers.module.scss'
 
 export interface PrayerTarget {
@@ -64,29 +66,22 @@ function TimeForm({
   onUnmark: () => void
 }) {
   const t = useTasksT()
-  const [time, setTime] = useState(initial)
-  const valid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+  // Not marked yet: starts from now.
+  const [time, setTime] = useState(() => initial || nowTime())
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (valid) onSave(time)
+    onSave(time)
   }
   return (
-    <form className={s.form} onSubmit={submit}>
-      <input
-        className={s.timeInput}
-        type="time"
-        value={time}
-        onChange={(e) => setTime(e.target.value.slice(0, 5))}
-        aria-label={t.prayers.timeField}
-        autoFocus
-      />
+    <form className={s.form} onSubmit={submit} aria-label={t.prayers.timeField}>
+      <TimePicker value={time} onChange={setTime} now={nowTime} />
       <div className={s.actions}>
         {marked && (
           <button type="button" className={s.secondary} onClick={onUnmark}>
             {t.prayers.unmark}
           </button>
         )}
-        <button type="submit" className={s.primary} disabled={!valid}>
+        <button type="submit" className={s.primary}>
           {t.prayers.save}
         </button>
       </div>

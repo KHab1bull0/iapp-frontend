@@ -9,6 +9,7 @@ const DialogTrigger = DialogPrimitive.Trigger
 const DialogPortal = DialogPrimitive.Portal
 const DialogClose = DialogPrimitive.Close
 
+// Above Sheet's side panel (60/61): a date picked from the task panel opens on top of it.
 const DialogOverlay = forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
@@ -16,7 +17,7 @@ const DialogOverlay = forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity data-[state=open]:opacity-100 data-[state=closed]:opacity-0',
+      'fixed inset-0 z-[62] bg-black/50 backdrop-blur-sm transition-opacity data-[state=open]:opacity-100 data-[state=closed]:opacity-0',
       className,
     )}
     {...props}
@@ -41,7 +42,7 @@ const DialogContent = forwardRef<
         onOpenAutoFocus={(e) => e.preventDefault()}
         onCloseAutoFocus={(e) => e.preventDefault()}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
+          'fixed left-1/2 top-1/2 z-[63] -translate-x-1/2 -translate-y-1/2',
           // w-[calc(100%-2rem)] keeps a gutter on phones (w-full went edge-to-edge).
           // max-h-[85dvh] replaces max-h-screen: 100vh is the *large* viewport on
           // iOS, so a tall form was cut off above and below the visible area.

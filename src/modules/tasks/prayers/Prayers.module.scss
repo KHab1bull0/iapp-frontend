@@ -93,15 +93,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.timeInput {
-  @include field-base;
-  font-size: var(--fs-title);
-  font-variant-numeric: tabular-nums;
-
-  &:focus { @include field-focus; }
+  gap: 16px;
 }
 
 .actions {

@@ -84,9 +84,8 @@ describe('PrayersPage', () => {
       'Dhuhr — prayed at 12:50',
     )
     fireEvent.click(missed)
-    const field = (await screen.findByLabelText('Prayed at')) as HTMLInputElement
-    expect(field.value).toBe('')
-    fireEvent.change(field, { target: { value: '06:10' } })
+    fireEvent.click(within(await screen.findByRole('group', { name: 'Hour' })).getByRole('button', { name: '06' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Minute' })).getByRole('button', { name: '10' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.markPrayer).toHaveBeenCalledWith(YESTERDAY, 'fajr', '06:10'))
   })

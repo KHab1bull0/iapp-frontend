@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import type { PrayerTimes } from '@/modules/tasks/api/prayers'
@@ -75,9 +75,11 @@ describe('PrayerCard', () => {
   test('a prayed one opens its time to change it, or to take the mark back', async () => {
     renderCard()
     fireEvent.click(await screen.findByRole('button', { name: 'Asr — prayed at 15:10' }))
-    const field = (await screen.findByLabelText('Prayed at')) as HTMLInputElement
-    expect(field.value).toBe('15:10')
-    fireEvent.change(field, { target: { value: '15:30' } })
+    const hours = await screen.findByRole('group', { name: 'Hour' })
+    expect(within(hours).getByRole('button', { name: '15' }).getAttribute('aria-pressed')).toBe('true')
+    // No text field: on a phone no keyboard comes up to push the page.
+    expect(document.querySelector('input')).toBeNull()
+    fireEvent.click(within(screen.getByRole('group', { name: 'Minute' })).getByRole('button', { name: '30' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.markPrayer).toHaveBeenCalledWith(DAY, 'asr', '15:30'))
 
