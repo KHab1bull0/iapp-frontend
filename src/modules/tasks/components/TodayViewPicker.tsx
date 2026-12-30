@@ -1,8 +1,7 @@
-import clsx from 'clsx'
-import { TODAY_VIEWS } from '@/modules/tasks/api/taskSettings'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { useTodayView } from '@/modules/tasks/useTodayView'
 import p from '@/modules/tasks/pages/TasksPages.module.scss'
+import { TodayViewOptions } from './TodayViewOptions'
 import s from './TodayViewPicker.module.scss'
 
 /** Tasks settings → how Today is drawn: one of six, kept on the account. */
@@ -16,24 +15,9 @@ export function TodayViewPicker() {
           {t.label}
         </h2>
       </div>
-      <div className={p.list} role="radiogroup" aria-label={t.label}>
+      <div className={p.list}>
         <p className={s.hint}>{t.hint}</p>
-        {TODAY_VIEWS.map((v) => (
-          <label key={v} className={clsx(s.option, view === v && s.on)}>
-            <input
-              type="radio"
-              name="today-view"
-              className={s.radio}
-              checked={view === v}
-              onChange={() => pick(v)}
-              aria-label={t.names[v]}
-            />
-            <span className={s.text}>
-              <span className={s.name}>{t.names[v]}</span>
-              <span className={s.about}>{t.about[v]}</span>
-            </span>
-          </label>
-        ))}
+        <TodayViewOptions value={view} onPick={pick} />
       </div>
     </section>
   )

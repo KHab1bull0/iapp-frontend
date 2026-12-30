@@ -269,6 +269,7 @@ export const tasksMessages = defineMessages(
         compact: "Zich ro'yxat, sanasizlar va tez qo'shish",
       },
       saveFailed: "Ko'rinishni saqlab bo'lmadi",
+      button: (name: string) => `Bugun ko'rinishi: ${name}`,
       timeline: { allDay: 'Kun davomida', byTime: "Vaqt bo'yicha", now: 'hozir' },
       focus: {
         next: 'Keyingi',
@@ -565,6 +566,7 @@ export const tasksMessages = defineMessages(
         compact: 'A dense list, undated ones and quick add',
       },
       saveFailed: "Couldn't save the view",
+      button: (name: string) => `Today view: ${name}`,
       timeline: { allDay: 'All day', byTime: 'By the clock', now: 'now' },
       focus: {
         next: 'Next',

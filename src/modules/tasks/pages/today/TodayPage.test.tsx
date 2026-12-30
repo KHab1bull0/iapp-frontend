@@ -268,7 +268,7 @@ describe('TodayPage', () => {
     })
   })
 
-  test('the account’s other views: the timeline, with no cards/list switch', async () => {
+  test('the account’s other views: the timeline, behind the same view button', async () => {
     settings.view = 'timeline'
     api.fetchToday.mockResolvedValue({
       overdue: [],
@@ -278,7 +278,8 @@ describe('TodayPage', () => {
     renderPage()
     expect(await screen.findByRole('list', { name: 'By the clock' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'All day' })).toBeTruthy()
-    expect(screen.queryByRole('group', { name: 'View' })).toBeNull()
+    // The one button opens every view, whichever is on.
+    expect(screen.getByRole('button', { name: 'Today view: Timeline' })).toBeTruthy()
   })
 
   describe('the list view', () => {
@@ -291,8 +292,7 @@ describe('TodayPage', () => {
         doneToday: [{ completionId: 'c0', task: t('c') }],
       })
       renderPage()
-      const view = await screen.findByRole('group', { name: 'View' })
-      expect(within(view).getByRole('button', { name: 'List' }).getAttribute('aria-pressed')).toBe('true')
+      expect(await screen.findByRole('button', { name: 'Today view: List' })).toBeTruthy()
 
       const boxes = screen.getAllByRole('checkbox')
       // Grouped ones first (group order), then the rest; done last, checked.
@@ -326,7 +326,12 @@ describe('TodayPage', () => {
         test('switching back to cards shows the cards again', async () => {
       settings.view = 'list'
       renderPage()
-      fireEvent.click(await screen.findByRole('button', { name: 'Cards' }))
+      // One button, then the six views in a sheet: picking one closes it.
+      fireEvent.click(await screen.findByRole('button', { name: 'Today view: List' }))
+      const sheet = await screen.findByRole('dialog', { name: 'Today view' })
+      expect(within(sheet).getAllByRole('radio')).toHaveLength(6)
+      fireEvent.click(within(sheet).getByRole('radio', { name: 'Cards' }))
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Today view' })).toBeNull())
       expect(await screen.findByRole('button', { name: 'Complete B' })).toBeTruthy()
       await waitFor(() => expect(settingsApi.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'cards' }))
       settings.view = 'cards'

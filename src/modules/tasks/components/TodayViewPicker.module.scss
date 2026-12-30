@@ -44,3 +44,32 @@
 }
 
 .on .name { color: var(--primary); }
+
+.icon {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+
+  .on & { color: var(--primary); }
+}
+
+// Today's view button, where the cards/list switch was.
+.menuButton {
+  display: inline-flex;
+  margin-left: auto;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: $radius-pill;
+  background: var(--bg-elev);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover { border-color: var(--border-strong); }
+}
+
+.menuName { white-space: nowrap; }

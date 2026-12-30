@@ -24,7 +24,7 @@ import { byGroup, clusterByGroup } from '@/modules/tasks/lib/byGroup'
 import { loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroups'
 import { PastSection } from '@/modules/tasks/components/PastSection'
 import { TaskChecklist } from '@/modules/tasks/components/TaskSheet'
-import { ViewSwitch } from '@/modules/tasks/components/ViewSwitch'
+import { TodayViewMenu } from '@/modules/tasks/components/TodayViewMenu'
 import { useTodayView } from '@/modules/tasks/useTodayView'
 import { TimelineView } from './views/TimelineView'
 import { FocusView } from './views/FocusView'
@@ -116,8 +116,8 @@ export function TodayPage() {
   }
   const done = clusterByGroup(allDone, groups, (d) => d.task)
 
-  // How the day is drawn: kept on the account (Tasks → Settings); cards and
-  // list also switch right here.
+  // How the day is drawn: kept on the account, picked here (the view
+  // button) or in Tasks → Settings.
   const [view, pickView] = useTodayView()
   const classic = view === 'cards' || view === 'list'
   // Days that passed stay passed: folded away at the end, without red.
@@ -212,9 +212,9 @@ export function TodayPage() {
       ) : (
         <div className={clsx(s.layout, s.todayStripes)}>
           <aside className={s.rail}>
-          {all > 0 && (
-            // As on All tasks: how far through the day in a chip on the left, the view on the right.
-            <div className={s.topBar}>
+          {/* How far through the day in a chip on the left, the view button on the right. */}
+          <div className={s.topBar}>
+            {all > 0 && (
               <span className={s.draftChip}>
                 <ProgressRing
                   value={allDone.length}
@@ -225,9 +225,9 @@ export function TodayPage() {
                 />
                 {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
               </span>
-              {classic && <ViewSwitch value={view} onChange={pickView} />}
-            </div>
-          )}
+            )}
+            <TodayViewMenu value={view} onPick={pickView} />
+          </div>
           {statsLoading && <RailSkeleton />}
           {stats && stats.total > 0 && (
             <section className={s.railCard} aria-label={m.stats.activity}>
