@@ -21,8 +21,8 @@ vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()
 // The user's task groups: none, unless a test gives some.
 const groupsApi = vi.hoisted(() => ({ fetchGroups: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/modules/tasks/api/groups', async (orig) => ({ ...(await orig<object>()), ...groupsApi }))
-// The account's view (Tasks → Settings): cards unless a test picks another.
-const settings = vi.hoisted(() => ({ view: 'cards' as string }))
+// The account's view (Tasks → Settings): the timeline unless a test picks another.
+const settings = vi.hoisted(() => ({ view: 'timeline' as string }))
 const settingsApi = vi.hoisted(() => ({
   fetchTaskSettings: vi.fn(async () => ({ todayView: settings.view })),
   updateTaskSettings: vi.fn(async ({ todayView }: { todayView: string }) => {
@@ -64,7 +64,7 @@ function renderPage() {
 
 describe('TodayPage', () => {
   beforeEach(() => {
-    settings.view = 'cards'
+    settings.view = 'timeline'
     localStorage.removeItem('iapp-tasks-today-view-account')
     api.fetchToday.mockResolvedValue({
       overdue: [t('a', { dueDate: '2026-01-01', repeatMode: 'schedule', repeatUnit: 'day', repeatEvery: 1 })],
@@ -79,11 +79,10 @@ describe('TodayPage', () => {
 
   test("shows today and what's done; earlier days folded away at the end, without red", async () => {
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Today' })).toBeTruthy()
-    expect(screen.getByText('09:30')).toBeTruthy()
-    // Done is a plain group, not folded.
-    expect(screen.getByRole('heading', { name: 'Done' })).toBeTruthy()
-    expect(screen.getByText('C')).toBeTruthy()
+    const clock = await screen.findByRole('list', { name: 'By the clock' })
+    expect(within(clock).getAllByText('09:30').length).toBeGreaterThan(0)
+    // Done ones stay in their place, ticked.
+    expect(within(screen.getByRole('region', { name: 'All day' })).getByText('C')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Overdue' })).toBeNull()
     // Earlier days: last on the page, folded by default.
     const fold = screen.getByRole('button', { name: /Not done/ })
@@ -125,7 +124,7 @@ describe('TodayPage', () => {
     expect(api.completeTask).toHaveBeenCalledTimes(1)
   })
 
-  test('tasks with a time come first, earliest at the top', async () => {
+  test('untimed ones on top, the rest down the clock, earliest first', async () => {
     api.fetchToday.mockResolvedValue({
       overdue: [],
       today: [t('u'), t('b', { dueTime: '09:30' }), t('e', { dueTime: '07:00' })],
@@ -134,14 +133,14 @@ describe('TodayPage', () => {
     renderPage()
     await screen.findByText('U')
     const titles = screen.getAllByRole('button', { name: /^Complete / }).map((b) => b.getAttribute('aria-label'))
-    expect(titles).toEqual(['Complete E', 'Complete B', 'Complete U'])
+    expect(titles).toEqual(['Complete U', 'Complete E', 'Complete B'])
   })
 
   test('reads Uzbek when Uzbek is chosen', async () => {
     localStorage.setItem('iapp-lang', 'uz')
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Bugun' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Bajarilgan' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: "Vaqt bo'yicha" })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Kun davomida' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Bajarilmagan/ }))
     expect(screen.getByText('Har kuni')).toBeTruthy()
   })
@@ -153,11 +152,11 @@ describe('TodayPage', () => {
     const busy = screen.getAllByText('Loading…')[0].closest('[aria-busy="true"]')
     expect(busy).toBeTruthy()
     // Shapes, not words: no section headings and no rows until the day is in.
-    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'By the clock' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Complete / })).toBeNull()
 
     resolve({ overdue: [], today: [t('b')], doneToday: [] })
-    expect(await screen.findByRole('heading', { name: 'Today' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'By the clock' })).toBeTruthy()
     await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull())
     expect(screen.queryByText('Loading…')).toBeNull()
   })
@@ -165,7 +164,7 @@ describe('TodayPage', () => {
   test("the activity rail holds its place while its numbers load", async () => {
     api.fetchOverallStats.mockReturnValue(new Promise(() => {}))
     renderPage()
-    await screen.findByRole('heading', { name: 'Today' })
+    await screen.findByRole('heading', { name: 'By the clock' })
     const rail = screen.getByRole('region', { name: 'Activity' })
     expect(rail.getAttribute('aria-busy')).toBe('true')
     expect(within(rail).getByText('Loading…')).toBeTruthy()
@@ -182,182 +181,33 @@ describe('TodayPage', () => {
     expect(api.undoCompletion).toHaveBeenCalledTimes(1)
   })
 
-  test("a group's tasks sit together, marked by its colour; by time within a group", async () => {
-    groupsApi.fetchGroups.mockResolvedValue([
-      { id: 'g1', name: 'Work', color: '#93c5fd', createdAt: '' },
-      { id: 'g2', name: 'Home', color: '#86efac', createdAt: '' },
-    ])
-    api.fetchToday.mockResolvedValue({
-      overdue: [],
-      today: [
-        t('u'),
-        t('x', { dueTime: '12:00', groupId: 'g2' }),
-        t('b', { dueTime: '07:00', groupId: 'g2' }),
-        t('e', { dueTime: '09:30', groupId: 'g1' }),
-      ],
-      doneToday: [],
-    })
-    renderPage()
-    // Groups in their own order, the ungrouped last: E | B, X | U.
-    await waitFor(() =>
-      expect(
-        screen.getAllByRole('button', { name: /^Complete / }).map((b) => b.getAttribute('aria-label')),
-      ).toEqual(['Complete E', 'Complete B', 'Complete X', 'Complete U']),
-    )
-    const btns = screen.getAllByRole('button', { name: /^Complete / })
-    // The rows with a colour have --accent set on their wrapper.
-    const eWrap = btns[0].closest('[style]')
-    const bWrap = btns[1].closest('[style]')
-    expect(eWrap?.getAttribute('style')).toContain('--accent: #93c5fd')
-    expect(bWrap?.getAttribute('style')).toContain('--accent: #86efac')
-    // A task with no group has no style attribute.
-    expect(btns[3].closest('[style]')).toBeNull()
-  })
-
-  describe('collapsing a group', () => {
-    const KEY = 'iapp-today-collapsed'
-    beforeEach(() => {
-      localStorage.removeItem(KEY)
-      groupsApi.fetchGroups.mockResolvedValue([
-        { id: 'g1', name: 'Work', color: '#93c5fd', createdAt: '' },
-        { id: 'g2', name: 'Home', color: '#86efac', createdAt: '' },
-      ])
-      api.fetchToday.mockResolvedValue({
-        overdue: [],
-        today: [t('e', { groupId: 'g1' }), t('b', { groupId: 'g2' }), t('u')],
-        doneToday: [],
-      })
-    })
-
-    test('each group has a header that folds its tasks away and back', async () => {
-      renderPage()
-      const work = await screen.findByRole('button', { name: /Work/ })
-      expect(work.getAttribute('aria-expanded')).toBe('true')
-      expect(screen.getByRole('button', { name: /No group/ })).toBeTruthy()
-      fireEvent.click(work)
-      expect(work.getAttribute('aria-expanded')).toBe('false')
-      expect(screen.queryByRole('button', { name: 'Complete E' })).toBeNull()
-      expect(screen.getByRole('button', { name: 'Complete B' })).toBeTruthy()
-      fireEvent.click(work)
-      expect(screen.getByRole('button', { name: 'Complete E' })).toBeTruthy()
-    })
-
-    test('a folded group stays folded the next time the page opens', async () => {
-      const first = renderPage()
-      fireEvent.click(await screen.findByRole('button', { name: /Home/ }))
-      expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(['g2'])
-      first.unmount()
-      renderPage()
-      const home = await screen.findByRole('button', { name: /Home/ })
-      expect(home.getAttribute('aria-expanded')).toBe('false')
-      expect(screen.queryByRole('button', { name: 'Complete B' })).toBeNull()
-      expect(screen.getByRole('button', { name: 'Complete E' })).toBeTruthy()
-    })
-
-    test('with no task in a group, the list stays plain', async () => {
-      api.fetchToday.mockResolvedValue({ overdue: [], today: [t('u'), t('v')], doneToday: [] })
-      renderPage()
-      await screen.findByRole('button', { name: 'Complete U' })
-      expect(screen.queryByRole('button', { name: /No group/ })).toBeNull()
-    })
-
-    test('a broken saved value is ignored', async () => {
-      localStorage.setItem(KEY, '{nope')
-      renderPage()
-      expect((await screen.findByRole('button', { name: /Work/ })).getAttribute('aria-expanded')).toBe('true')
-    })
-  })
-
-  test('the account’s other views: the timeline, behind the same view button', async () => {
-    settings.view = 'timeline'
-    api.fetchToday.mockResolvedValue({
-      overdue: [],
-      today: [t('b', { dueTime: '09:30' }), t('d')],
-      doneToday: [],
-    })
+  test('the view button: the six views in a sheet; a pick redraws the day and goes to the account', async () => {
+    api.fetchToday.mockResolvedValue({ overdue: [], today: [t('b', { dueTime: '09:30' }), t('d')], doneToday: [] })
     renderPage()
     expect(await screen.findByRole('list', { name: 'By the clock' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: 'All day' })).toBeTruthy()
-    // The one button opens every view, whichever is on.
-    expect(screen.getByRole('button', { name: 'Today view: Timeline' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Today view: Timeline' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Today view' })
+    expect(within(sheet).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Timeline',
+      'Between prayers',
+      'Rings',
+      'Habit grid',
+      'Group columns',
+      'Week strip',
+    ])
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'Rings' }))
+    expect(await screen.findByRole('region', { name: "The day's rings" })).toBeTruthy()
+    await waitFor(() => expect(settingsApi.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'rings' }))
+    expect(screen.getByRole('button', { name: 'Today view: Rings' })).toBeTruthy()
   })
 
-  describe('the list view', () => {
-    test('a checklist by status: open ones unchecked, done ones checked; ticking completes', async () => {
-      settings.view = 'list'
-      groupsApi.fetchGroups.mockResolvedValue([{ id: 'g1', name: 'Work', color: '#93c5fd', createdAt: '' }])
-      api.fetchToday.mockResolvedValue({
-        overdue: [],
-        today: [t('u'), t('w', { groupId: 'g1' })],
-        doneToday: [{ completionId: 'c0', task: t('c') }],
-      })
-      renderPage()
-      expect(await screen.findByRole('button', { name: 'Today view: List' })).toBeTruthy()
-
-      const boxes = screen.getAllByRole('checkbox')
-      // Grouped ones first (group order), then the rest; done last, checked.
-      expect(boxes.map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-checked')])).toEqual([
-        ['W', 'false'],
-        ['U', 'false'],
-        ['C', 'true'],
-      ])
-      // No group cards in this view.
-      expect(screen.queryByRole('button', { name: /Work/ })).toBeNull()
-
-      fireEvent.click(boxes[0])
-      await waitFor(() => expect(api.completeTask).toHaveBeenCalledWith('w', todayYmd(), todayYmd()))
-      fireEvent.click(screen.getByRole('checkbox', { name: 'C' }))
-      await waitFor(() => expect(api.undoCompletion).toHaveBeenCalledWith('c0'))
-      settings.view = 'cards'
-    })
-
-    test('the earlier days fold is a checklist too, not cards', async () => {
-      settings.view = 'list'
-      renderPage()
-      fireEvent.click(await screen.findByRole('button', { name: /Not done/ }))
-      // A (from an earlier day) ticks as a box, like the rest of the list.
-      expect(await screen.findByRole('checkbox', { name: 'A' })).toBeTruthy()
-      expect(screen.queryByRole('button', { name: 'Complete A' })).toBeNull()
-      fireEvent.click(screen.getByRole('checkbox', { name: 'A' }))
-      await waitFor(() => expect(api.completeTask).toHaveBeenCalled())
-      settings.view = 'cards'
-    })
-
-        test('switching back to cards shows the cards again', async () => {
-      settings.view = 'list'
-      renderPage()
-      // One button, then the six views in a sheet: picking one closes it.
-      fireEvent.click(await screen.findByRole('button', { name: 'Today view: List' }))
-      const sheet = await screen.findByRole('dialog', { name: 'Today view' })
-      expect(within(sheet).getAllByRole('radio')).toHaveLength(6)
-      fireEvent.click(within(sheet).getByRole('radio', { name: 'Cards' }))
-      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Today view' })).toBeNull())
-      expect(await screen.findByRole('button', { name: 'Complete B' })).toBeTruthy()
-      await waitFor(() => expect(settingsApi.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'cards' }))
-      settings.view = 'cards'
-    })
-  })
-
-  test("in Today's list, the title unfolds the task; the box still ticks", async () => {
-    settings.view = 'list'
-    api.fetchToday.mockResolvedValue({
-      overdue: [],
-      today: [t('b', { note: 'Two pages', dueTime: '09:30' })],
-      doneToday: [],
-    })
+  test('a view since dropped (cards) opens as the timeline', async () => {
+    settings.view = 'cards'
     renderPage()
-    const title = await screen.findByRole('button', { name: /^B/ })
-    fireEvent.click(title)
-    const more = screen.getByRole('region', { name: 'B' })
-    expect(within(more).getByText('Two pages')).toBeTruthy()
-    expect(within(more).getByRole('button', { name: 'Details' })).toBeTruthy()
-    expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
-    expect(api.completeTask).not.toHaveBeenCalled()
-    settings.view = 'cards'
+    expect(await screen.findByRole('list', { name: 'By the clock' })).toBeTruthy()
   })
 
-  test("Today's cards unfold too: the note, the record, the calendar; the tick still ticks", async () => {
-    settings.view = 'cards'
+  test("Today's rows unfold: the note, the record, the calendar; the tick still ticks", async () => {
     api.fetchToday.mockResolvedValue({
       overdue: [],
       today: [t('b', { note: 'Two pages' })],

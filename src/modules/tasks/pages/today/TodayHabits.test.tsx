@@ -50,9 +50,9 @@ describe('TodayPage: habits', () => {
 
   test('habits sit in the Today list with the other tasks, marked with a chip; no streak', async () => {
     renderPage()
-    const todayHead = await screen.findByRole('heading', { name: 'Today' })
+    // Untimed, both sit in the day's "all day" part of the timeline.
+    const section = await screen.findByRole('region', { name: 'All day' })
     expect(screen.queryByRole('heading', { name: 'Habits' })).toBeNull()
-    const section = todayHead.closest('section')!
     expect(within(section).getByText('READ')).toBeTruthy()
     expect(within(section).getByText('CHORE')).toBeTruthy()
     // Only the habit has the chip.
@@ -94,13 +94,13 @@ describe('TodayPage: habits', () => {
     }
   })
 
-  test('done habits go to Done with the other tasks, ticked', async () => {
+  test('done habits stay in their place with the other tasks, ticked', async () => {
     today([], [
       { completionId: 'c7', task: habit('read', { progress: progress() }) },
       { completionId: 'c8', task: habit('nap') },
     ])
     renderPage()
-    const section = (await screen.findByRole('heading', { name: /^Done/ })).closest('section')!
+    const section = await screen.findByRole('region', { name: 'All day' })
     expect(within(section).getByRole('button', { name: 'Undo READ' })).toBeTruthy()
     expect(within(section).getByRole('button', { name: 'Undo NAP' })).toBeTruthy()
     expect(screen.getByText('Everything for today is done')).toBeTruthy()

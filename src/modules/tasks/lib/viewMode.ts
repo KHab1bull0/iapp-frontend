@@ -1,8 +1,7 @@
 /** How a tasks page draws its tasks: grouped cards, or plain lines like a sheet of paper. */
 export type TaskViewMode = 'cards' | 'list'
 
-/** Where each page keeps its choice on this device; each page its own. */
-export const TODAY_VIEW = 'iapp-tasks-view-today'
+/** Where All tasks keeps its choice on this device (Today's view is on the account). */
 export const ALL_VIEW = 'iapp-tasks-view-all'
 
 /** The page's view on this device; cards until a list is picked. */

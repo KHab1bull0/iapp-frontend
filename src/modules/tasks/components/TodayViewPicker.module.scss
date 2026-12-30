@@ -72,4 +72,9 @@
   &:hover { border-color: var(--border-strong); }
 }
 
-.menuName { white-space: nowrap; }
+.menuName {
+  white-space: nowrap;
+
+  // A narrow phone: the view's mark alone, so the day's progress fits beside it.
+  @media (max-width: 420px) { display: none; }
+}

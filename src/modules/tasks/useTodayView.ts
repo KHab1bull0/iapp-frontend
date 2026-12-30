@@ -9,19 +9,21 @@ import {
   type TodayView,
 } from '@/modules/tasks/api/taskSettings'
 import { useTasksT } from '@/modules/tasks/i18n'
-import { TODAY_VIEW, loadView } from '@/modules/tasks/lib/viewMode'
 
 /** This device's copy of the account's choice: Today opens in it at once, without a jump. */
 const CACHE = 'iapp-tasks-today-view-account'
+
+/** A view since dropped (cards, list…) reads as the default. */
+const known = (v: unknown): TodayView => (TODAY_VIEWS.includes(v as TodayView) ? (v as TodayView) : 'timeline')
 
 function cached(): TodayView {
   try {
     const v = JSON.parse(localStorage.getItem(CACHE) ?? 'null') as unknown
     if (TODAY_VIEWS.includes(v as TodayView)) return v as TodayView
   } catch {
-    // Unreadable: fall through to the older per-device choice.
+    // Unreadable: the default.
   }
-  return loadView(TODAY_VIEW)
+  return 'timeline'
 }
 
 function remember(view: TodayView) {
@@ -39,7 +41,7 @@ export function useTodayView(): [TodayView, (view: TodayView) => void] {
   const { data } = useQuery({
     queryKey: taskSettingsKey,
     queryFn: async () => {
-      const s = await fetchTaskSettings()
+      const s = { todayView: known((await fetchTaskSettings()).todayView) }
       remember(s.todayView)
       return s
     },

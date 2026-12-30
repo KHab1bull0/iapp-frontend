@@ -21,26 +21,25 @@ describe('useTodayView', () => {
 
   test("opens in this device's last copy, then takes the account's", async () => {
     localStorage.setItem('iapp-tasks-today-view-account', JSON.stringify('rings'))
-    api.fetchTaskSettings.mockResolvedValue({ todayView: 'timeline' })
+    api.fetchTaskSettings.mockResolvedValue({ todayView: 'week' })
     const { result } = renderHook(() => useTodayView(), { wrapper })
     expect(result.current[0]).toBe('rings')
-    await waitFor(() => expect(result.current[0]).toBe('timeline'))
-    expect(JSON.parse(localStorage.getItem('iapp-tasks-today-view-account')!)).toBe('timeline')
+    await waitFor(() => expect(result.current[0]).toBe('week'))
+    expect(JSON.parse(localStorage.getItem('iapp-tasks-today-view-account')!)).toBe('week')
   })
 
-  test('the older per-device cards/list choice seeds it the first time', () => {
-    localStorage.setItem('iapp-tasks-view-today', JSON.stringify('list'))
+  test('nothing kept on this device yet: the timeline, until the account answers', () => {
     api.fetchTaskSettings.mockReturnValue(new Promise(() => {}))
     const { result } = renderHook(() => useTodayView(), { wrapper })
-    expect(result.current[0]).toBe('list')
+    expect(result.current[0]).toBe('timeline')
   })
 
   test('a pick shows at once and is saved to the account', async () => {
-    api.fetchTaskSettings.mockResolvedValue({ todayView: 'cards' })
+    api.fetchTaskSettings.mockResolvedValue({ todayView: 'timeline' })
     const { result } = renderHook(() => useTodayView(), { wrapper })
     await waitFor(() => expect(api.fetchTaskSettings).toHaveBeenCalled())
-    act(() => result.current[1]('focus'))
-    await waitFor(() => expect(result.current[0]).toBe('focus'))
-    await waitFor(() => expect(api.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'focus' }))
+    act(() => result.current[1]('habits'))
+    await waitFor(() => expect(result.current[0]).toBe('habits'))
+    await waitFor(() => expect(api.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'habits' }))
   })
 })

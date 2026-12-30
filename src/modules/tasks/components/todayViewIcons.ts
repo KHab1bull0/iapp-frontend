@@ -1,12 +1,12 @@
-import { Clock, LayoutGrid, List, Orbit, Rows3, Target, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Clock, Columns3, Grid3x3, Orbit, Sunrise, type LucideIcon } from 'lucide-react'
 import type { TodayView } from '@/modules/tasks/api/taskSettings'
 
 /** Each view's mark, on its button and in the list. */
 export const VIEW_ICONS: Record<TodayView, LucideIcon> = {
-  cards: LayoutGrid,
-  list: List,
   timeline: Clock,
-  focus: Target,
+  prayers: Sunrise,
   rings: Orbit,
-  compact: Rows3,
+  habits: Grid3x3,
+  groups: Columns3,
+  week: CalendarDays,
 }

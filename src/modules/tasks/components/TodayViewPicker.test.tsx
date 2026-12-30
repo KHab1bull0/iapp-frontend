@@ -11,7 +11,7 @@ describe('TodayViewPicker', () => {
     localStorage.removeItem('iapp-tasks-today-view-account')
     localStorage.removeItem('iapp-tasks-view-today')
     vi.clearAllMocks()
-    api.fetchTaskSettings.mockResolvedValue({ todayView: 'cards' })
+    api.fetchTaskSettings.mockResolvedValue({ todayView: 'timeline' })
     api.updateTaskSettings.mockImplementation(async (s: object) => s)
   })
 
@@ -24,14 +24,14 @@ describe('TodayViewPicker', () => {
     const group = screen.getByRole('radiogroup', { name: 'Today view' })
     const options = within(group).getAllByRole('radio')
     expect(options.map((o) => o.getAttribute('aria-label'))).toEqual([
-      'Cards',
-      'List',
       'Timeline',
-      'Next up',
+      'Between prayers',
       'Rings',
-      'Compact',
+      'Habit grid',
+      'Group columns',
+      'Week strip',
     ])
-    expect(within(group).getByText('The day by the clock, with a “now” line')).toBeTruthy()
+    expect(within(group).getByText('The day split by the five prayers, each task in its stretch')).toBeTruthy()
     await waitFor(() => expect((options[0] as HTMLInputElement).checked).toBe(true))
     fireEvent.click(within(group).getByRole('radio', { name: 'Rings' }))
     await waitFor(() => expect(api.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'rings' }))

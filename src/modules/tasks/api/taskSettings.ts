@@ -1,7 +1,7 @@
 import api from '@/core/api/axios'
 
 /** How Today is drawn, in the order Settings lists them. */
-export const TODAY_VIEWS = ['cards', 'list', 'timeline', 'focus', 'rings', 'compact'] as const
+export const TODAY_VIEWS = ['timeline', 'prayers', 'rings', 'habits', 'groups', 'week'] as const
 export type TodayView = (typeof TODAY_VIEWS)[number]
 
 export interface TaskSettings {

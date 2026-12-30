@@ -3,17 +3,19 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { todayYmd } from '@/core/lib/format'
-import type { Task } from '@/modules/tasks/api/tasks'
 import { habit, task } from '@/modules/tasks/test-data'
 import { TimelineView } from './TimelineView'
-import { FocusView } from './FocusView'
 import { RingsView } from './RingsView'
-import { CompactView } from './CompactView'
+import { PrayersView } from './PrayersView'
+import { HabitsView } from './HabitsView'
+import { GroupsView } from './GroupsView'
+import { WeekView } from './WeekView'
+import { addDaysYmd } from '@/core/lib/format'
 import type { DoneItem, TodayViewProps } from './types'
 
-const tasksApi = vi.hoisted(() => ({ fetchTasks: vi.fn(), createTask: vi.fn(), updateTask: vi.fn() }))
+const tasksApi = vi.hoisted(() => ({ fetchHabitsWeek: vi.fn(), fetchToday: vi.fn(), fetchOverallStats: vi.fn() }))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...tasksApi }))
-const prayersApi = vi.hoisted(() => ({ fetchPrayerSettings: vi.fn(), fetchPrayerDays: vi.fn() }))
+const prayersApi = vi.hoisted(() => ({ fetchPrayerSettings: vi.fn(), fetchPrayerDays: vi.fn(), markPrayer: vi.fn() }))
 vi.mock('@/modules/tasks/api/prayers', async (orig) => ({ ...(await orig<object>()), ...prayersApi }))
 
 const TODAY = todayYmd()
@@ -29,6 +31,7 @@ function props(over: Partial<TodayViewProps> = {}): TodayViewProps {
     today: TODAY,
     due: [MAIL, READ, GOALS, WATER],
     done,
+    groups: [],
     groupColor: () => null,
     busy: () => false,
     tick: vi.fn(),
@@ -69,27 +72,6 @@ describe('TimelineView', () => {
   })
 })
 
-describe('FocusView', () => {
-  test('the first one up, big, with Done; the others queue below', () => {
-    const p = props()
-    wrap(<FocusView {...p} />)
-    const next = screen.getByRole('region', { name: 'Next' })
-    expect(within(next).getByRole('heading', { name: 'Mail' })).toBeTruthy()
-    fireEvent.click(within(next).getByRole('button', { name: 'Done' }))
-    expect(p.tick).toHaveBeenCalledWith(MAIL)
-    expect(titles(screen.getByRole('region', { name: 'Up next' }))).toEqual(['Read', 'Goals', 'Water'])
-  })
-
-  test('“Pick another” brings the next one up; the done ones unfold on a tap', () => {
-    wrap(<FocusView {...props()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pick another' }))
-    expect(within(screen.getByRole('region', { name: 'Next' })).getByRole('heading', { name: 'Read' })).toBeTruthy()
-    expect(screen.queryByText('Run')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '1 done' }))
-    expect(screen.getByText('Run')).toBeTruthy()
-  })
-})
-
 describe('RingsView', () => {
   test('rings for tasks and habits (and prayers while tracked); the list filters to habits or one-offs', async () => {
     prayersApi.fetchPrayerSettings.mockResolvedValue({ enabled: true, startedOn: TODAY })
@@ -108,32 +90,126 @@ describe('RingsView', () => {
   })
 })
 
-describe('CompactView', () => {
-  const NOTE: Task = task('note', { title: 'Renew insurance', dueDate: null })
+const TIMES = { fajr: '06:00', sunrise: '07:30', dhuhr: '12:30', asr: '15:30', maghrib: '17:00', isha: '18:30' }
+
+describe('PrayersView', () => {
+  test('the day in five stretches, each opened by its prayer; untimed ones in the stretch it is now', () => {
+    wrap(<PrayersView {...props()} now="13:00" times={TIMES} />)
+    const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
+    expect(regions).toEqual(['After Fajr', 'After Dhuhr', 'After Asr', 'After Maghrib', 'After Isha'])
+    expect(titles(screen.getByRole('region', { name: 'After Fajr' }))).toEqual(['Run', 'Mail'])
+    const dhuhr = screen.getByRole('region', { name: 'After Dhuhr' })
+    expect(titles(dhuhr)).toEqual(['Read', 'Goals', 'Water'])
+    expect(within(dhuhr).getByText('now')).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'After Asr' })).getByText('No tasks in this stretch')).toBeTruthy()
+  })
+
+  test('a stretch that has passed with all of it done folds to a line', () => {
+    const p = props({ due: [READ, GOALS], done: [...done, { completionId: 'c2', task: MAIL }] })
+    wrap(<PrayersView {...p} now="13:00" times={TIMES} />)
+    const fajr = screen.getByRole('region', { name: 'After Fajr' })
+    expect(within(fajr).queryByText('Mail')).toBeNull()
+    fireEvent.click(within(fajr).getByRole('button', { name: '2 done' }))
+    expect(titles(fajr)).toEqual(['Run', 'Mail'])
+  })
+
+  test('while prayers are tracked: a prayed one shows its time, the one it is now can be marked', async () => {
+    prayersApi.fetchPrayerSettings.mockResolvedValue({ enabled: true, startedOn: TODAY })
+    prayersApi.fetchPrayerDays.mockResolvedValue([
+      { day: TODAY, times: { fajr: '06:10', dhuhr: null, asr: null, maghrib: null, isha: null } },
+    ])
+    prayersApi.markPrayer.mockResolvedValue(undefined)
+    wrap(<PrayersView {...props()} now="13:00" times={TIMES} />)
+    expect(await screen.findByRole('button', { name: 'Fajr — prayed at 06:10' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Dhuhr — mark' }))
+    await waitFor(() => expect(prayersApi.markPrayer).toHaveBeenCalledWith(TODAY, 'dhuhr', expect.stringMatching(/^\d\d:\d\d$/)))
+    expect(screen.queryByRole('button', { name: 'Asr — mark' })).toBeNull()
+  })
+})
+
+describe('HabitsView', () => {
+  const back = (new Date(`${TODAY}T00:00:00Z`).getUTCDay() + 6) % 7
+  const MONDAY = addDaysYmd(TODAY, -back)
+  const row = (id: string, title: string, today: 'today' | 'done') => ({
+    id,
+    title,
+    groupId: null,
+    dueTime: null,
+    days: Array.from({ length: 7 }, (_, i) => (i < back ? 'done' : i === back ? today : 'future')),
+    done: back + (today === 'done' ? 1 : 0),
+  })
   beforeEach(() => {
-    tasksApi.fetchTasks.mockResolvedValue([MAIL, NOTE])
-    tasksApi.createTask.mockResolvedValue(task('new', { title: 'Call mum' }))
-    tasksApi.updateTask.mockResolvedValue({ ...NOTE, dueDate: TODAY })
+    tasksApi.fetchHabitsWeek.mockResolvedValue({ weekStart: MONDAY, habits: [row('read', 'Read', 'today'), row('run', 'Run', 'done')] })
   })
 
-  test('a dense checklist; the undated ones get a day in a tap', async () => {
+  test('each habit’s week in cells; today’s cell ticks it, or takes it back', async () => {
     const p = props()
-    wrap(<CompactView {...p} />)
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Mail' }))
-    expect(p.tick).toHaveBeenCalledWith(MAIL)
-    const undated = await screen.findByRole('region', { name: 'No date' })
-    expect(within(undated).getByText('Renew insurance')).toBeTruthy()
-    fireEvent.click(within(undated).getByRole('button', { name: 'Today: Renew insurance' }))
-    await waitFor(() => expect(tasksApi.updateTask).toHaveBeenCalledWith('note', { dueDate: TODAY }))
+    wrap(<HabitsView {...p} />)
+    const grid = await screen.findByRole('table', { name: 'Habits' })
+    expect(within(grid).getAllByRole('columnheader').map((c) => c.textContent)).toContain('Mo')
+    const day = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'][back]
+    fireEvent.click(within(grid).getByRole('button', { name: `Read, ${day}: today, not done` }))
+    expect(p.tick).toHaveBeenCalledWith(READ)
+    fireEvent.click(within(grid).getByRole('button', { name: `Run, ${day}: done` }))
+    expect(p.untick).toHaveBeenCalledWith(done[0])
   })
 
-  test('the quick-add line adds a task for today', async () => {
-    wrap(<CompactView {...props()} />)
-    fireEvent.change(screen.getByLabelText('New task'), { target: { value: 'Call mum' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
-    await waitFor(() =>
-      expect(tasksApi.createTask).toHaveBeenCalledWith({ title: 'Call mum', dueDate: TODAY, repeatMode: 'none' }),
-    )
-    expect((screen.getByLabelText('New task') as HTMLInputElement).value).toBe('')
+  test('the one-offs due today under the grid', async () => {
+    wrap(<HabitsView {...props()} />)
+    const once = await screen.findByRole('region', { name: 'One-off · today' })
+    expect(titles(once)).toEqual(['Mail', 'Goals', 'Water'])
+  })
+})
+
+describe('GroupsView', () => {
+  const groups = [
+    { id: 'g1', name: 'Work', color: '#4b8ef0', createdAt: '' },
+    { id: 'g2', name: 'Health', color: '#ef6b6b', createdAt: '' },
+  ]
+  test('a column per group with its progress; the ungrouped ones in their own', () => {
+    const p = props({
+      groups,
+      due: [{ ...MAIL, groupId: 'g1' }, { ...GOALS, groupId: 'g1' }, { ...WATER, groupId: 'g2' }, READ],
+      done: [{ completionId: 'c1', task: { ...RUN, groupId: 'g2' } }],
+    })
+    wrap(<GroupsView {...p} />)
+    const work = screen.getByRole('region', { name: 'Work' })
+    expect(titles(work)).toEqual(['Mail', 'Goals'])
+    expect(within(work).getByText('0/2')).toBeTruthy()
+    const health = screen.getByRole('region', { name: 'Health' })
+    expect(titles(health)).toEqual(['Water', 'Run'])
+    expect(within(health).getByText('1/2')).toBeTruthy()
+    expect(titles(screen.getByRole('region', { name: 'No group' }))).toEqual(['Read'])
+    expect(screen.getByRole('button', { name: /^Work/ })).toBeTruthy()
+  })
+})
+
+describe('WeekView', () => {
+  beforeEach(() => {
+    tasksApi.fetchOverallStats.mockResolvedValue({ total: 3, firstDoneOn: null, lastDoneOn: null, daily: [{ day: TODAY, count: 1 }] })
+  })
+
+  test('the week on top, today chosen and its tasks to tick', () => {
+    const p = props()
+    wrap(<WeekView {...p} />)
+    const strip = screen.getByRole('group', { name: 'Days of the week' })
+    expect(within(strip).getAllByRole('button')).toHaveLength(7)
+    expect(within(strip).getByRole('button', { pressed: true })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Mail' }))
+    expect(p.tick).toHaveBeenCalledWith(MAIL)
+  })
+
+  test('another day: what was done and what was planned, to look at', async () => {
+    const OLD = task('old', { title: 'Old' })
+    const PLAN = task('plan', { title: 'Plan' })
+    tasksApi.fetchToday.mockResolvedValue({ overdue: [], today: [PLAN], doneToday: [{ completionId: 'x', task: OLD }] })
+    wrap(<WeekView {...props()} />)
+    const strip = screen.getByRole('group', { name: 'Days of the week' })
+    const other = within(strip).getAllByRole('button').find((b) => b.getAttribute('aria-pressed') === 'false')!
+    fireEvent.click(other)
+    expect(await screen.findByText('Old')).toBeTruthy()
+    expect(screen.getByText('Plan')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Complete Plan' })).toBeNull()
+    expect(tasksApi.fetchToday).toHaveBeenCalled()
   })
 })

@@ -1,8 +1,7 @@
 import clsx from 'clsx'
 import { useState } from 'react'
-import type React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, CircleCheckBig, Plus, RefreshCw } from 'lucide-react'
+import { CircleCheckBig, Plus, RefreshCw } from 'lucide-react'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { ProgressRing } from '@/core/components/ui/Progress'
 import { Skeleton } from '@/core/components/ui/Skeleton'
@@ -20,16 +19,17 @@ import {
   TopBarSkeleton,
 } from '@/modules/tasks/components/skeletons'
 import { byTime } from '@/modules/tasks/lib/repeat'
-import { byGroup, clusterByGroup } from '@/modules/tasks/lib/byGroup'
-import { loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroups'
+import { clusterByGroup } from '@/modules/tasks/lib/byGroup'
 import { PastSection } from '@/modules/tasks/components/PastSection'
-import { TaskChecklist } from '@/modules/tasks/components/TaskSheet'
 import { TodayViewMenu } from '@/modules/tasks/components/TodayViewMenu'
 import { useTodayView } from '@/modules/tasks/useTodayView'
 import { TimelineView } from './views/TimelineView'
-import { FocusView } from './views/FocusView'
+import { PrayersView } from './views/PrayersView'
 import { RingsView } from './views/RingsView'
-import { CompactView } from './views/CompactView'
+import { HabitsView } from './views/HabitsView'
+import { GroupsView } from './views/GroupsView'
+import { WeekView } from './views/WeekView'
+import type { TodayView } from '@/modules/tasks/api/taskSettings'
 import type { TodayViewProps } from './views/types'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
 import { useCompleteTask } from '@/modules/tasks/useCompleteTask'
@@ -102,24 +102,10 @@ export function TodayPage() {
   const allDone = data?.doneToday ?? []
   const all = allDue.length + allDone.length
 
-  // In each section a group's tasks sit together, told apart by colour only;
-  // within a group, anything with a time goes first, by the clock.
-  const self = (t: Task) => t
-  const dueToday = clusterByGroup(byTime(allDue), groups, self)
-  // Today's tasks by group, each part foldable; null when none is in a group.
-  const parts = byGroup(byTime(allDue), groups, m.group.none)
-  const [collapsed, setCollapsed] = useState(() => loadCollapsed())
-  const toggle = (key: string) => {
-    const next = collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key]
-    setCollapsed(next)
-    saveCollapsed(next)
-  }
-  const done = clusterByGroup(allDone, groups, (d) => d.task)
-
   // How the day is drawn: kept on the account, picked here (the view
   // button) or in Tasks → Settings.
   const [view, pickView] = useTodayView()
-  const classic = view === 'cards' || view === 'list'
+  const self = (t: Task) => t
   // Days that passed stay passed: folded away at the end, without red.
   const past = clusterByGroup(data?.overdue ?? [], groups, self)
 
@@ -131,6 +117,7 @@ export function TodayPage() {
     today,
     due: byTime(allDue),
     done: allDone,
+    groups,
     groupColor,
     busy: (key) => pending.has(key),
     tick,
@@ -140,20 +127,6 @@ export function TodayPage() {
     onOpen: editor.openDetail,
     onEdit: editor.openEdit,
   }
-
-  const row = (t: Task) => (
-    <TaskRow
-      key={t.id}
-      task={t}
-      today={today}
-      busy={pending.has(t.id)}
-      groupColor={groupColor(t)}
-      measure={openMeasure(t)}
-      onToggle={tick}
-      onOpen={editor.openDetail}
-      onEdit={editor.openEdit}
-    />
-  )
 
   // A past task with its day shown plainly, so it reads as "from earlier".
   const pastRow = (t: Task) => (
@@ -166,21 +139,6 @@ export function TodayPage() {
       groupColor={groupColor(t)}
       measure={openMeasure(t)}
       onToggle={tick}
-      onOpen={editor.openDetail}
-      onEdit={editor.openEdit}
-    />
-  )
-
-  const doneRow = (d: (typeof allDone)[number], key = d.completionId) => (
-    <TaskRow
-      key={key}
-      task={d.task}
-      today={today}
-      done
-      busy={pending.has(d.completionId)}
-      groupColor={groupColor(d.task)}
-      measure={doneMeasure(d)}
-      onToggle={() => untick(d)}
       onOpen={editor.openDetail}
       onEdit={editor.openEdit}
     />
@@ -240,99 +198,12 @@ export function TodayPage() {
           </aside>
 
           <div className={s.main}>
-          <PrayerCard today={today} />
+          {/* Between prayers marks them in its own stretches. */}
+          {view !== 'prayers' && <PrayerCard today={today} />}
 
-          {view === 'list' && all > 0 && (
-            // To do, then done: each in group order, one box to tick per line.
-            <>
-              {dueToday.length > 0 && (
-                <section className={s.section}>
-                  <div className={s.sectionHead}>
-                    <h2 className={s.sectionTitle}>{m.today}</h2>
-                    <span className={s.count}>{dueToday.length}</span>
-                  </div>
-                  <TaskChecklist
-                    label={m.today}
-                    items={(parts ? parts.flatMap((p) => p.tasks) : dueToday).map((task) => ({
-                      key: task.id,
-                      task,
-                      done: false,
-                      measure: openMeasure(task),
-                      onToggle: () => tick(task),
-                    }))}
-                    today={today}
-                    accent={groupColor}
-                    busy={(key) => pending.has(key)}
-                    onOpen={editor.openDetail}
-                    onEdit={editor.openEdit}
-                  />
-                </section>
-              )}
-              {done.length > 0 && (
-                <section className={s.section}>
-                  <div className={s.sectionHead}>
-                    <h2 className={s.sectionTitle}>{m.done}</h2>
-                    <span className={s.count}>{done.length}</span>
-                  </div>
-                  <TaskChecklist
-                    label={m.done}
-                    items={done.map((d) => ({
-                      key: d.completionId,
-                      task: d.task,
-                      done: true,
-                      measure: doneMeasure(d),
-                      onToggle: () => untick(d),
-                    }))}
-                    today={today}
-                    accent={groupColor}
-                    busy={(key) => pending.has(key)}
-                    onOpen={editor.openDetail}
-                    onEdit={editor.openEdit}
-                  />
-                </section>
-              )}
-            </>
-          )}
+          {all > 0 && <ViewBody view={view} {...viewProps} />}
 
-          {view === 'cards' && dueToday.length > 0 && (
-            <section className={s.section}>
-              <div className={s.sectionHead}>
-                <h2 className={s.sectionTitle}>{m.today}</h2>
-                <span className={s.count}>{dueToday.length}</span>
-              </div>
-              {/* With groups, each is its own card (like Done below); without, one plain card. */}
-              {parts ? (
-                <div className={s.groupCards}>
-                  {parts.map((part) => {
-                      const open = !collapsed.includes(part.key)
-                      const color = part.key === 'none' ? null : groupColorMap.get(part.key)
-                      return (
-                        <div key={part.key} className={s.list}>
-                          <button
-                            type="button"
-                            className={s.groupHead}
-                            aria-expanded={open}
-                            onClick={() => toggle(part.key)}
-                            style={color ? ({ '--accent': color } as React.CSSProperties) : undefined}
-                          >
-                            <span className={s.groupName}>{part.label}</span>
-                            <span className={s.groupCount}>{part.tasks.length}</span>
-                            <ChevronDown size={16} className={clsx(s.groupChev, !open && s.groupChevClosed)} aria-hidden />
-                          </button>
-                          {open && part.tasks.map(row)}
-                        </div>
-                      )
-                    })}
-                </div>
-              ) : (
-                <div className={s.list}>{dueToday.map(row)}</div>
-              )}
-            </section>
-          )}
-
-          {!classic && (view === 'compact' || all > 0) && <OtherView view={view} {...viewProps} />}
-
-          {dueToday.length === 0 && view !== 'compact' && (
+          {allDue.length === 0 && (
             <EmptyState
               icon={CircleCheckBig}
               title={allDone.length > 0 ? m.home.allDone : m.nothingToday}
@@ -341,39 +212,8 @@ export function TodayPage() {
             />
           )}
 
-          {view === 'cards' && done.length > 0 && (
-            <section className={s.section}>
-              <div className={s.sectionHead}>
-                <h2 className={s.sectionTitle}>{m.done}</h2>
-                <span className={s.count}>{done.length}</span>
-              </div>
-              <div className={s.list}>{done.map((d) => doneRow(d))}</div>
-            </section>
-          )}
-
           {/* Earlier days, at the very end and folded away. */}
-          {/* In the list view a checklist too: the view is for every task on the page. */}
-          <PastSection count={past.length} plain={view === 'list'}>
-            {view === 'list' ? (
-              <TaskChecklist
-                label={m.groups.past}
-                items={past.map((task) => ({
-                  key: task.id,
-                  task,
-                  done: false,
-                  measure: openMeasure(task),
-                  onToggle: () => tick(task),
-                }))}
-                today={today}
-                accent={groupColor}
-                busy={(key) => pending.has(key)}
-                onOpen={editor.openDetail}
-                onEdit={editor.openEdit}
-              />
-            ) : (
-              past.map(pastRow)
-            )}
-          </PastSection>
+          <PastSection count={past.length}>{past.map(pastRow)}</PastSection>
           </div>
         </div>
       )}
@@ -396,16 +236,20 @@ export function TodayPage() {
   )
 }
 
-/** The views beyond cards and list, each drawn from the same day and actions. */
-function OtherView({ view, ...p }: TodayViewProps & { view: 'timeline' | 'focus' | 'rings' | 'compact' }) {
+/** Today in the view picked (on the account): all six draw from the same day and actions. */
+function ViewBody({ view, ...p }: TodayViewProps & { view: TodayView }) {
   switch (view) {
     case 'timeline':
       return <TimelineView {...p} />
-    case 'focus':
-      return <FocusView {...p} />
+    case 'prayers':
+      return <PrayersView {...p} />
     case 'rings':
       return <RingsView {...p} />
-    case 'compact':
-      return <CompactView {...p} />
+    case 'habits':
+      return <HabitsView {...p} />
+    case 'groups':
+      return <GroupsView {...p} />
+    case 'week':
+      return <WeekView {...p} />
   }
 }

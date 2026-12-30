@@ -131,8 +131,25 @@ export const tasksKeys = {
   trend: (id: string, day: string) => ['tasks', 'trend', id, day] as const,
   units: ['tasks', 'units'] as const,
   overallStats: (day: string) => ['tasks', 'stats', 'all', day] as const,
+  /** Habits' week for Today's grid: refreshed with every tick, as it sits under 'tasks'. */
+  habitsWeek: (day: string) => ['tasks', 'habits-week', day] as const,
   /** Under 'tasks' too: deleting a group ungroups its tasks, so both refresh. */
   groups: ['tasks', 'groups'] as const,
+}
+
+/** A habit's day in the week's grid. */
+export type WeekCell = 'done' | 'missed' | 'today' | 'none' | 'future'
+
+export interface HabitsWeek {
+  /** Monday. */
+  weekStart: string
+  habits: { id: string; title: string; groupId: string | null; dueTime: string | null; days: WeekCell[]; done: number }[]
+}
+
+/** Every active habit's week, Monday to Sunday. */
+export async function fetchHabitsWeek(today: string): Promise<HabitsWeek> {
+  const { data } = await api.get<HabitsWeek>('/tasks/habits/week', { params: { today } })
+  return data
 }
 
 export async function fetchToday(today: string): Promise<TodayTasks> {
