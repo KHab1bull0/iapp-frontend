@@ -30,6 +30,7 @@ import { useLang } from '@/core/i18n'
 import { apiErrorText } from '@/core/i18n/errors'
 import { SettingsSubpage } from './SettingsSubpage'
 import { StatusCard, StatusSkeleton } from './StatusCard'
+import { AssistantMemory } from './AssistantMemory'
 import s from './settings.module.scss'
 
 /** A list that opens downwards: the names don't fit side by side on a phone. */
@@ -444,6 +445,8 @@ export function AssistantPage() {
         <div className={clsx(s.rowSub, s.toggleHint)}>{t.voiceRepliesHint}</div>
         <ConfigureButton label={t.configureVoice} onClick={() => setSheet('voice')} disabled={!ai.set} />
       </StatusCard>
+
+      {ai.set && <AssistantMemory />}
 
       <AiSheet open={sheet === 'ai'} onOpenChange={(o) => setSheet(o ? 'ai' : null)} status={ai} settings={prefs} />
       <VoiceSheet open={sheet === 'voice'} onOpenChange={(o) => setSheet(o ? 'voice' : null)} status={voice.data} />

@@ -24,6 +24,10 @@ const api = vi.hoisted(() => ({
   updateAssistantSettings: vi.fn(),
 }))
 vi.mock('@/core/assistant/api', () => api)
+vi.mock('@/core/assistant/memories', async (orig) => ({
+  ...(await orig<object>()),
+  fetchMemories: vi.fn().mockResolvedValue([]),
+}))
 
 const notifications = vi.hoisted(() => ({
   notificationKeys: { telegram: ['notifications', 'telegram'] },
