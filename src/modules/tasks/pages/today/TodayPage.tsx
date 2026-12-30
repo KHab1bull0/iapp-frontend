@@ -25,7 +25,12 @@ import { loadCollapsed, saveCollapsed } from '@/modules/tasks/lib/collapsedGroup
 import { PastSection } from '@/modules/tasks/components/PastSection'
 import { TaskChecklist } from '@/modules/tasks/components/TaskSheet'
 import { ViewSwitch } from '@/modules/tasks/components/ViewSwitch'
-import { TODAY_VIEW, loadView, saveView, type TaskViewMode } from '@/modules/tasks/lib/viewMode'
+import { useTodayView } from '@/modules/tasks/useTodayView'
+import { TimelineView } from './views/TimelineView'
+import { FocusView } from './views/FocusView'
+import { RingsView } from './views/RingsView'
+import { CompactView } from './views/CompactView'
+import type { TodayViewProps } from './views/types'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
 import { useCompleteTask } from '@/modules/tasks/useCompleteTask'
 import { AmountSheet } from '@/modules/tasks/components/AmountSheet'
@@ -111,18 +116,30 @@ export function TodayPage() {
   }
   const done = clusterByGroup(allDone, groups, (d) => d.task)
 
-  // Cards (group cards, folds) or a checklist by status; kept on this device.
-  const [view, setView] = useState<TaskViewMode>(() => loadView(TODAY_VIEW))
-  const pickView = (v: TaskViewMode) => {
-    setView(v)
-    saveView(TODAY_VIEW, v)
-  }
+  // How the day is drawn: kept on the account (Tasks → Settings); cards and
+  // list also switch right here.
+  const [view, pickView] = useTodayView()
+  const classic = view === 'cards' || view === 'list'
   // Days that passed stay passed: folded away at the end, without red.
   const past = clusterByGroup(data?.overdue ?? [], groups, self)
 
   // Build a groupId → colour lookup so each row can carry its accent stripe.
   const groupColorMap = new Map(groups.map((g) => [g.id, g.color]))
   const groupColor = (task: Task) => (task.groupId ? (groupColorMap.get(task.groupId) ?? null) : null)
+
+  const viewProps: TodayViewProps = {
+    today,
+    due: byTime(allDue),
+    done: allDone,
+    groupColor,
+    busy: (key) => pending.has(key),
+    tick,
+    untick,
+    openMeasure,
+    doneMeasure,
+    onOpen: editor.openDetail,
+    onEdit: editor.openEdit,
+  }
 
   const row = (t: Task) => (
     <TaskRow
@@ -208,7 +225,7 @@ export function TodayPage() {
                 />
                 {allDone.length === all ? m.progressAllDone : m.progressTitle(allDone.length, all)}
               </span>
-              <ViewSwitch value={view} onChange={pickView} />
+              {classic && <ViewSwitch value={view} onChange={pickView} />}
             </div>
           )}
           {statsLoading && <RailSkeleton />}
@@ -313,7 +330,9 @@ export function TodayPage() {
             </section>
           )}
 
-          {dueToday.length === 0 && (
+          {!classic && (view === 'compact' || all > 0) && <OtherView view={view} {...viewProps} />}
+
+          {dueToday.length === 0 && view !== 'compact' && (
             <EmptyState
               icon={CircleCheckBig}
               title={allDone.length > 0 ? m.home.allDone : m.nothingToday}
@@ -375,4 +394,18 @@ export function TodayPage() {
       {editor.dialog}
     </div>
   )
+}
+
+/** The views beyond cards and list, each drawn from the same day and actions. */
+function OtherView({ view, ...p }: TodayViewProps & { view: 'timeline' | 'focus' | 'rings' | 'compact' }) {
+  switch (view) {
+    case 'timeline':
+      return <TimelineView {...p} />
+    case 'focus':
+      return <FocusView {...p} />
+    case 'rings':
+      return <RingsView {...p} />
+    case 'compact':
+      return <CompactView {...p} />
+  }
 }

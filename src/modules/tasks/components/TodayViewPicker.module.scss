@@ -1,0 +1,46 @@
+@use '@/core/styles/variables' as *;
+@use '@/core/styles/mixins' as *;
+
+.hint {
+  margin: 0;
+  padding: 12px 14px 4px;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+}
+
+.option {
+  @include row;
+  gap: 12px;
+  cursor: pointer;
+
+  & + & { border-top: 1px solid var(--border); }
+  &:hover { background: var(--row-hover); }
+}
+
+.radio {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  color: var(--fg-strong);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+
+.about {
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+}
+
+.on .name { color: var(--primary); }

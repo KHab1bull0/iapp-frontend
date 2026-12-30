@@ -1,0 +1,299 @@
+@use '@/core/styles/variables' as *;
+@use '@/core/styles/mixins' as *;
+
+// Shared by Today's timeline, focus, rings and compact views.
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include section-label;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 0 4px;
+}
+
+.count {
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.card {
+  @include card-base;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+
+  > * + * { border-top: 1px solid var(--border); }
+}
+
+.plainList {
+  @extend .card;
+}
+
+// ── Timeline ────────────────────────────────────────────────────────────────
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.time,
+.nowTime {
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot {
+  @include card-base;
+  padding: 0;
+  overflow: hidden;
+}
+
+.nowRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.nowTime,
+.nowLabel {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.nowLabel { font-size: var(--fs-caption); }
+
+.nowLine {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--danger);
+}
+
+// ── Focus ───────────────────────────────────────────────────────────────────
+.hero {
+  @include card;
+  gap: 12px;
+  padding: 20px;
+  border-color: var(--primary);
+}
+
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.heroKicker {
+  color: var(--primary);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: $radius-pill;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--fs-caption);
+}
+
+.heroWhen {
+  margin-left: auto;
+  color: var(--fg-muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroTitle {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.heroNote {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-ui);
+}
+
+.heroDone {
+  @include btn-action-primary;
+  // The mixin's flex: 1 1 0 would squash it in this column to its text's height.
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  font-size: var(--fs-body);
+}
+
+.heroActions {
+  display: flex;
+  gap: 8px;
+
+  > * { flex: 1; }
+}
+
+.ghost { @include btn-action-secondary; }
+
+.fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+
+.good { color: var(--success); font-weight: 600; }
+.chev { transition: transform $t-fast; }
+.chevOpen { transform: rotate(180deg); }
+
+// ── Rings ───────────────────────────────────────────────────────────────────
+.ringsCard {
+  @include card;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+}
+
+.legend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.legendName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  font-size: var(--fs-ui);
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legendValue {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Compact ─────────────────────────────────────────────────────────────────
+.quickAdd {
+  @include input-wrap-base;
+  gap: 8px;
+  height: 52px;
+  padding: 0 6px 0 14px;
+}
+
+.quickInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg-strong);
+  font: inherit;
+  font-size: var(--fs-ui);
+  outline: none;
+}
+
+.quickButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-fg);
+  cursor: pointer;
+
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+.undatedRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--row-h);
+  padding: 0 8px 0 14px;
+}
+
+.undatedTitle {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.smallButton {
+  @include btn-secondary;
+  @include btn-size-sm;
+}

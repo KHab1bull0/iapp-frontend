@@ -21,6 +21,16 @@ vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()
 // The user's task groups: none, unless a test gives some.
 const groupsApi = vi.hoisted(() => ({ fetchGroups: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/modules/tasks/api/groups', async (orig) => ({ ...(await orig<object>()), ...groupsApi }))
+// The account's view (Tasks → Settings): cards unless a test picks another.
+const settings = vi.hoisted(() => ({ view: 'cards' as string }))
+const settingsApi = vi.hoisted(() => ({
+  fetchTaskSettings: vi.fn(async () => ({ todayView: settings.view })),
+  updateTaskSettings: vi.fn(async ({ todayView }: { todayView: string }) => {
+    settings.view = todayView
+    return { todayView }
+  }),
+}))
+vi.mock('@/modules/tasks/api/taskSettings', async (orig) => ({ ...(await orig<object>()), ...settingsApi }))
 
 const t = (id: string, over: Partial<Task> = {}): Task => ({
   id,
@@ -54,6 +64,8 @@ function renderPage() {
 
 describe('TodayPage', () => {
   beforeEach(() => {
+    settings.view = 'cards'
+    localStorage.removeItem('iapp-tasks-today-view-account')
     api.fetchToday.mockResolvedValue({
       overdue: [t('a', { dueDate: '2026-01-01', repeatMode: 'schedule', repeatUnit: 'day', repeatEvery: 1 })],
       today: [t('b', { dueTime: '09:30' })],
@@ -256,9 +268,22 @@ describe('TodayPage', () => {
     })
   })
 
+  test('the account’s other views: the timeline, with no cards/list switch', async () => {
+    settings.view = 'timeline'
+    api.fetchToday.mockResolvedValue({
+      overdue: [],
+      today: [t('b', { dueTime: '09:30' }), t('d')],
+      doneToday: [],
+    })
+    renderPage()
+    expect(await screen.findByRole('list', { name: 'By the clock' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'All day' })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: 'View' })).toBeNull()
+  })
+
   describe('the list view', () => {
     test('a checklist by status: open ones unchecked, done ones checked; ticking completes', async () => {
-      localStorage.setItem('iapp-tasks-view-today', '"list"')
+      settings.view = 'list'
       groupsApi.fetchGroups.mockResolvedValue([{ id: 'g1', name: 'Work', color: '#93c5fd', createdAt: '' }])
       api.fetchToday.mockResolvedValue({
         overdue: [],
@@ -283,11 +308,11 @@ describe('TodayPage', () => {
       await waitFor(() => expect(api.completeTask).toHaveBeenCalledWith('w', todayYmd(), todayYmd()))
       fireEvent.click(screen.getByRole('checkbox', { name: 'C' }))
       await waitFor(() => expect(api.undoCompletion).toHaveBeenCalledWith('c0'))
-      localStorage.removeItem('iapp-tasks-view-today')
+      settings.view = 'cards'
     })
 
     test('the earlier days fold is a checklist too, not cards', async () => {
-      localStorage.setItem('iapp-tasks-view-today', '"list"')
+      settings.view = 'list'
       renderPage()
       fireEvent.click(await screen.findByRole('button', { name: /Not done/ }))
       // A (from an earlier day) ticks as a box, like the rest of the list.
@@ -295,21 +320,21 @@ describe('TodayPage', () => {
       expect(screen.queryByRole('button', { name: 'Complete A' })).toBeNull()
       fireEvent.click(screen.getByRole('checkbox', { name: 'A' }))
       await waitFor(() => expect(api.completeTask).toHaveBeenCalled())
-      localStorage.removeItem('iapp-tasks-view-today')
+      settings.view = 'cards'
     })
 
         test('switching back to cards shows the cards again', async () => {
-      localStorage.setItem('iapp-tasks-view-today', '"list"')
+      settings.view = 'list'
       renderPage()
       fireEvent.click(await screen.findByRole('button', { name: 'Cards' }))
       expect(await screen.findByRole('button', { name: 'Complete B' })).toBeTruthy()
-      expect(localStorage.getItem('iapp-tasks-view-today')).toBe('"cards"')
-      localStorage.removeItem('iapp-tasks-view-today')
+      await waitFor(() => expect(settingsApi.updateTaskSettings).toHaveBeenCalledWith({ todayView: 'cards' }))
+      settings.view = 'cards'
     })
   })
 
   test("in Today's list, the title unfolds the task; the box still ticks", async () => {
-    localStorage.setItem('iapp-tasks-view-today', '"list"')
+    settings.view = 'list'
     api.fetchToday.mockResolvedValue({
       overdue: [],
       today: [t('b', { note: 'Two pages', dueTime: '09:30' })],
@@ -323,11 +348,11 @@ describe('TodayPage', () => {
     expect(within(more).getByRole('button', { name: 'Details' })).toBeTruthy()
     expect(within(more).getByRole('region', { name: 'Days done' })).toBeTruthy()
     expect(api.completeTask).not.toHaveBeenCalled()
-    localStorage.removeItem('iapp-tasks-view-today')
+    settings.view = 'cards'
   })
 
   test("Today's cards unfold too: the note, the record, the calendar; the tick still ticks", async () => {
-    localStorage.removeItem('iapp-tasks-view-today')
+    settings.view = 'cards'
     api.fetchToday.mockResolvedValue({
       overdue: [],
       today: [t('b', { note: 'Two pages' })],

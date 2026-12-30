@@ -19,6 +19,7 @@ import { tasksKeys } from '@/modules/tasks/api/tasks'
 import { LoadingLabel } from '@/modules/tasks/components/skeletons'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { PrayerSettingsSection } from '@/modules/tasks/prayers/PrayerSettings'
+import { TodayViewPicker } from '@/modules/tasks/components/TodayViewPicker'
 import shell from '@/pages/settings/settings.module.scss'
 import p from '../TasksPages.module.scss'
 import s from './TaskSettingsPage.module.scss'
@@ -265,6 +266,8 @@ export function TaskSettingsPage() {
           <div className={shell.pageSub}>{t.settings.sub}</div>
         </div>
       </header>
+
+      <TodayViewPicker />
 
       <section className={p.section} aria-label={t.settings.groups}>
         <div className={p.sectionHead}>
