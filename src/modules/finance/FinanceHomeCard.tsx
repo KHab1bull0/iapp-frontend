@@ -24,7 +24,7 @@ export function FinanceHomeCard() {
     <HomeCard
       icon={Wallet}
       title={t.title}
-      to="/finance"
+      to="/finance/transactions"
       linkLabel={t.home.open}
       accessory={<span className={s.period}>{formatMonthLong(month)}</span>}
     >

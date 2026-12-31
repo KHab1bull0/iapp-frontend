@@ -64,10 +64,10 @@ describe('AppLayout driven by the registry', () => {
     expect(within(aside).queryByText('Overview')).toBeNull()
   })
 
-  test('outside a module the bottom nav has Home, Finance and Settings (current here); "+" only on Home', () => {
+  test('outside a module the bottom nav has Home, Finance (opening on its transactions) and Settings; "+" only on Home', () => {
     const settings = renderShell('/settings')
     const bottom = screen.getByRole('navigation', { name: 'Main menu' })
-    expect(linkTargets(bottom)).toEqual(['/', '/finance', '/settings'])
+    expect(linkTargets(bottom)).toEqual(['/', '/finance/transactions', '/settings'])
     expect(within(bottom).getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe('page')
     expect(screen.queryByRole('button', { name: 'Add' })).toBeNull()
     settings.unmount()

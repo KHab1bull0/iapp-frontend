@@ -40,6 +40,12 @@ describe('validateRegistry', () => {
     expect(() => validateRegistry([{ ...fake('a'), basePath: '/b' }])).toThrow(/basePath/i)
   })
 
+  test('a module opens on one of its own pages, or not at all', () => {
+    const page = { label: 'P', path: '/a/p', icon: Box }
+    expect(() => validateRegistry([{ ...fake('a'), pages: [page], entry: '/a/p' }])).not.toThrow()
+    expect(() => validateRegistry([{ ...fake('a'), pages: [page], entry: '/a/elsewhere' }])).toThrow(/entry/)
+  })
+
   test('accepts a valid registry', () => {
     expect(() => validateRegistry([fake('a'), fake('b-2')])).not.toThrow()
   })

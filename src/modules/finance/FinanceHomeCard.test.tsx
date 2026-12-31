@@ -32,7 +32,7 @@ describe('FinanceHomeCard', () => {
     expect(screen.getByText(`+${amount(750000)}`)).toBeTruthy()
     expect(screen.getByText(`+${amount(1000000)}`)).toBeTruthy()
     expect(screen.getByText(`−${amount(250000)}`)).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Open Finance' }).getAttribute('href')).toBe('/finance')
+    expect(screen.getByRole('link', { name: 'Open Finance' }).getAttribute('href')).toBe('/finance/transactions')
     // No add button of its own ("+" in the shell is the one way to add): the eye only.
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Hide amounts'])
     expect(document.querySelector('[aria-busy="true"]')).toBeNull()

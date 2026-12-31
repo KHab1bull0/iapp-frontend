@@ -3,7 +3,7 @@ import { matchPath, NavLink, useLocation } from 'react-router-dom'
 import { usePagePrefetcher } from '@/core/modules/prefetch'
 import { House, Menu, Plus, Settings, type LucideIcon } from 'lucide-react'
 import type { BottomNavItem, ModuleManifest, ModulePage } from '@/core/modules/types'
-import { addHere, bottomNavItems, quickAddActions } from '@/core/modules/registry-utils'
+import { addHere, bottomNavItems, entryOf, quickAddActions } from '@/core/modules/registry-utils'
 import { useQuickAdd } from '@/core/quickAdd/context'
 import { useText } from '@/core/i18n'
 import { useCoreT } from '@/core/i18n/useCoreT'
@@ -51,11 +51,11 @@ export function BottomNav({
       case 'menu': return { to: '/menu', icon: Menu, label: t.nav.more, end: true }
       // Not `end`: the module stays highlighted on all of its pages.
       case 'module': return {
-        to: item.module.basePath,
+        to: entryOf(item.module),
         icon: item.module.icon,
         label: text(item.module.name),
         end: false,
-        page: item.module.pages.find((pg) => pg.path === item.module.basePath),
+        page: item.module.pages.find((pg) => pg.path === entryOf(item.module)),
       }
       case 'page': {
         const { path, icon, label, end = false, useBadge } = item.page

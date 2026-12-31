@@ -21,6 +21,8 @@ export const finance: ModuleManifest = {
   name: { uz: 'Moliya', en: 'Finance' },
   icon: Wallet,
   basePath: '/finance',
+  // From the bottom bar and Home it opens on the transactions, the page used daily.
+  entry: '/finance/transactions',
   pages: [
     { label: { uz: 'Tahlil', en: 'Stats' }, path: '/finance', icon: ChartColumn, end: true, prefetch: prefetchStatistics },
     { label: { uz: 'Tranzaksiyalar', en: 'Transactions' }, path: '/finance/transactions', icon: ArrowLeftRight, adds: true, prefetch: prefetchTransactions },

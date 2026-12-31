@@ -15,6 +15,9 @@ const MAX_BOTTOM_NAV_MODULES = 3
 const MAX_BOTTOM_NAV_ITEMS = 5
 
 /** Throws on the first registry mistake, so it surfaces at startup rather than as a broken route. */
+/** Where a module opens: its entry page, else its basePath. */
+export const entryOf = (m: ModuleManifest): string => m.entry ?? m.basePath
+
 export function validateRegistry(modules: ModuleManifest[]): void {
   const seen = new Set<string>()
   for (const m of modules) {
@@ -23,6 +26,9 @@ export function validateRegistry(modules: ModuleManifest[]): void {
     if (seen.has(m.id)) throw new Error(`Duplicate module id "${m.id}"`)
     if (m.basePath !== `/${m.id}`) {
       throw new Error(`Module "${m.id}" basePath must be "/${m.id}", got "${m.basePath}"`)
+    }
+    if (m.entry && !m.pages.some((p) => p.path === m.entry)) {
+      throw new Error(`Module "${m.id}" entry "${m.entry}" is not one of its pages`)
     }
     seen.add(m.id)
   }

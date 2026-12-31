@@ -76,6 +76,11 @@ export interface ModuleManifest {
    * The sidebar keeps the registry's order.
    */
   bottomNavOrder?: number
+  /**
+   * The page the module opens on from the bottom bar and Home: one of its
+   * pages' paths. Without one, its basePath (the index route).
+   */
+  entry?: string
   quickAdd?: QuickAddAction[]
   /** The module's own settings page, listed under Modules in Settings. */
   settingsPath?: string
