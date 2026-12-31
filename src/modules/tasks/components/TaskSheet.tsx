@@ -156,8 +156,6 @@ export function TaskUnfold({
   ).filter(([, v]) => v)
   return (
     <div className={clsx(s.more, className)} role="region" aria-label={task.title}>
-      {/* To do or in progress, changed right here; done is the tick. */}
-      {!task.completedAt && <TaskStatusControl task={task} />}
       {task.note && <p className={s.note}>{task.note}</p>}
       <TaskStatsCard
         taskId={task.id}
@@ -176,6 +174,15 @@ export function TaskUnfold({
       />
       <DoneDays task={task} flat />
       <dl className={s.facts}>
+        {/* To do or in progress, changed right here; done is the tick. */}
+        {!task.completedAt && (
+          <div className={s.fact}>
+            <dt>{t.status.label}</dt>
+            <dd>
+              <TaskStatusControl task={task} />
+            </dd>
+          </div>
+        )}
         {facts.map(([k, v]) => (
           <div key={k} className={s.fact}>
             <dt>{k}</dt>

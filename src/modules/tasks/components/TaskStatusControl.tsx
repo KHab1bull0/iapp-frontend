@@ -1,19 +1,22 @@
-import { SegmentedControl } from '@/core/components/ui/SegmentedControl'
+import { Select } from '@/core/components/ui/Select'
 import type { Task, TaskStatus } from '@/modules/tasks/api/tasks'
-import { useSetStatus } from '@/modules/tasks/useSetStatus'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { useSetStatus } from '@/modules/tasks/useSetStatus'
 
-/** To do · In progress, for one task: saved as soon as it is picked. */
+/**
+ * To do or in progress, for one task, in its unfolded card: saved as soon
+ * as it is picked (the app's list on a computer, the phone's own picker).
+ */
 export function TaskStatusControl({ task }: { task: Task }) {
   const t = useTasksT().status
   const set = useSetStatus()
   const value: TaskStatus = set.isPending && set.variables ? set.variables.status : (task.status ?? 'todo')
   return (
-    <SegmentedControl
+    <Select
       value={value}
       onChange={(status) => set.mutate({ id: task.id, status })}
       label={t.label}
-      size="sm"
+      disabled={set.isPending}
       options={[
         { value: 'todo', label: t.todo },
         { value: 'in_progress', label: t.in_progress },

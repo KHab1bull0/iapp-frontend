@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { task } from '@/modules/tasks/test-data'
 import { TaskRow } from './TaskRow'
 import { TaskStatusControl } from './TaskStatusControl'
+import { pickOption } from '@/test/select'
 
 const api = vi.hoisted(() => ({ updateTask: vi.fn() }))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...api }))
@@ -27,11 +28,11 @@ describe('task status', () => {
     expect(screen.getByText('In progress')).toBeTruthy()
   })
 
-  test('the control sets it in progress, and back', async () => {
+  test('a select sets it in progress', async () => {
     wrap(<TaskStatusControl task={task('w', { title: 'Write' })} />)
-    const group = screen.getByRole('radiogroup', { name: 'Status' })
-    expect(group).toBeTruthy()
-    fireEvent.click(screen.getByRole('radio', { name: 'In progress' }))
+    const select = screen.getByRole('combobox', { name: 'Status' })
+    expect(select.textContent).toContain('To do')
+    pickOption(select, 'In progress')
     await waitFor(() => expect(api.updateTask).toHaveBeenCalledWith('w', { status: 'in_progress' }))
   })
 })

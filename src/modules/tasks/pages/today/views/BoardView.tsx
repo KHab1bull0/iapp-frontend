@@ -1,26 +1,19 @@
 import { TaskRow } from '@/modules/tasks/components/TaskRow'
-import { useSetStatus } from '@/modules/tasks/useSetStatus'
-import type { Task, TaskStatus } from '@/modules/tasks/api/tasks'
+import type { Task } from '@/modules/tasks/api/tasks'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { DoneRow } from './rows'
 import type { TodayViewProps } from './types'
 import s from './Views.module.scss'
 
 /**
- * Today as a board, Jira-like: To do, In progress, Done. A card's status
- * moves it: in progress is saved on the task, Done ticks it (a measured
- * one asks how much); a done card's tick takes it back.
+ * Today as a board, Jira-like: To do, In progress, Done. A card's status is
+ * changed in its unfolded part (a select); its tick moves it to Done (a
+ * measured one asks how much), and a done card's tick takes it back.
  */
 export function BoardView(p: TodayViewProps) {
   const t = useTasksT().status
-  const set = useSetStatus()
   const todo = p.due.filter((x) => (x.status ?? 'todo') === 'todo')
   const doing = p.due.filter((x) => x.status === 'in_progress')
-
-  const move = (task: Task, to: TaskStatus | 'done') => {
-    if (to === 'done') p.tick(task)
-    else set.mutate({ id: task.id, status: to })
-  }
 
   const card = (task: Task) => (
     <div key={task.id} className={s.boardCard}>
@@ -34,17 +27,6 @@ export function BoardView(p: TodayViewProps) {
         onOpen={p.onOpen}
         onEdit={p.onEdit}
       />
-      <select
-        className={s.statusSelect}
-        value={task.status ?? 'todo'}
-        aria-label={t.change(task.title)}
-        disabled={p.busy(task.id) || set.isPending}
-        onChange={(e) => move(task, e.target.value as TaskStatus | 'done')}
-      >
-        <option value="todo">{t.todo}</option>
-        <option value="in_progress">{t.in_progress}</option>
-        <option value="done">{t.done}</option>
-      </select>
     </div>
   )
 

@@ -15,6 +15,12 @@ window.matchMedia ??= (query: string) =>
     dispatchEvent: () => false,
   }) as MediaQueryList
 
+// Radix's Select asks for these, which jsdom lacks.
+Element.prototype.hasPointerCapture ??= () => false
+Element.prototype.setPointerCapture ??= () => {}
+Element.prototype.releasePointerCapture ??= () => {}
+Element.prototype.scrollIntoView ??= () => {}
+
 // Tests read English copy unless they switch to Uzbek (the app's default) themselves.
 beforeEach(() => {
   localStorage.setItem('iapp-lang', 'en')

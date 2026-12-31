@@ -512,21 +512,8 @@
   @include card-base;
   display: flex;
   flex-direction: column;
-  padding: 0 0 8px;
+  padding: 0;
   overflow: hidden;
-}
-
-.statusSelect {
-  @include field-base;
-  align-self: flex-start;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg);
-  color: var(--fg);
-  height: var(--control-sm);
-  margin: 0 12px;
-  padding: 0 28px 0 10px;
-  font-size: var(--fs-meta);
 }
 
 .boardDot_todo,

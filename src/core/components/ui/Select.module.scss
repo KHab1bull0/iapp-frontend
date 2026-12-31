@@ -1,0 +1,76 @@
+@use '@/core/styles/variables' as *;
+
+// The button on a computer and the native select on a phone look alike.
+.trigger,
+.native {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+
+  &:hover:not(:disabled) { border-color: var(--fg-muted); }
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+.icon { display: inline-flex; color: var(--fg-muted); }
+
+// Above sheets, panels and dialogs (60–63).
+.content {
+  z-index: 80;
+  min-width: var(--radix-select-trigger-width);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-lg);
+}
+
+.viewport { padding: 4px; }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-meta);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-highlighted] { background: var(--row-hover); color: var(--fg-strong); }
+  &[data-state='checked'] { color: var(--primary); font-weight: 600; }
+}
+
+.indicator { display: inline-flex; }
+
+.nativeWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.native {
+  appearance: none;
+  padding-right: 28px;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  color: var(--fg-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}

@@ -13,12 +13,16 @@ import { WeekView } from './WeekView'
 import { BoardView } from './BoardView'
 import { addDaysYmd } from '@/core/lib/format'
 import type { DoneItem, TodayViewProps } from './types'
+import { pickOption } from '@/test/select'
 
 const tasksApi = vi.hoisted(() => ({
   fetchHabitsWeek: vi.fn(),
   fetchToday: vi.fn(),
   fetchOverallStats: vi.fn(),
   updateTask: vi.fn(),
+  // An unfolded card's record.
+  fetchTaskStats: vi.fn().mockResolvedValue({ total: 0, firstDoneOn: null, lastDoneOn: null, daily: [] }),
+  fetchTaskTrend: vi.fn().mockResolvedValue({ points: [] }),
 }))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...tasksApi }))
 const prayersApi = vi.hoisted(() => ({ fetchPrayerSettings: vi.fn(), fetchPrayerDays: vi.fn(), markPrayer: vi.fn() }))
@@ -233,12 +237,14 @@ describe('BoardView', () => {
     expect(titles(screen.getByRole('region', { name: 'Done' }))).toEqual(['Run'])
   })
 
-  test('a card’s status moves it: in progress saves the status, done ticks it', async () => {
+  test('a card’s status is changed in its unfolded part; its tick moves it to Done', async () => {
     const p = props({ due: [MAIL, STARTED] })
     wrap(<BoardView {...p} />)
-    fireEvent.change(screen.getByRole('combobox', { name: 'Status: Mail' }), { target: { value: 'in_progress' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Mail/ }))
+    const more = screen.getByRole('region', { name: 'Mail' })
+    pickOption(within(more).getByRole('combobox', { name: 'Status' }), 'In progress')
     await waitFor(() => expect(tasksApi.updateTask).toHaveBeenCalledWith('mail', { status: 'in_progress' }))
-    fireEvent.change(screen.getByRole('combobox', { name: 'Status: Started' }), { target: { value: 'done' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Started' }))
     expect(p.tick).toHaveBeenCalledWith(STARTED)
   })
 })
