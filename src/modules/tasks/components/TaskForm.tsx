@@ -10,7 +10,8 @@ import { toast } from '@/core/components/ui/toast'
 import { useLang } from '@/core/i18n'
 import { apiErrorText } from '@/core/i18n/errors'
 import { ConfirmDialog } from '@/core/components/ui/ConfirmDialog'
-import { fetchUnits, createTask, DEFAULT_REMIND, deleteTask, REMIND_OPTIONS, tasksKeys, updateTask, type RepeatMode, type RepeatUnit, type Task, type TaskInput } from '@/modules/tasks/api/tasks'
+import { fetchUnits, createTask, DEFAULT_REMIND, deleteTask, REMIND_OPTIONS, tasksKeys, updateTask, type RepeatMode, type RepeatUnit, type Task, type TaskInput, type TaskStatus } from '@/modules/tasks/api/tasks'
+import { SegmentedControl } from '@/core/components/ui/SegmentedControl'
 import { fetchGroups } from '@/modules/tasks/api/groups'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { habitDraft, habitInput } from '@/modules/tasks/lib/habit'
@@ -37,6 +38,7 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
   const { lang } = useLang()
   const qc = useQueryClient()
   const [title, setTitle] = useState(task?.title ?? '')
+  const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'todo')
   const [note, setNote] = useState(task?.note ?? '')
   const noteRef = useAutosize(note)
   const [dueDate, setDueDate] = useState(task ? (task.dueDate ?? '') : todayYmd())
@@ -67,6 +69,7 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
     mutationFn: () => {
       const input: TaskInput = {
         title: title.trim(),
+        status,
         note: note.trim() || null,
         dueDate: dueDate || null,
         dueTime: dueTime || null,
@@ -152,6 +155,21 @@ export function TaskForm({ task, onSaved, onCancel, onDeleted, onLeave }: Props)
           autoFocus={!task}
         />
       </label>
+
+      {/* To do or in progress (Jira-like); done is the tick, not set here. */}
+      <div className={s.field}>
+        <span className={s.label}>{t.status.label}</span>
+        <SegmentedControl
+          value={status}
+          onChange={setStatus}
+          label={t.status.label}
+          stretch
+          options={[
+            { value: 'todo', label: t.status.todo },
+            { value: 'in_progress', label: t.status.in_progress },
+          ]}
+        />
+      </div>
 
       <div className={s.row}>
         <div className={s.field}>

@@ -179,3 +179,15 @@
   to { opacity: 0.55; }
 }
 
+
+// In progress (the task's status), beside the name like the habit chip.
+.statusChip {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}

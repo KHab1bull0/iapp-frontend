@@ -29,6 +29,7 @@ import { RingsView } from './views/RingsView'
 import { HabitsView } from './views/HabitsView'
 import { GroupsView } from './views/GroupsView'
 import { WeekView } from './views/WeekView'
+import { BoardView } from './views/BoardView'
 import type { TodayView } from '@/modules/tasks/api/taskSettings'
 import type { TodayViewProps } from './views/types'
 import { useTaskEditor } from '@/modules/tasks/useTaskEditor'
@@ -251,5 +252,7 @@ function ViewBody({ view, ...p }: TodayViewProps & { view: TodayView }) {
       return <GroupsView {...p} />
     case 'week':
       return <WeekView {...p} />
+    case 'board':
+      return <BoardView {...p} />
   }
 }

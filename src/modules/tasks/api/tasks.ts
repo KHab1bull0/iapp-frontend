@@ -14,9 +14,14 @@ export interface HabitProgress {
   total: number
 }
 
+/** Where a task stands, Jira-like; done is its tick (a completion), not a status. */
+export type TaskStatus = 'todo' | 'in_progress'
+
 export interface Task {
   id: string
   title: string
+  /** To do or in progress; absent (older data, fixtures): to do. */
+  status?: TaskStatus
   note: string | null
   /** Next day it is due (YYYY-MM-DD); null for an undated task. */
   dueDate: string | null
@@ -53,6 +58,7 @@ export interface Task {
 
 export interface TaskInput {
   title: string
+  status?: TaskStatus
   note?: string | null
   dueDate?: string | null
   dueTime?: string | null

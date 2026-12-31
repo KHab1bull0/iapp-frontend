@@ -7,6 +7,7 @@ import { fetchTaskStats, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
 import { useToday } from '@/core/hooks/useToday'
 import { describeRepeat, dueLabel } from '@/modules/tasks/lib/repeat'
 import { useTasksT } from '@/modules/tasks/i18n'
+import { TaskStatusControl } from './TaskStatusControl'
 import { DoneDays } from './DoneDays'
 import { TaskStatsCard } from './stats/TaskStatsCard'
 import s from './TaskSheet.module.scss'
@@ -155,6 +156,8 @@ export function TaskUnfold({
   ).filter(([, v]) => v)
   return (
     <div className={clsx(s.more, className)} role="region" aria-label={task.title}>
+      {/* To do or in progress, changed right here; done is the tick. */}
+      {!task.completedAt && <TaskStatusControl task={task} />}
       {task.note && <p className={s.note}>{task.note}</p>}
       <TaskStatsCard
         taskId={task.id}

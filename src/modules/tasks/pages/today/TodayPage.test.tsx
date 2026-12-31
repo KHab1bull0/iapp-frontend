@@ -181,7 +181,7 @@ describe('TodayPage', () => {
     expect(api.undoCompletion).toHaveBeenCalledTimes(1)
   })
 
-  test('the view button: the six views in a sheet; a pick redraws the day and goes to the account', async () => {
+  test('the view button: the seven views in a sheet; a pick redraws the day and goes to the account', async () => {
     api.fetchToday.mockResolvedValue({ overdue: [], today: [t('b', { dueTime: '09:30' }), t('d')], doneToday: [] })
     renderPage()
     expect(await screen.findByRole('list', { name: 'By the clock' })).toBeTruthy()
@@ -194,6 +194,7 @@ describe('TodayPage', () => {
       'Habit grid',
       'Group columns',
       'Week strip',
+      'Board',
     ])
     fireEvent.click(within(sheet).getByRole('radio', { name: 'Rings' }))
     expect(await screen.findByRole('region', { name: "The day's rings" })).toBeTruthy()

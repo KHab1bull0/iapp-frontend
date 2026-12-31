@@ -499,3 +499,44 @@
   .stripName { color: inherit; }
   .stripDotOn { background: var(--primary-fg); }
 }
+
+// ── Board ───────────────────────────────────────────────────────────────────
+.boardList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 56px;
+}
+
+.boardCard {
+  @include card-base;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 8px;
+  overflow: hidden;
+}
+
+.statusSelect {
+  @include field-base;
+  align-self: flex-start;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+  color: var(--fg);
+  height: var(--control-sm);
+  margin: 0 12px;
+  padding: 0 28px 0 10px;
+  font-size: var(--fs-meta);
+}
+
+.boardDot_todo,
+.boardDot_in_progress,
+.boardDot_done {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.boardDot_todo { background: var(--fg-muted); }
+.boardDot_in_progress { background: var(--warning); }
+.boardDot_done { background: var(--success-fill); }

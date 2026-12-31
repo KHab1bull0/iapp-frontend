@@ -136,6 +136,22 @@ describe('TaskForm', () => {
     )
   })
 
+  test('the status: an existing task opens with its own; In progress is saved with it', async () => {
+    api.updateTask.mockResolvedValue({ id: 'h' })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <TaskForm task={habit('h', { status: 'todo' })} onSaved={() => {}} onCancel={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    const group = screen.getByRole('radiogroup', { name: 'Status' })
+    expect(within(group).getByRole('radio', { name: 'To do' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(within(group).getByRole('radio', { name: 'In progress' }))
+    fireEvent.click(save())
+    await waitFor(() => expect(api.updateTask).toHaveBeenCalledWith('h', expect.objectContaining({ status: 'in_progress' })))
+  })
+
   test('saving says so and goes out once, however often Save is pressed', async () => {
     api.createTask.mockReturnValue(new Promise(() => {}))
     renderForm()

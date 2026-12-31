@@ -10,10 +10,16 @@ import { PrayersView } from './PrayersView'
 import { HabitsView } from './HabitsView'
 import { GroupsView } from './GroupsView'
 import { WeekView } from './WeekView'
+import { BoardView } from './BoardView'
 import { addDaysYmd } from '@/core/lib/format'
 import type { DoneItem, TodayViewProps } from './types'
 
-const tasksApi = vi.hoisted(() => ({ fetchHabitsWeek: vi.fn(), fetchToday: vi.fn(), fetchOverallStats: vi.fn() }))
+const tasksApi = vi.hoisted(() => ({
+  fetchHabitsWeek: vi.fn(),
+  fetchToday: vi.fn(),
+  fetchOverallStats: vi.fn(),
+  updateTask: vi.fn(),
+}))
 vi.mock('@/modules/tasks/api/tasks', async (orig) => ({ ...(await orig<object>()), ...tasksApi }))
 const prayersApi = vi.hoisted(() => ({ fetchPrayerSettings: vi.fn(), fetchPrayerDays: vi.fn(), markPrayer: vi.fn() }))
 vi.mock('@/modules/tasks/api/prayers', async (orig) => ({ ...(await orig<object>()), ...prayersApi }))
@@ -211,5 +217,28 @@ describe('WeekView', () => {
     expect(screen.getByText('Plan')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Complete Plan' })).toBeNull()
     expect(tasksApi.fetchToday).toHaveBeenCalled()
+  })
+})
+
+describe('BoardView', () => {
+  const STARTED = task('started', { title: 'Started', status: 'in_progress' })
+  beforeEach(() => {
+    tasksApi.updateTask.mockImplementation(async (id: string, input: object) => ({ ...task(id), ...input }))
+  })
+
+  test('three columns: to do, in progress, done', () => {
+    wrap(<BoardView {...props({ due: [MAIL, STARTED, WATER] })} />)
+    expect(titles(screen.getByRole('region', { name: 'To do' }))).toEqual(['Mail', 'Water'])
+    expect(within(screen.getByRole('region', { name: 'In progress' })).getByText('Started')).toBeTruthy()
+    expect(titles(screen.getByRole('region', { name: 'Done' }))).toEqual(['Run'])
+  })
+
+  test('a card’s status moves it: in progress saves the status, done ticks it', async () => {
+    const p = props({ due: [MAIL, STARTED] })
+    wrap(<BoardView {...p} />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Status: Mail' }), { target: { value: 'in_progress' } })
+    await waitFor(() => expect(tasksApi.updateTask).toHaveBeenCalledWith('mail', { status: 'in_progress' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Status: Started' }), { target: { value: 'done' } })
+    expect(p.tick).toHaveBeenCalledWith(STARTED)
   })
 })

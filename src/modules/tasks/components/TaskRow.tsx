@@ -81,6 +81,7 @@ export function TaskRow({
             </span>
             {/* Habits sit among the other tasks, told apart by this chip beside the name. */}
             {task.isHabit && <span className={s.habitChip}>{t.habit.label}</span>}
+            {task.status === 'in_progress' && !done && <span className={s.statusChip}>{t.status.in_progress}</span>}
           </span>
           {meta && (
             <span className={s.meta}>

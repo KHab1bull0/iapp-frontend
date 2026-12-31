@@ -15,7 +15,7 @@ describe('TodayViewPicker', () => {
     api.updateTaskSettings.mockImplementation(async (s: object) => s)
   })
 
-  test('the six views, each with what it is; the account’s one chosen; a pick is saved', async () => {
+  test('the seven views, each with what it is; the account’s one chosen; a pick is saved', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <TodayViewPicker />
@@ -30,6 +30,7 @@ describe('TodayViewPicker', () => {
       'Habit grid',
       'Group columns',
       'Week strip',
+      'Board',
     ])
     expect(within(group).getByText('The day split by the five prayers, each task in its stretch')).toBeTruthy()
     await waitFor(() => expect((options[0] as HTMLInputElement).checked).toBe(true))

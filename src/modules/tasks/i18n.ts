@@ -150,6 +150,14 @@ export const tasksMessages = defineMessages(
       total: (n: number) => `Jami ${n} marta`,
     },
     // The user's own groups (Tasks → Settings); `groups` above is the date buckets.
+    status: {
+      label: 'Holat',
+      todo: 'Vazifa',
+      in_progress: 'Jarayonda',
+      done: 'Bajarildi',
+      change: (title: string) => `Holat: ${title}`,
+      failed: "Holatni saqlab bo'lmadi",
+    },
     group: {
       label: 'Guruh',
       none: 'Guruhsiz',
@@ -261,6 +269,7 @@ export const tasksMessages = defineMessages(
         habits: 'Odatlar matritsasi',
         groups: 'Guruh ustunlari',
         week: 'Hafta tasmasi',
+        board: 'Kanban',
       },
       about: {
         timeline: "Kun soatlar bo'yicha, “hozir” chizig'i bilan",
@@ -269,6 +278,7 @@ export const tasksMessages = defineMessages(
         habits: "Odatlar haftalik kataklarda, bir martaliklar pastda",
         groups: "Har guruh o'z ustunida, yonga surib",
         week: "Hafta kunlari tepada, tanlangan kunning vazifalari",
+        board: 'Vazifa, Jarayonda va Bajarildi ustunlari',
       },
       timeline: { allDay: 'Kun davomida', byTime: "Vaqt bo'yicha", now: 'hozir' },
       prayers: {
@@ -456,6 +466,14 @@ export const tasksMessages = defineMessages(
       vote: (identity: string) => `+1 vote: ${identity}`,
       total: (n: number) => `${n} time${n === 1 ? '' : 's'} in all`,
     },
+    status: {
+      label: 'Status',
+      todo: 'To do',
+      in_progress: 'In progress',
+      done: 'Done',
+      change: (title: string) => `Status: ${title}`,
+      failed: "Couldn't save the status",
+    },
     group: {
       label: 'Group',
       none: 'No group',
@@ -567,6 +585,7 @@ export const tasksMessages = defineMessages(
         habits: 'Habit grid',
         groups: 'Group columns',
         week: 'Week strip',
+        board: 'Board',
       },
       about: {
         timeline: 'The day by the clock, with a “now” line',
@@ -575,6 +594,7 @@ export const tasksMessages = defineMessages(
         habits: 'Habits in a week of cells, one-offs below',
         groups: 'Each group a column of its own, side by side',
         week: 'The days of the week on top, the chosen day’s tasks below',
+        board: 'To do, In progress and Done columns',
       },
       timeline: { allDay: 'All day', byTime: 'By the clock', now: 'now' },
       prayers: {
