@@ -124,24 +124,20 @@ export function TodayPage() {
           action={{ label: m.retry, icon: RefreshCw, onClick: () => void refetch() }}
         />
       ) : isLoading ? (
-        // The page's own layout, in outline: the day's progress (and on wide
-        // screens the activity rail), then today's tasks.
-        <div className={s.layout} aria-busy="true">
+        // The page's own layout, in outline: the day's progress and the view
+        // button on top, then today's tasks, the full width.
+        <div className={s.main} aria-busy="true">
           <LoadingLabel />
           {SKELETONS && (
-          <>
-          <aside className={s.rail}>
-            <TopBarSkeleton />
-          </aside>
-          <div className={s.main}>
-            <GroupsSectionSkeleton groups={[2, 3, 3]} />
-          </div>
-          </>
+            <>
+              <TopBarSkeleton />
+              <GroupsSectionSkeleton groups={[2, 3, 3]} />
+            </>
           )}
         </div>
       ) : (
-        <div className={clsx(s.layout, s.todayStripes)}>
-          <aside className={s.rail}>
+        // One column, the full width: the bar on top, then the day.
+        <div className={clsx(s.main, s.todayStripes)}>
           {/* How far through the day in a chip on the left, the view button on the right. */}
           <div className={s.topBar}>
             {all > 0 && (
@@ -158,9 +154,7 @@ export function TodayPage() {
             )}
             <TodayViewMenu value={view} onPick={pickView} />
           </div>
-          </aside>
 
-          <div className={s.main}>
           {/* Between prayers marks them in its own stretches. */}
           {view !== 'prayers' && <PrayerCard today={today} />}
 
@@ -177,7 +171,6 @@ export function TodayPage() {
 
           {/* Earlier days, at the very end and folded away. */}
           <PastSection count={past.length}>{past.map(pastRow)}</PastSection>
-          </div>
         </div>
       )}
 

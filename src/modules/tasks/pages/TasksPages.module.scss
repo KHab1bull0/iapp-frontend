@@ -109,56 +109,12 @@
 
 // Today on wide screens: the list, and beside it a rail with the day's
 // progress and recent activity.
-.layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-
-  @media (min-width: 1280px) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    align-items: start;
-  }
-}
-
 .main {
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
   min-width: 0;
 }
-
-.rail {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  @media (min-width: 1280px) {
-    grid-column: 2;
-    grid-row: 1;
-    position: sticky;
-    top: 96px;
-  }
-}
-
-.railCard {
-  @include card;
-  display: none;
-
-  @media (min-width: 1280px) { display: flex; }
-}
-
-.railHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.railTitle {
-  @include card-title;
-}
-
 
 // Today's groups: one card each, stacked like the sections.
 .groupCards {

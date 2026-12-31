@@ -4,9 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { useHideOnScroll } from '@/core/hooks/useHideOnScroll'
-import { CommandPalette } from './CommandPalette'
 import { DesktopTopBar } from './DesktopTopBar'
-import { ShortcutsDialog } from './ShortcutsDialog'
 import { RouteSuspense } from '@/core/components/RouteSuspense'
 import { usePrefetchPages } from '@/core/modules/prefetch'
 import { activeModule, isModulePage } from '@/core/modules/registry-utils'
@@ -29,23 +27,18 @@ export function AppLayout({ modules }: AppLayoutProps) {
   useEffect(() => {
     localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? '1' : '0')
   }, [sidebarCollapsed])
-  const [paletteOpen, setPaletteOpen] = useState(false)
   usePushBridge()
   // Every page's code and first data, once the app is idle: first visits open whole.
   usePrefetchPages(modules)
-  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const { pathname } = useLocation()
   const active = activeModule(modules, pathname)
   const onModulePage = Boolean(active && isModulePage(active, pathname))
 
-  // "?" lists the shortcuts, "/" jumps to the page's search, "[" folds the sidebar.
+  // "/" jumps to the page's search, "[" folds the sidebar.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey || isDialogOpen()) return
-      if (e.key === '?') {
-        e.preventDefault()
-        setShortcutsOpen(true)
-      } else if (e.key === '/') {
+      if (e.key === '/') {
         // The visible one: a page can keep a phone and a desktop search side by side.
         const search = Array.from(document.querySelectorAll<HTMLInputElement>('[data-page-search]')).find(
           (el) => el.offsetParent !== null,
@@ -72,13 +65,12 @@ export function AppLayout({ modules }: AppLayoutProps) {
           modules={modules}
           collapsed={sidebarCollapsed}
           onToggle={() => setSidebarCollapsed((v) => !v)}
-          onSearch={() => setPaletteOpen(true)}
         />
 
         <main className={s.main}>
           <div className={s.scroll}>
             {active && onModulePage && (
-              <DesktopTopBar module={active} pathname={pathname} onShortcuts={() => setShortcutsOpen(true)} />
+              <DesktopTopBar module={active} pathname={pathname} />
             )}
             {/* Inside the shell, so the sidebar and bars stay put while a page loads.
                 Keyed by the path: a new page is a new box, so its blocks come in afresh. */}
@@ -91,8 +83,6 @@ export function AppLayout({ modules }: AppLayoutProps) {
           <BottomNav modules={modules} current={active} hidden={barsHidden} />
         </main>
       </div>
-      <CommandPalette modules={modules} open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </QuickAddProvider>
   )
 }

@@ -55,14 +55,6 @@
   gap: 8px;
 }
 
-.iconBtn {
-  @include btn-secondary;
-  width: var(--control-md);
-  height: var(--control-md);
-  padding: 0;
-  color: var(--fg-muted);
-}
-
 .add {
   @include btn-primary;
   @include btn-size-md;

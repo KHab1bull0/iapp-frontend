@@ -106,20 +106,6 @@
   }
 }
 
-.searchBtn {
-  @include btn-secondary;
-  height: var(--control-md);
-  padding: 0 12px;
-  gap: 8px;
-  color: var(--fg-muted);
-
-  .collapsed & {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-  }
-}
-
 .kbd {
   padding: 0 4px;
   border: 1px solid var(--border);

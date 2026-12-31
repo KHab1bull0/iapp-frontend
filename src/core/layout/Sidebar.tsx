@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { NavLink, useLocation } from 'react-router-dom'
 import { usePagePrefetcher } from '@/core/modules/prefetch'
 import { addHere } from '@/core/modules/registry-utils'
-import { ChevronRight, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Plus, Search, type LucideIcon } from 'lucide-react'
+import { ChevronRight, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Plus, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/core/contexts/AuthContext'
 import { useProfile } from '@/core/hooks/useProfile'
 import { useText } from '@/core/i18n'
@@ -15,7 +15,6 @@ interface SidebarProps {
   modules: ModuleManifest[]
   collapsed: boolean
   onToggle: () => void
-  onSearch: () => void
 }
 
 interface NavItemProps {
@@ -55,7 +54,7 @@ function NavItem({ to, icon: Icon, label, end, collapsed, useBadge, onIntent }: 
   )
 }
 
-export function Sidebar({ modules, collapsed, onToggle, onSearch }: SidebarProps) {
+export function Sidebar({ modules, collapsed, onToggle }: SidebarProps) {
   const prefetch = usePagePrefetcher()
   const quickAdd = useQuickAdd()
   const canAdd = addHere(modules, useLocation().pathname).global
@@ -97,11 +96,6 @@ export function Sidebar({ modules, collapsed, onToggle, onSearch }: SidebarProps
             )}
           </button>
         )}
-        <button className={s.searchBtn} onClick={onSearch} title={`${t.palette.open} (⌘K)`}>
-          <Search size={collapsed ? 20 : 16} aria-hidden />
-          <span className="sr-only">{t.palette.open}</span>
-          {!collapsed && <kbd className={s.kbd}>⌘K</kbd>}
-        </button>
       </div>
 
       <nav className={s.nav} aria-label={t.nav.modules}>

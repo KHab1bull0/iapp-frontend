@@ -102,11 +102,11 @@ describe('AppLayout driven by the registry', () => {
     expect(screen.getByRole('dialog', { name: 'Add transaction' })).toBeTruthy()
   })
 
-  test('the sidebar has an Add button on Home, and a command search everywhere', () => {
+  test('the sidebar has an Add button on Home, and no command search (it was not used)', () => {
     const { container } = renderShell('/')
     const aside = container.querySelector('aside')!
     expect(within(aside).getByRole('button', { name: /Add/ })).toBeTruthy()
-    expect(within(aside).getByRole('button', { name: /^Commands/ })).toBeTruthy()
+    expect(within(aside).queryByRole('button', { name: /^Commands/ })).toBeNull()
   })
 
   test("the module's gear to its settings stays in the bottom nav on that page", () => {
@@ -131,7 +131,7 @@ describe('AppLayout driven by the registry', () => {
     expect(within(bar).getByText('Finance')).toBeTruthy()
     expect(within(bar).getByRole('heading', { name: 'Transactions' })).toBeTruthy()
     expect(within(bar).getByRole('button', { name: /Transaction/ })).toBeTruthy()
-    expect(within(bar).getByRole('button', { name: 'Keyboard shortcuts' })).toBeTruthy()
+    expect(within(bar).queryByRole('button', { name: 'Keyboard shortcuts' })).toBeNull()
   })
 
   test('pages outside a module have no top bar (phones never show it: CSS)', () => {
@@ -139,10 +139,11 @@ describe('AppLayout driven by the registry', () => {
     expect(screen.queryByRole('banner')).toBeNull()
   })
 
-  test('"?" lists the keyboard shortcuts', () => {
+  test('neither "?" nor ⌘K opens anything: the shortcuts list and the command search went', () => {
     renderShell('/finance')
     fireEvent.keyDown(document.body, { key: '?' })
-    expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'k', metaKey: true })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   test("no module's pages in the bottom nav on settings", () => {
