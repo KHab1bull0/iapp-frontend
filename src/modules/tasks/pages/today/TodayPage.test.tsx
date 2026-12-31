@@ -161,13 +161,10 @@ describe('TodayPage', () => {
     expect(screen.queryByText('Loading…')).toBeNull()
   })
 
-  test("the activity rail holds its place while its numbers load", async () => {
-    api.fetchOverallStats.mockReturnValue(new Promise(() => {}))
+  test('no activity chart on Today (it went: it was not used)', async () => {
     renderPage()
     await screen.findByRole('heading', { name: 'By the clock' })
-    const rail = screen.getByRole('region', { name: 'Activity' })
-    expect(rail.getAttribute('aria-busy')).toBe('true')
-    expect(within(rail).getByText('Loading…')).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull()
   })
 
   test('unticking waits for its request: the done tick is disabled meanwhile', async () => {

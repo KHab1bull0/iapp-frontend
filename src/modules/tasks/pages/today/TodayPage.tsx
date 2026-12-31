@@ -4,17 +4,13 @@ import { useQuery } from '@tanstack/react-query'
 import { CircleCheckBig, Plus, RefreshCw } from 'lucide-react'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { ProgressRing } from '@/core/components/ui/Progress'
-import { Skeleton } from '@/core/components/ui/Skeleton'
 import { useToday } from '@/core/hooks/useToday'
 import { useQuickAdd } from '@/core/quickAdd/context'
-import { fetchOverallStats, fetchToday, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
+import { fetchToday, tasksKeys, type Task } from '@/modules/tasks/api/tasks'
 import { fetchGroups } from '@/modules/tasks/api/groups'
-import { Heatmap } from '@/modules/tasks/components/stats/Heatmap'
-import { useIsMobile } from '@/core/hooks/useMediaQuery'
 import { TaskRow } from '@/modules/tasks/components/TaskRow'
 import {
   GroupsSectionSkeleton,
-  HeatmapSkeleton,
   LoadingLabel,
   TopBarSkeleton,
 } from '@/modules/tasks/components/skeletons'
@@ -39,25 +35,7 @@ import { amountLabel, lineLabel } from '@/modules/tasks/lib/amount'
 import { useTasksT } from '@/modules/tasks/i18n'
 import { PrayerCard } from '@/modules/tasks/prayers/PrayerCard'
 import s from '../TasksPages.module.scss'
-import { SKELETONS, skeletonClass } from '@/core/lib/skeletons'
-
-/** The desktop rail's activity card while it loads (CSS hides the rail card on phones). */
-function RailSkeleton() {
-  const m = useTasksT()
-  return (
-    <section className={skeletonClass(s.railCard)} aria-label={m.stats.activity} aria-busy="true">
-      <LoadingLabel />
-      {SKELETONS && (
-        <>
-          <div className={s.railHead}>
-            <Skeleton height="var(--lh-title)" width={80} />
-          </div>
-          <HeatmapSkeleton />
-        </>
-      )}
-    </section>
-  )
-}
+import { SKELETONS } from '@/core/lib/skeletons'
 
 /**
  * Tasks → Today: how far through the day you are, what's due today (habits
@@ -89,13 +67,6 @@ export function TodayPage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: tasksKeys.today(today),
     queryFn: () => fetchToday(today),
-  })
-  // The side rail's activity, desktop only (shared with the Statistics page).
-  const isMobile = useIsMobile()
-  const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: tasksKeys.overallStats(today),
-    queryFn: () => fetchOverallStats(today),
-    enabled: !isMobile,
   })
   const { data: groups = [] } = useQuery({ queryKey: tasksKeys.groups, queryFn: fetchGroups })
 
@@ -187,15 +158,6 @@ export function TodayPage() {
             )}
             <TodayViewMenu value={view} onPick={pickView} />
           </div>
-          {statsLoading && <RailSkeleton />}
-          {stats && stats.total > 0 && (
-            <section className={s.railCard} aria-label={m.stats.activity}>
-              <div className={s.railHead}>
-                <h2 className={s.railTitle}>{m.stats.activity}</h2>
-              </div>
-              <Heatmap days={stats.daily.slice(-56)} />
-            </section>
-          )}
           </aside>
 
           <div className={s.main}>
