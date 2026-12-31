@@ -26,8 +26,8 @@ export default defineConfig({
         // start_url, so ever changing start_url would register as a second,
         // separate app rather than an update of this one.
         id: "/",
-        name: "IAPP",
-        short_name: "IAPP",
+        name: "Marqum",
+        short_name: "Marqum",
         description: "Shaxsiy hayot tizimi",
         lang: "uz",
         dir: "ltr",

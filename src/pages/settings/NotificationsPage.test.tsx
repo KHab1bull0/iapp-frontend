@@ -80,7 +80,7 @@ describe('NotificationsPage', () => {
   test('iPhone Safari in a tab: the Add to Home Screen steps', () => {
     installFakePush({ ua: UA.iphone, supported: false })
     renderPage()
-    expect(screen.getByText('Add IAPP to your Home Screen first')).toBeTruthy()
+    expect(screen.getByText('Add Marqum to your Home Screen first')).toBeTruthy()
     expect(screen.getByText('Choose “Add to Home Screen”')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Turn on notifications' })).toBeNull()
   })
@@ -97,7 +97,7 @@ describe('NotificationsPage', () => {
     installFakePush({ permission: 'denied' })
     renderPage()
     expect(await screen.findByText('Notifications are blocked')).toBeTruthy()
-    expect(screen.getByText('iPhone: Settings → Notifications → IAPP')).toBeTruthy()
+    expect(screen.getByText('iPhone: Settings → Notifications → Marqum')).toBeTruthy()
   })
 
   test('off → enable subscribes and registers the device', async () => {

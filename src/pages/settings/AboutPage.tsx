@@ -51,7 +51,7 @@ export function AboutPage() {
       <div className={clsx(s.card, s.settingsCard)}>
         <div className={s.settingsRow}>
           <div>
-            <div className={s.rowTitle}>IAPP</div>
+            <div className={s.rowTitle}>Marqum</div>
             {/*
               An installed PWA can quietly keep running an old build, so show
               which one this is and let the user ask for a newer one.

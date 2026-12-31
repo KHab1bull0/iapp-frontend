@@ -118,7 +118,7 @@ export function AuthPage() {
         <div className={s.logoMark}>
           <LayoutGrid size={18} />
         </div>
-        <span className={s.authBrandName}>IAPP</span>
+        <span className={s.authBrandName}>Marqum</span>
       </div>
 
       <div className={s.authCard}>

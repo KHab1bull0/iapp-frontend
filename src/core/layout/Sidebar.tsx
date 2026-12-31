@@ -74,7 +74,7 @@ export function Sidebar({ modules, collapsed, onToggle }: SidebarProps) {
           <div className={s.logoMark} aria-hidden>
             <LayoutGrid size={18} />
           </div>
-          {!collapsed && <span className={s.logoWord}>IAPP</span>}
+          {!collapsed && <span className={s.logoWord}>Marqum</span>}
         </div>
         <button className={s.toggle} onClick={onToggle} aria-label={toggleLabel} title={`${toggleLabel} ([)`}>
           <ToggleIcon size={18} />

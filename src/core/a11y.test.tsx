@@ -169,7 +169,7 @@ describe('accessibility (axe)', () => {
     installFakePush({ ua: UA.iphone, supported: false })
     try {
       const { container } = withProviders(<NotificationsPage />)
-      await screen.findByText('Add IAPP to your Home Screen first')
+      await screen.findByText('Add Marqum to your Home Screen first')
       expect(await violations(container)).toEqual([])
     } finally {
       uninstallFakePush()
