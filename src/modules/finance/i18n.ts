@@ -54,7 +54,7 @@ export const financeMessages = defineMessages(
     home: {
       failed: "Bu oyni yuklab bo'lmadi",
       open: 'Moliyani ochish',
-      balance: 'Shu oy balansi',
+      balance: 'Balans',
       loading: 'Bu oy yuklanmoqda…',
     },
     tx: {
@@ -267,7 +267,7 @@ export const financeMessages = defineMessages(
     home: {
       failed: "Couldn't load this month",
       open: 'Open Finance',
-      balance: "This month's balance",
+      balance: 'Balance',
       loading: 'Loading this month…',
     },
     tx: {

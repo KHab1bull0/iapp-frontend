@@ -10,7 +10,7 @@ import { FinanceHomeCard } from './FinanceHomeCard'
 const amount = (n: number) => formatAmount(n).replace(/\s+/g, ' ')
 
 describe('FinanceHomeCard', () => {
-  test("leads with this month's balance, then income and expenses, and links to finance", () => {
+  test("leads with the balance, then this month's income and expenses, and links to finance", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
     const month = currentMonth()
     qc.setQueryData(financeSummaryKey(month), {
@@ -28,7 +28,7 @@ describe('FinanceHomeCard', () => {
       </QueryClientProvider>,
     )
 
-    expect(screen.getByText("This month's balance")).toBeTruthy()
+    expect(screen.getByText('Balance')).toBeTruthy()
     expect(screen.getByText(`+${amount(750000)}`)).toBeTruthy()
     expect(screen.getByText(`+${amount(1000000)}`)).toBeTruthy()
     expect(screen.getByText(`−${amount(250000)}`)).toBeTruthy()
@@ -49,7 +49,7 @@ describe('FinanceHomeCard', () => {
           </MemoryRouter>
         </QueryClientProvider>,
       )
-      expect(screen.getByText("This month's balance")).toBeTruthy()
+      expect(screen.getByText('Balance')).toBeTruthy()
       // Waiting is shown as waiting: busy, and named for screen readers.
       expect(screen.getByText('Loading this month…').closest('[aria-busy="true"]')).toBeTruthy()
     } finally {

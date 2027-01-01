@@ -9,7 +9,7 @@ import { MoneyEye } from './components/money/MoneyEye'
 import { TextSkeleton } from './components/loading/Loading'
 import s from './FinanceHomeCard.module.scss'
 
-/** Home: this month's balance, and the income and expenses it is made of. Adding goes through the shell's "+". */
+/** Home: the balance (all the money there is), and this month's income and expenses. Adding goes through the shell's "+". */
 export function FinanceHomeCard() {
   const t = useFinanceT()
   const month = currentMonth()

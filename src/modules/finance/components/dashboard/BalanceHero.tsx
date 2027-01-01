@@ -9,9 +9,10 @@ import { MASK } from '@/modules/finance/lib/hiddenMoney'
 import s from './SpendHero.module.scss'
 
 /**
- * The Statistics page's headline card: the month's balance, big, with the
- * sign written out, and under it, in the same
- * card, the income and expenses it is made of (in the same currency).
+ * The Statistics page's headline card: the balance, big, with the sign
+ * written out (one running total of all the money, as at the month's end;
+ * a new month starts from it, not from nothing), and under it the month's
+ * own income and expenses (in the same currency).
  */
 export function BalanceHero({
   balance,
