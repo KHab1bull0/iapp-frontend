@@ -2,7 +2,7 @@ import { defineMessages, useMessages } from '@/core/i18n'
 
 export const wellbeingMessages = defineMessages(
   {
-    title: 'Holat',
+    title: 'Uyqu',
     sub: 'Uyqu va kunlik kayfiyat',
     loading: 'Yuklanmoqda…',
     failed: "Yuklab bo'lmadi",
@@ -57,7 +57,7 @@ export const wellbeingMessages = defineMessages(
       nights: (n: number) => `${n} tun`,
     },
     card: {
-      open: 'Holatni ochish',
+      open: 'Uyquni ochish',
       askSleep: 'Qanday uxladingiz?',
       askMood: 'Kun qanday o‘tdi?',
       addSleep: 'Uyquni kiritish',
@@ -65,7 +65,7 @@ export const wellbeingMessages = defineMessages(
     },
   },
   {
-    title: 'Wellbeing',
+    title: 'Sleep',
     sub: 'Sleep and the mood of each day',
     loading: 'Loading…',
     failed: "Couldn't load",
@@ -121,7 +121,7 @@ export const wellbeingMessages = defineMessages(
       nights: (n: number) => `${n} night${n === 1 ? '' : 's'}`,
     },
     card: {
-      open: 'Open Wellbeing',
+      open: 'Open Sleep',
       askSleep: 'How did you sleep?',
       askMood: 'How was the day?',
       addSleep: 'Add your sleep',

@@ -4,10 +4,10 @@ import { OverviewPage, WellbeingPage } from './pages/lazy'
 import { WellbeingHomeCard } from './WellbeingHomeCard'
 import { prefetchOverview, prefetchWellbeing } from './prefetch'
 
-/** Holat: the day's sleeps and its mood. */
+/** Uyqu (Sleep): the day's sleeps and its mood. */
 export const wellbeing: ModuleManifest = {
   id: 'wellbeing',
-  name: { uz: 'Holat', en: 'Wellbeing' },
+  name: { uz: 'Uyqu', en: 'Sleep' },
   icon: Moon,
   basePath: '/wellbeing',
   // Second on the phone's bottom bar, right after Home.
@@ -16,7 +16,7 @@ export const wellbeing: ModuleManifest = {
   pages: [
     // Sleep, mood and tasks done on one chart.
     { label: { uz: 'Tahlil', en: 'Insights' }, path: '/wellbeing/overview', icon: ChartLine, prefetch: prefetchOverview },
-    { label: { uz: 'Holat', en: 'Wellbeing' }, path: '/wellbeing', icon: Moon, end: true, prefetch: prefetchWellbeing },
+    { label: { uz: 'Uyqu', en: 'Sleep' }, path: '/wellbeing', icon: Moon, end: true, prefetch: prefetchWellbeing },
   ],
   routes: [
     { index: true, element: <WellbeingPage /> },
