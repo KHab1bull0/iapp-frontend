@@ -36,6 +36,13 @@ vi.mock('@/modules/finance/api/categoryParents', async (orig) => ({
   ...(await orig<object>()),
   fetchCategoryParents: vi.fn().mockResolvedValue([]),
 }))
+vi.mock('@/modules/finance/api/wallets', async (orig) => ({
+  ...(await orig<object>()),
+  fetchWallets: vi.fn().mockResolvedValue([
+    { id: 'w-card', kind: 'card', balance: 0 },
+    { id: 'w-cash', kind: 'cash', balance: 0 },
+  ]),
+}))
 
 function tx(id: string, note: string, amount: number): Transaction {
   return {
@@ -50,6 +57,8 @@ function tx(id: string, note: string, amount: number): Transaction {
     time: '12:00',
     createdAt: new Date().toISOString(),
     category: { id: 'c1', name: 'Transport', icon: '🚗', color: '#336699', parentId: null },
+    walletId: 'w-card',
+    toWalletId: null,
   }
 }
 
@@ -388,4 +397,30 @@ test('the Filters button is its icon alone (its name is still read out)', async 
   renderPage()
   const button = await screen.findByRole('button', { name: /^More filters/ })
   expect(button.textContent?.trim()).toBe('')
+})
+
+describe('TransactionsPage: transfers and adjustments', () => {
+  test('a transfer reads "Card → Cash", unsigned; it counts in neither day total', async () => {
+    vi.mocked(fetchTransactions).mockReset().mockResolvedValue(
+      page([
+        { ...tx('a', '', 100_000), note: null, type: 'transfer', category: null, toWalletId: 'w-cash' },
+      ]),
+    )
+    renderPage()
+    const row = await screen.findByRole('button', { name: /Card → Cash/ })
+    await waitFor(() => expect(within(row).getAllByText('Card → Cash').length).toBeGreaterThan(0))
+    expect(row.textContent).toContain(amount(100_000))
+    expect(row.textContent).not.toMatch(/[+−]/)
+    expect(screen.queryByText(new RegExp(`−${amount(100_000)}`))).toBeNull()
+  })
+
+  test('an adjustment reads "Adjustment" with its sign and wallet', async () => {
+    vi.mocked(fetchTransactions).mockReset().mockResolvedValue(
+      page([{ ...tx('b', '', -42_000), note: null, type: 'adjustment', category: null }]),
+    )
+    renderPage()
+    const row = await screen.findByRole('button', { name: /Adjustment/ })
+    expect(row.textContent).toContain(`−${amount(42_000)}`)
+    await waitFor(() => expect(row.textContent).toContain('Card'))
+  })
 })

@@ -125,6 +125,8 @@ describe('TransactionForm in dollars', () => {
       time: '13:30',
       createdAt: '2026-11-02T13:30:00Z',
       category: BOOKS,
+      walletId: 'w-card',
+      toWalletId: null,
     })
     expect(amount().value).toBe('24.50')
     expect(rate().value).toBe('11 900')
@@ -159,7 +161,7 @@ describe('TransactionForm in dollars', () => {
     renderForm(
       {
         id: 't9', amount: 30_000, currency: 'UZS', rate: null, baseAmount: 30_000, type: 'expense',
-        note: 'Taxi', date: '2026-11-02', time: '09:00', createdAt: '2026-11-02T09:00:00Z', category: BOOKS,
+        note: 'Taxi', date: '2026-11-02', time: '09:00', createdAt: '2026-11-02T09:00:00Z', category: BOOKS, walletId: 'w-card', toWalletId: null,
       },
       onDeleted,
     )

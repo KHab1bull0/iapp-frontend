@@ -7,9 +7,10 @@ import { useFinanceT } from './i18n'
 import { MASK, useMoneyHidden } from './lib/hiddenMoney'
 import { MoneyEye } from './components/money/MoneyEye'
 import { TextSkeleton } from './components/loading/Loading'
+import { useWallets } from './lib/wallets'
 import s from './FinanceHomeCard.module.scss'
 
-/** Home: the balance (all the money there is), and this month's income and expenses. Adding goes through the shell's "+". */
+/** Home: the balance (all the money there is, and where: card, cash), and this month's income and expenses. Adding goes through the shell's "+". */
 export function FinanceHomeCard() {
   const t = useFinanceT()
   const month = currentMonth()
@@ -19,6 +20,7 @@ export function FinanceHomeCard() {
     queryKey: financeSummaryKey(month),
     queryFn: () => fetchFinanceSummary(month),
   })
+  const { data: wallets } = useWallets()
 
   return (
     <HomeCard
@@ -55,6 +57,12 @@ export function FinanceHomeCard() {
               )}
               <span className={s.currency}>{CURRENCY}</span>
             </div>
+            {/* Where it is: on the card, in cash. */}
+            {wallets && wallets.length > 0 && (
+              <div className={s.label}>
+                {wallets.map((w) => `${t.wallets[w.kind]} ${money(formatAmount(w.balance))}`).join(' · ')}
+              </div>
+            )}
           </div>
           <div className={s.flows}>
             <div>

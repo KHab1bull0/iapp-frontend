@@ -45,6 +45,14 @@ const axisFmt = new Intl.NumberFormat(AMOUNT_LOCALE, {
   maximumFractionDigits: 1,
 })
 
+/** A saved moment (ISO, UTC) as this device's wall clock, "HH:MM"; empty when there is none. */
+export function localClock(iso: string | undefined | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 /** "1 234 567" / "1 234,5" — no forced decimals, no currency suffix. */
 export function formatAmount(value: number): string {
   return amountFmt.format(value)

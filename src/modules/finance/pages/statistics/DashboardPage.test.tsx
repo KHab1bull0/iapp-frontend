@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { addMonths, currentMonth, formatAmount } from '@/core/lib/format'
 import { fetchDashboard, type DashboardStats } from '@/modules/finance/api/stats'
+import { fetchWallets, reconcileWallet } from '@/modules/finance/api/wallets'
 import { DashboardPage } from './DashboardPage'
 // The skeleton shapes are switched off (core/lib/skeletons); these check them when on.
 import { SKELETONS } from '@/core/lib/skeletons'
@@ -27,6 +28,11 @@ vi.mock('@/modules/finance/api/stats', async (orig) => ({
   ...(await orig<object>()),
   fetchDashboard: vi.fn(),
 }))
+vi.mock('@/modules/finance/api/wallets', async (orig) => ({
+  ...(await orig<object>()),
+  fetchWallets: vi.fn(),
+  reconcileWallet: vi.fn(),
+}))
 
 function renderPage() {
   return render(
@@ -49,6 +55,30 @@ describe('Statistics page', () => {
   beforeEach(() => {
     vi.mocked(fetchDashboard).mockReset()
     vi.mocked(fetchDashboard).mockResolvedValue(STATS)
+    vi.mocked(fetchWallets).mockReset().mockResolvedValue([
+      { id: 'w-card', kind: 'card', balance: 238_500 },
+      { id: 'w-cash', kind: 'cash', balance: 0 },
+    ])
+    vi.mocked(reconcileWallet).mockReset().mockResolvedValue({ id: 'w-card', kind: 'card', balance: 250_000 })
+  })
+
+  test('each wallet with what is in it now', async () => {
+    renderPage()
+    const card = await screen.findByRole('button', { name: /^Adjust the balance: Card/ })
+    expect(card.textContent?.replace(/\s+/g, ' ')).toContain(amount(238_500))
+    expect(screen.getByRole('button', { name: /^Adjust the balance: Cash/ })).toBeTruthy()
+  })
+
+  test("a wallet's balance set to what is really there", async () => {
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /^Adjust the balance: Card/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Adjust the balance: Card' })
+    expect(within(sheet).getByText(/On record/).textContent?.replace(/\s+/g, ' ')).toContain(amount(238_500))
+    const input = within(sheet).getByRole('textbox', { name: 'Actual amount' })
+    fireEvent.change(input, { target: { value: '250000' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Adjust' }))
+    await waitFor(() => expect(reconcileWallet).toHaveBeenCalledWith('w-card', 250_000))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Adjust the balance: Card' })).toBeNull())
   })
 
   test("leads with the month's balance, then income and expenses, the spending pace and one month switcher", async () => {

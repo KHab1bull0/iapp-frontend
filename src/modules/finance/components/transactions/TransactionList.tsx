@@ -4,7 +4,7 @@ import { Plus, Wallet } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { categoryParentsKey, fetchCategoryParents } from '@/modules/finance/api/categoryParents'
 import type { Transaction } from '@/modules/finance/api/transactions'
-import { formatDay, formatAmount, formatSignedMoney, parseApiDate, CURRENCY } from '@/core/lib/format'
+import { formatDay, formatAmount, formatMoney, formatSignedMoney, localClock, parseApiDate, CURRENCY } from '@/core/lib/format'
 import { EmptyState } from '@/core/components/ui/EmptyState'
 import { useQuickAdd } from '@/core/quickAdd/context'
 import { useNavigate } from 'react-router-dom'
@@ -14,6 +14,7 @@ import { LoadingBlock, Spinner, TextSkeleton } from '@/modules/finance/component
 import { AddTransactionDialog } from './AddTransactionDialog'
 import { useCategoryName, useFinanceT } from '@/modules/finance/i18n'
 import { MASK, useMoneyHidden } from '@/modules/finance/lib/hiddenMoney'
+import { useWalletName } from '@/modules/finance/lib/wallets'
 import s from './TransactionList.module.scss'
 
 function formatDayLabel(dateStr: string, words: { today: string; yesterday: string }) {
@@ -35,39 +36,63 @@ function groupByDate(transactions: Transaction[]): [string, Transaction[]][] {
   return Array.from(map.entries())
 }
 
-function TransactionRow({ tx, onEdit }: { tx: Transaction; onEdit: (tx: Transaction) => void }) {
+/** What a row shows on its left: a category's, or a transfer's or adjustment's own. */
+function useRowLabel(tx: Transaction) {
   const t = useFinanceT()
   const catName = useCategoryName()
+  const walletName = useWalletName()
   const { data: parents = [] } = useQuery({ queryKey: categoryParentsKey, queryFn: fetchCategoryParents })
-  const parent = tx.category.parentId ? parents.find((p) => p.id === tx.category.parentId) : undefined
-  const categoryLabel = parent ? `${catName(tx.category.name)} · ${parent.name}` : catName(tx.category.name)
+  const cat = tx.category
+  if (!cat) {
+    const label =
+      tx.type === 'transfer'
+        ? t.wallets.route(walletName(tx.walletId), walletName(tx.toWalletId))
+        : [t.wallets.adjustment, walletName(tx.walletId)].filter(Boolean).join(' · ')
+    return { name: label, label, parentName: undefined, icon: tx.type === 'transfer' ? '⇄' : '⚖', color: 'var(--fg-muted)' }
+  }
+  const parent = cat.parentId ? parents.find((p) => p.id === cat.parentId) : undefined
+  return {
+    name: catName(cat.name),
+    label: parent ? `${catName(cat.name)} · ${parent.name}` : catName(cat.name),
+    parentName: parent?.name,
+    icon: cat.icon,
+    color: cat.color,
+  }
+}
+
+function TransactionRow({ tx, onEdit }: { tx: Transaction; onEdit: (tx: Transaction) => void }) {
+  const t = useFinanceT()
+  const row = useRowLabel(tx)
   const usd = tx.currency === 'USD'
-  const signed = formatSignedMoney(tx.amount, tx.type, tx.currency)
+  // A transfer only moves money: no sign. An adjustment carries its own.
+  const direction = tx.type === 'adjustment' ? (tx.amount > 0 ? 'income' : 'expense') : tx.type
+  const signed = direction === 'transfer' ? formatMoney(tx.amount, tx.currency) : formatSignedMoney(tx.amount, direction, tx.currency)
   const amount = usd ? signed : `${signed} ${CURRENCY}`
-  const time = tx.time ?? tx.createdAt?.slice(11, 16) ?? ''
+  const time = tx.time ?? localClock(tx.createdAt)
+  const tint = tx.category ? `${row.color}22` : 'var(--bg-elev-2)'
 
   return (
     <div className={s.swipeWrap}>
       <div className={s.txRow}>
-        <button className={s.txMain} onClick={() => onEdit(tx)} aria-label={`${t.edit}: ${tx.note ?? catName(tx.category.name)}, ${amount}`}>
-          <span className={s.txCat} style={{ background: `${tx.category.color}22`, color: tx.category.color }} aria-hidden>
-            {tx.category.icon}
+        <button className={s.txMain} onClick={() => onEdit(tx)} aria-label={`${t.edit}: ${tx.note ?? row.name}, ${amount}`}>
+          <span className={s.txCat} style={{ background: tint, color: row.color }} aria-hidden>
+            {row.icon}
           </span>
           <span className={s.txMeta}>
-            <span className={s.txTitle}>{tx.note ?? catName(tx.category.name)}</span>
+            <span className={s.txTitle}>{tx.note ?? row.name}</span>
             {/* Under the note, its category; under a category, its parent. */}
-            {(tx.note || parent) && <span className={s.txSub}>{tx.note ? categoryLabel : parent!.name}</span>}
+            {(tx.note || row.parentName) && <span className={s.txSub}>{tx.note ? row.label : row.parentName}</span>}
           </span>
           {/* Desktop table columns; phones fold these into the line above. */}
           <span className={s.colCategory}>
-            <span className={s.dot} style={{ background: tx.category.color }} aria-hidden />
-            {categoryLabel}
+            <span className={s.dot} style={{ background: row.color }} aria-hidden />
+            {row.label}
           </span>
           <span className={s.colTime}>{time}</span>
           {/* Right side, as a bank statement: the time, the amount under it. */}
           <span className={s.txEnd}>
             <span className={s.txTime}>{time}</span>
-            <span className={clsx(s.txAmt, tx.type === 'income' ? s.amtIn : s.amtOut)}>
+            <span className={clsx(s.txAmt, direction === 'income' ? s.amtIn : direction === 'expense' && s.amtOut)}>
               {signed}
               {!usd && <span className={s.txCur}>{CURRENCY}</span>}
             </span>

@@ -4,12 +4,31 @@ import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react
 import { MemoryRouter } from 'react-router-dom'
 import { currentMonth, formatAmount } from '@/core/lib/format'
 import { financeSummaryKey } from './api/summary'
+import { walletsKey } from './api/wallets'
 import { FinanceHomeCard } from './FinanceHomeCard'
 
 // Testing Library collapses the DOM's no-break spaces; do the same to the expectation.
 const amount = (n: number) => formatAmount(n).replace(/\s+/g, ' ')
 
 describe('FinanceHomeCard', () => {
+  test('under the balance, what is on the card and in cash', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
+    const month = currentMonth()
+    qc.setQueryData(financeSummaryKey(month), { month, totalBalance: 238500, totalIncome: 0, totalExpense: 0 })
+    qc.setQueryData(walletsKey, [
+      { id: 'w-card', kind: 'card', balance: 200000 },
+      { id: 'w-cash', kind: 'cash', balance: 38500 },
+    ])
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <FinanceHomeCard />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText(`Card ${amount(200000)} · Cash ${amount(38500)}`)).toBeTruthy()
+  })
+
   test("leads with the balance, then this month's income and expenses, and links to finance", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
     const month = currentMonth()

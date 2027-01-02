@@ -11,6 +11,7 @@ import { BalanceHero, BalanceHeroSkeleton } from '@/modules/finance/components/d
 import { SpendHero, SpendHeroSkeleton } from '@/modules/finance/components/dashboard/SpendHero'
 import { CategoryBars, CategoryBarsSkeleton } from '@/modules/finance/components/dashboard/CategoryBars'
 import { MonthlyBarChart, MonthlyBarChartSkeleton } from '@/modules/finance/components/dashboard/MonthlyBarChart'
+import { WalletBalances } from '@/modules/finance/components/dashboard/WalletBalances'
 import { RecentTransactions, RecentTransactionsSkeleton } from '@/modules/finance/components/dashboard/RecentTransactions'
 import { LoadingBlock } from '@/modules/finance/components/loading/Loading'
 import { staleClass } from '@/modules/finance/components/loading/stale'
@@ -89,6 +90,7 @@ export function DashboardPage() {
 
       {empty ? (
         <div className={dim}>
+          <WalletBalances hidden={hidden} />
           <EmptyState
             icon={Wallet}
             title={t.stats.emptyMonth}
@@ -107,6 +109,7 @@ export function DashboardPage() {
             hidden={hidden}
             eye={<MoneyEye hidden={hidden} onToggle={toggleHidden} size={20} />}
           />
+          <WalletBalances hidden={hidden} />
 
           <div className={clsx(s.stack, dim)}>
             {(data.dailySpend ?? []).length > 0 && (

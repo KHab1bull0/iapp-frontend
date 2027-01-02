@@ -11,13 +11,21 @@ export interface Transaction {
   rate: number | null
   /** In so'm: what totals add up. */
   baseAmount: number
-  type: 'income' | 'expense'
+  /** Income and expense make the stats; a transfer and an adjustment move or fix a balance only. */
+  type: TransactionType
   note: string | null
   date: string
   time?: string
   createdAt: string
-  category: Pick<Category, 'id' | 'name' | 'icon' | 'color' | 'parentId'>
+  /** Income and expense only. */
+  category: Pick<Category, 'id' | 'name' | 'icon' | 'color' | 'parentId'> | null
+  /** The wallet it is in (a transfer's: where it leaves). */
+  walletId: string
+  /** A transfer's: where it arrives. */
+  toWalletId: string | null
 }
+
+export type TransactionType = 'income' | 'expense' | 'transfer' | 'adjustment'
 
 export interface PaginatedTransactions {
   data: Transaction[]
@@ -29,7 +37,7 @@ export interface PaginatedTransactions {
 export interface TransactionFilters {
   startDate?: string
   endDate?: string
-  type?: 'income' | 'expense'
+  type?: TransactionType
   categoryId?: string
   /** All the categories under this parent. */
   parentId?: string
@@ -41,8 +49,14 @@ export interface CreateTransactionDto {
   currency?: Currency
   /** So'm per dollar, for a dollar one. */
   rate?: number
-  type: 'income' | 'expense'
-  categoryId: string
+  /** Adjustments come only from a wallet's reconcile. */
+  type: 'income' | 'expense' | 'transfer'
+  /** Income and expense only. */
+  categoryId?: string
+  /** The card when left out. */
+  walletId?: string
+  /** A transfer's other wallet. */
+  toWalletId?: string
   date: string
   time?: string
   note?: string

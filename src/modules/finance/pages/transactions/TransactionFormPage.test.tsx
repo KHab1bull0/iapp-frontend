@@ -79,6 +79,8 @@ describe('TransactionFormPage while loading', () => {
         time: '09:30',
         createdAt: '2026-11-02T09:30:00Z',
         category: TAXI,
+        walletId: 'w-card',
+        toWalletId: null,
       }),
     )
     expect(await screen.findByDisplayValue('45 000')).toBeTruthy()
@@ -166,7 +168,7 @@ describe('TransactionFormPage: parent categories', () => {
   test("editing a parent's category opens that parent with it chosen", async () => {
     vi.mocked(fetchTransaction).mockResolvedValue({
       id: 't1', amount: 90000, currency: 'UZS', rate: null, baseAmount: 90000, type: 'expense', note: null, date: '2026-11-02', time: '09:30',
-      createdAt: '2026-11-02T09:30:00Z', category: GAS,
+      createdAt: '2026-11-02T09:30:00Z', category: GAS, walletId: 'w-card', toWalletId: null,
     })
     renderAt('/finance/transactions/t1/edit')
     const gas = await screen.findByRole('radio', { name: /Gas/ })
